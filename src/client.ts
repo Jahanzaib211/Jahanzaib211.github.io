@@ -6,14 +6,14 @@ type Attrs = Record<string, unknown>
 type Kid = unknown
 type User = { id: string, clientId: string, email: string, name: string, role: 'owner' | 'member', totpOn: boolean }
 type Me = { user: User, csrf: string, statement: string, accept: string, disclosure?: string }
-type Doc = { id: string, title: string, kind: string, filename: string, sha256: string, size: number, status: string, createdAt: string, signedBy: string | null, signedAt: string | null, statement?: string }
+type Doc = { id: string, title: string, kind: string, filename: string, sha256: string, size: number, status: string, createdAt: string, signedBy: string | null, signedAt: string | null, statement?: string, disclosure?: string }
 type Milestone = { id: string, title: string, due: string | null, status: string, acceptedBy: string | null, acceptedAt: string | null }
 type Project = { id: string, name: string, summary: string, stage: string, previewUrl: string | null, milestones: Milestone[], progress: number, updates: { text: string, at: string }[] }
 type Invoice = { id: string, number: string, currency: string, amountMinor: number, due: string, status: string, documentId: string | null }
 type Thread = { id: string, subject: string, status: string, updatedAt: string }
 type Service = { id: string, product: string, label: string, url: string }
 type Overview = { projects: Project[], documents: Doc[], invoices: Invoice[], threads: Thread[], services: Service[] }
-type SigningRecord = { title: string, filename: string, name: string, email: string, sha256: string, statement: string, ip: string, agent: string, at: string, disclosure?: string }
+type SigningRecord = { title: string, filename: string, name: string, email: string, sha256: string, statement: string, ip: string, agent: string, at: string, wording?: string, downloadedAt?: string | null }
 type Platform = { at: string, items: { name: string, up: boolean }[] }
 type ThreadDetail = { id: string, subject: string, status: string, updatedAt: string, messages: { side: string, author: string, text: string, at: string }[] }
 type Page = [string, ...(HTMLElement | false | null | undefined)[]]
@@ -68,9 +68,11 @@ async function sign(d: Doc): Promise<void> {
   // The engine owns the wording. Without it the document cannot be signed here.
   // The statement names the organisation and the fingerprint, so it is per document
   const statement = d.statement ?? me!.statement
-  const disclosure = me!.disclosure ?? ''
-  const dlg = modal('Sign ' + d.title, [note, link, h('p', {}, 'Download and read the document before you sign.'), disclosure ? h('p', { class: 'mute' }, disclosure) : h('p', { class: 'err', role: 'alert' }, 'The signing words are missing, so this document cannot be signed here.'), statement ? h('label', {}, h('input', { type: 'checkbox', name: 'agree', required: true }), statement) : h('p', { class: 'err', role: 'alert' }, 'The signing statement is missing, so this document cannot be signed here.'), h('p', { class: 'mute' }, 'Document fingerprint, SHA-256'), h('p', { class: 'mono' }, d.sha256), ...field(`Type your name as ${me!.user.name}`, 'name', { autocomplete: 'off' }), ...field('Password', 'password', { type: 'password', autocomplete: 'current-password' })], 'Sign document', async v => { await api(`documents/${d.id}/sign`, { name: v.name, password: v.password, sha256: digest, agree: v.agree === 'on' }); refresh() }, submit)
-  if (!statement || !disclosure) { note.textContent = 'The engine did not send the signing words, so this document cannot be signed here.'; return }
+  const disclosure = d.disclosure ?? me!.disclosure ?? ''
+  // The statement names the fingerprint it belongs to. Another one means it is not this document's
+  const names = Boolean(statement) && statement.includes(d.sha256.slice(0, 12))
+  const dlg = modal('Sign ' + d.title, [note, link, h('p', {}, 'Download and read the document before you sign.'), disclosure ? h('p', { class: 'mute' }, disclosure) : h('p', { class: 'err', role: 'alert' }, 'The signing words are missing, so this document cannot be signed here.'), statement && names ? h('label', {}, h('input', { type: 'checkbox', name: 'agree', required: true }), statement) : h('p', { class: 'err', role: 'alert' }, statement ? 'The signing statement does not name this document, so it cannot be signed here.' : 'The signing statement is missing, so this document cannot be signed here.'), h('p', { class: 'mute' }, 'Document fingerprint, SHA-256'), h('p', { class: 'mono' }, d.sha256), ...field(`Type your name as ${me!.user.name}`, 'name', { autocomplete: 'off' }), ...field('Password', 'password', { type: 'password', autocomplete: 'current-password' })], 'Sign document', async v => { await api(`documents/${d.id}/sign`, { name: v.name, password: v.password, sha256: digest, agree: v.agree === 'on' }); refresh() }, submit)
+  if (!statement || !disclosure || !names) { note.textContent = 'The engine did not send the words that belong to this document, so it cannot be signed here.'; return }
   if (!globalThis.crypto?.subtle) { note.textContent = 'This browser cannot check the document, so it cannot be signed here.'; return }
   try {
     const res = await fetch(`${API}documents/${d.id}/file`, { credentials: 'include' })
@@ -86,7 +88,7 @@ async function sign(d: Doc): Promise<void> {
     submit.disabled = false
   } catch (x) { note.textContent = reason(x) }
 }
-async function proof(d: Doc, where: HTMLElement): Promise<void> { try { const c = await api<SigningRecord>(`documents/${d.id}/signing-record`), x = h('dialog', { 'aria-label': 'Signing record' }, h('h2', {}, 'Signing record'), ...[['Document', c.title], ['Signed by', `${c.name}, ${c.email}`], ['Time, UTC', stamp(c.at, true)], ['Statement', c.statement], ['Fingerprint', c.sha256], ['Network address', c.ip], ['Browser', c.agent]].map(([a, b]) => h('p', {}, h('strong', {}, a + '  '), h('span', { class: 'mono' }, b))), c.disclosure && h('p', { class: 'mute' }, c.disclosure), h('button', { class: 'btn', onclick: () => x.close() }, 'Close')) as HTMLDialogElement; x.addEventListener('close', () => x.remove()); root.append(x); x.showModal() } catch (x) { say(x, where) } }
+async function proof(d: Doc, where: HTMLElement): Promise<void> { try { const c = await api<SigningRecord>(`documents/${d.id}/signing-record`), x = h('dialog', { 'aria-label': 'Signing record' }, h('h2', {}, 'Signing record'), ...[['Document', c.title], ['Signed by', `${c.name}, ${c.email}`], ['Time, UTC', stamp(c.at, true)], ['Downloaded', c.downloadedAt ? stamp(c.downloadedAt, true) : 'Not recorded'], ['Statement', c.statement], ['Fingerprint', c.sha256], ['Network address', c.ip], ['Browser', c.agent]].map(([a, b]) => h('p', {}, h('strong', {}, a + '  '), h('span', { class: 'mono' }, b))), c.wording && h('p', { class: 'mute' }, c.wording), h('p', { class: 'mute' }, 'Keep this record. You can ask us for a copy at any time.'), h('button', { class: 'btn', onclick: () => x.close() }, 'Close')) as HTMLDialogElement; x.addEventListener('close', () => x.remove()); root.append(x); x.showModal() } catch (x) { say(x, where) } }
 const V: Record<string, (id?: string) => Promise<Page>> = {
   async ''() { const o = await api<Overview>('overview'), todo = [...o.documents.filter(d => d.status === 'awaiting').map(docRow), ...o.projects.flatMap(p => p.milestones.filter(m => m.status === 'review').map(m => h('div', { class: 'row' }, h('div', {}, h('strong', {}, m.title), h('p', { class: 'mute' }, p.name)), h('a', { class: 'btn', href: '#/projects/' + p.id }, 'Review'))))]
     const n = (t: string, v: number, l: string) => h('a', { class: 'card', href: l }, h('span', { class: 'mute' }, t), h('div', { class: 'big' }, String(v)))
