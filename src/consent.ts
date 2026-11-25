@@ -22,6 +22,8 @@ const purge = () => {
 }
 
 export function track(event: string) {
+  // The client space is private. Nothing is counted there, and nothing it opens may count it
+  if (document.documentElement.hasAttribute('data-client')) return
   if (!allowed()) return
   // Google Analytics loads once, only after Accept. Its linked Tag Manager container must not be added as well: it holds the same stream and would count twice.
   void load().then(g => { g.startGoogle(); started = true; if (event !== 'page_view') g.gtag('event', event === 'form_sent' ? 'generate_lead' : event) }).catch(() => {})

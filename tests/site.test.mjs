@@ -277,6 +277,10 @@ test('the client space is linked everywhere, private, and never counts a visit',
   // No bundle the client page loads may hold the analytics id or the loader
   const scripts = [...files]; files.clear(); assert.ok(scripts.length > 0, 'no script was loaded')
   for (const f of scripts) { const s = readFileSync(join(DIST, decodeURIComponent(f)), 'utf8'); assert.ok(!s.includes('G-612W223T3P'), f); assert.ok(!s.includes('googletagmanager'), f) }
+  // A discovery button on this page must not count a visit either
+  await p.locator('[data-lead]').first().click(); await p.waitForTimeout(1500)
+  assert.ok(!calls.some(x => x.includes('/hit')), calls.join(' '))
+  assert.ok(![...files].some(f => /google/i.test(f)), [...files].join(' '))
   // The page policy must allow the API address the bundle calls
   const api = scripts.map(f => readFileSync(join(DIST, decodeURIComponent(f)), 'utf8')).join('\n').match(/https?:\/\/[^"'`\s]+/g)?.find(x => x.includes('/api/public'))
   assert.ok(api, 'the API address in the bundle'); const origin = new URL(api).origin, csp = h.match(/connect-src[^;"]*/)?.[0] ?? ''
