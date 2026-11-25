@@ -1,7 +1,8 @@
 // @ts-nocheck
 // Client space. All data comes from the console's client route; markup is built from text only.
 import './client.css'
-const API = (import.meta.env.VITE_LEAD_API ?? 'https://novaops.alilabsx.com/api/public') + '/client/'
+import { apiBase } from './api.mjs'
+const API = apiBase(import.meta.env.VITE_LEAD_API) + '/client/'
 const root = document.getElementById('client')
 // An invitation leaves the address bar at once and stays only in this page
 let invite = location.hash.match(/^#\/join\/([A-Za-z0-9_-]{43})$/)?.[1] ?? ''; if (invite) history.replaceState(null, '', location.pathname)

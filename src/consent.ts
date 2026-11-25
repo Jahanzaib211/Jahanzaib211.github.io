@@ -1,7 +1,8 @@
 // Asks before counting anything. The answer is a cookie of this site; Google's cookies exist only after Accept.
 // Design follows Storeloom's cookie consent and first-party analytics plugins.
+import { apiBase } from './api.mjs'
 const C = JSON.parse(document.getElementById('consent-text')?.textContent ?? 'null') as Record<string, string> | null
-const API = (import.meta.env.VITE_LEAD_API as string | undefined) ?? 'https://novaops.alilabsx.com/api/public', NAME = 'alx_consent', V = '2', GA = 'G-612W223T3P'
+const API = apiBase(import.meta.env.VITE_LEAD_API), NAME = 'alx_consent', V = '2', GA = 'G-612W223T3P'
 const read = () => document.cookie.match(/(?:^|; )alx_consent=2\.(yes|no)(?:;|$)/)?.[1] as 'yes' | 'no' | undefined
 const signal = () => (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl === true
 const write = (v: string) => { document.cookie = `${NAME}=${V}.${v}; Path=/; Max-Age=15552000; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}` }

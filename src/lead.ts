@@ -3,13 +3,14 @@ import bundled from './form.json'
 import { toast, clearToasts } from './toast'
 import { formOpened } from './assist'
 import { track } from './consent'
+import { apiBase } from './api.mjs'
 type T = Record<string, any>
 type Lang = 'en' | 'ar' | 'ur' | 'zh'
 type Opt = { id: string; label: Record<Lang, string> }
 type Form = { version: number; steps: { title: Record<Lang, string>; hint: Record<Lang, string> }[]; questions: Record<string, Record<Lang, string>> } & Record<'problems' | 'impacts' | 'sizes' | 'places' | 'routes' | 'timing' | 'budgets' | 'roles', Opt[]>
 const L: T = JSON.parse(document.getElementById('lead-text')?.textContent ?? '{}')
 const lang = (document.documentElement.lang.slice(0, 2) as Lang) in { en: 1, ar: 1, ur: 1, zh: 1 } ? (document.documentElement.lang.slice(0, 2) as Lang) : 'en'
-const API = (import.meta.env.VITE_LEAD_API as string | undefined) ?? 'https://novaops.alilabsx.com/api/public'
+const API = apiBase(import.meta.env.VITE_LEAD_API)
 let form0 = bundled as unknown as Form, key = '', sent = '', opened = 0
 const valid = (f: any): f is Form => Array.isArray(f?.steps) && f.steps.length === 5 && ['problems', 'impacts', 'sizes', 'places', 'routes', 'timing', 'budgets', 'roles'].every(g => Array.isArray(f[g]) && f[g].length > 1 && f[g].every((o: any) => typeof o?.id === 'string' && typeof o?.label?.[lang] === 'string')) && typeof f.questions?.story?.[lang] === 'string'
 // The live form is used when it answers quickly; otherwise the copy shipped with the site.
