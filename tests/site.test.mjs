@@ -38,7 +38,7 @@ async function open(path, { w = 1440, h = 900, ...o } = {}) {
 }
 const ready = p => p.waitForFunction(() => document.documentElement.classList.contains('ready'), null, { timeout: 20000 })
 // The characters a font holds, read from its cmap tables. One font at a time, the decoder keeps a single instance
-const fontHolds = async (file) => { const f = Buffer.from(await decompress(readFileSync('public/assets/fonts/' + file, 'utf8'))), out = new Set(); let off = 0
+const fontHolds = async (file) => { const f = Buffer.from(await decompress(readFileSync('public/assets/fonts/' + file))), out = new Set(); let off = 0
   for (let i = 0; i < f.readUInt16BE(4); i++) { const p = 12 + i * 16; if (f.toString('ascii', p, p + 4) === 'cmap') off = f.readUInt32BE(p + 8) }
   for (let i = 0; i < f.readUInt16BE(off + 2); i++) { const p = off + 4 + i * 8, o = off + f.readUInt32BE(p + 4), format = f.readUInt16BE(o)
     if (format === 4) { const seg = f.readUInt16BE(o + 6) / 2, end = o + 14, start = end + 2 * seg + 2, delta = start + 2 * seg, range = delta + 2 * seg, glyphs = range + 2 * seg
@@ -254,7 +254,7 @@ test('every internal link and file exists, and the Chinese fonts still cover the
   assert.ok(n > 5000); assert.deepEqual([...bad], [])
   // The same text the subset script builds, so the same characters must be covered
   const zh = (await import('../content/pages-i18n.mjs')).default.zh
-  const corpus = [...new Set((readFileSync('content/zh.mjs', 'utf8') + readFileSync('content/solutions.mjs', 'utf8') + readFileSync('src/form.json', 'utf8') + readFileSync('content/consent.mjs', 'utf8') + JSON.stringify(zh) + '中文，。？！、').split(''))].filter(c => /[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]/.test(c))
+  const corpus = [...new Set((readFileSync('content/zh.mjs', 'utf8') + readFileSync('content/solutions.mjs', 'utf8') + readFileSync('src/form.json', 'utf8') + readFileSync('content/consent.mjs', 'utf8') + readFileSync('content/privacy.part.html', 'utf8') + readFileSync('content/cookies.part.html', 'utf8') + JSON.stringify(zh) + '中文，。？！、').split(''))].filter(c => /[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]/.test(c))
   const main = await fontHolds('alx-chinese.woff2'), more = []
   for (const f of ['alx-chinese-more-400.woff2', 'alx-chinese-more-700.woff2']) more.push({ file: f, range: fontRange(f), holds: await fontHolds(f) })
   const missing = []
