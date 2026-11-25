@@ -7,7 +7,9 @@ const read = () => document.cookie.match(/(?:^|; )alx_consent=2\.(yes|no)(?:;|$)
 const signal = () => (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl === true
 const write = (v: string) => { document.cookie = `${NAME}=${V}.${v}; Path=/; Max-Age=15552000; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}` }
 let box: HTMLElement | null = null
-const allowed = () => read() === 'yes' && !signal()
+// Only a page that says it is public is counted. A page that forgets is private
+const counted = () => document.documentElement.hasAttribute('data-public')
+const allowed = () => counted() && read() === 'yes' && !signal()
 
 // Google's code is in its own module, so a page that never starts Google never carries it.
 type Google = typeof import('./google')
@@ -41,6 +43,7 @@ function show(focus: boolean) {
   const skip = document.querySelector('.skip'); if (skip) skip.after(box); else document.body.prepend(box); document.documentElement.classList.add('asking'); if (focus) box.querySelector<HTMLElement>('h2')!.focus()
 }
 export function startConsent() {
+  if (!counted()) return
   document.addEventListener('click', e => {
     const t = e.target as HTMLElement; if (t.closest('[data-consent]')) { show(true); return }
     const a = t.closest<HTMLAnchorElement>('a[href]'); if (!a) return

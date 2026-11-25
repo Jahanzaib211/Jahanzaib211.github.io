@@ -22,8 +22,8 @@ const ORGS = { en: 'Home', ar: 'الرئيسية', ur: 'صفحہ اول', zh: '�
 const graph = (l, url, title, desc, crumbs, extra) => JSON.stringify({ '@context': 'https://schema.org', '@graph': [ORG, { '@type': 'WebSite', '@id': H + '/#site', url: H + '/', name: 'ALI LABS X', publisher: { '@id': H + '/#org' }, inLanguage: ['en', 'ar', 'ur', 'zh-Hans'] }, { '@type': 'WebPage', '@id': url, url, name: title, description: desc, inLanguage: l === 'zh' ? 'zh-Hans' : l, isPartOf: { '@id': H + '/#site' }, about: { '@id': H + '/#org' } }, ...extra, ...(crumbs.length > 1 ? [{ '@type': 'BreadcrumbList', itemListElement: crumbs.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) }] : [])] }).replace(/</g, '\\u003c')
 function page(l, path, title, desc, main, { alt = true, extra = [], crumb = [], img = '', home = false, d3 = false, noindex = false, here = '', client = false } = {}) {
   const t = T[l], r = root(l), url = H + r + path, other = x => root(x) + (alt ? path : ''), en = l === 'en' ? '' : ' hreflang="en"'
-  return `<!doctype html>
-<html lang="${l === 'zh' ? 'zh-Hans' : l}" dir="${t.dir}"${client ? ' data-client' : ''}>
+  const html = `<!doctype html>
+<html lang="${l === 'zh' ? 'zh-Hans' : l}" dir="${t.dir}"${client ? ' data-client' : ' data-public'}>
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="${client ? `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' ${API}; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'` : `default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.google-analytics.com https://www.googletagmanager.com; font-src 'self'; connect-src 'self' ${API} https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'`}">
@@ -51,7 +51,7 @@ ${alt && !noindex ? L.map(x => `<link rel="alternate" hreflang="${x === 'zh' ? '
 ${`<script type="application/json" id="lead-text">${JSON.stringify({ ...Object.fromEntries(Object.entries(t.lead).filter(([k, v]) => typeof v === 'string' || ['tips', 'more', 'nextP'].includes(k))), name: t.name }).replace(/</g, '\\u003c')}</script>\n`}${noindex ? '' : `<script type="application/ld+json">${graph(l, url, title, desc, [[ORGS[l], H + r], ...(path.startsWith('products/') && path !== 'products/' ? [[t.nav[2], H + r + 'products/']] : []), ...crumb, ...(path ? [[title, url]] : [])], extra)}</script>\n`}${client ? '' : `<script type="application/json" id="consent-text">${JSON.stringify(CO[l]).replace(/</g, '\\u003c')}</script>`}
 ${d3 ? `<script type="application/json" id="i18n">${JSON.stringify({ js: t.js, inf: t.inf, ask: t.solAsk }).replace(/</g, '\\u003c')}</script>\n` : ''}${[l === 'zh' ? 'alx-chinese' : 0, t.dir === 'rtl' ? 'alexandria-arabic' : 0, 'alexandria-latin'].filter(Boolean).map(f => `<link rel="preload" href="/assets/fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join('\n')}
 <link rel="stylesheet" href="/src/style.css">
-<script type="module" src="/src/main.ts"></script>${client ? '\n<script type="module" src="/src/client.ts"></script>' : ''}
+<script type="module" src="/src/${client ? 'shell' : 'main'}.ts"></script>${client ? '\n<script type="module" src="/src/client.ts"></script>' : ''}
 </head>
 <body>
 <!--email_off-->
@@ -74,6 +74,9 @@ ${noindex ? '' : `<aside aria-label="WhatsApp"><a class="wa" href="${WA(t)}" tar
 </body>
 </html>
 `
+  // A page that forgets to say it is public is private, and a private page must never say it is public
+  if (client ? html.includes('data-public') : !html.includes('data-public')) throw new Error(`The page marker of ${l}/${path} is wrong`)
+  return html
 }
 const demo = (k, t) => {
   const j = t.js
