@@ -19,6 +19,7 @@ const PAGES = globSync('**/*.html', { cwd: DIST }).filter(f => !f.startsWith('go
 before(async () => {
   server = createServer((q, r) => {
     if (q.url === '/frame') { r.writeHead(200, { 'content-type': 'text/html' }); return r.end(`<iframe src="${base}" width="900" height="600"></iframe>`) }
+    if (q.url === '/frame-client') { r.writeHead(200, { 'content-type': 'text/html' }); return r.end(`<iframe src="${base}client/" width="900" height="600"></iframe>`) }
     let f = join(DIST, decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (existsSync(f) && statSync(f).isDirectory()) f = join(f, 'index.html')
     if (!existsSync(f) || (missing && f.includes(missing))) { r.writeHead(404, { 'content-type': 'text/html' }); return r.end(readFileSync(join(DIST, '404.html'))) }
     r.writeHead(200, { 'content-type': TYPE[extname(f)] ?? 'application/octet-stream' }); r.end(readFileSync(f))
@@ -288,8 +289,7 @@ test('the client space is linked everywhere, private, and never counts a visit',
   await p.goto(base); await p.goto(base + 'client/#/join/' + 'a'.repeat(43)); await p.getByRole('heading', { name: 'Welcome' }).waitFor(); assert.equal(await p.evaluate(() => location.hash), '')
   await p.setViewportSize({ width: 360, height: 640 }); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); assert.deepEqual(errors, []); await c.close()
 })
-test('the client space loads no analytics, in the page or in any script it pulls', () => {
-  const h = readFileSync(join(DIST, 'client/index.html'), 'utf8')
+test('the client space loads no analytics, in the page or in any script it pulls', () => {  const h = readFileSync(join(DIST, 'client/index.html'), 'utf8')
   // Every script and preload the built page names, then everything they import
   const queue = [...new Set([...h.matchAll(/(?:src|href)="(\/assets\/[^"]+\.js)"/g)].map(m => m[1]))], seen = new Set()
   assert.ok(queue.length > 0, 'the client page loads no script')
@@ -307,4 +307,17 @@ test('the client space loads no analytics, in the page or in any script it pulls
   // The signing record is asked for by its own name
   const entry = [...h.matchAll(/src="(\/assets\/[^"]+\.js)"/g)].map(m => m[1])[0]
   assert.ok(readFileSync(join(DIST, entry), 'utf8').includes('signing-record'), 'the signing record path')
+})
+test('the client space refuses to be framed, and the policy allows no inline script', async () => {
+  const h = readFileSync(join(DIST, 'client/index.html'), 'utf8')
+  assert.ok(!/script-src[^;]*unsafe-inline/.test(h), 'the client policy must not allow an inline script')
+  for (const m of h.matchAll(/<script([^>]*)>/g)) assert.ok(/src="/.test(m[1]) || /type="application\/(ld\+)?json"/.test(m[1]), `an inline script on the client page: ${m[1]}`)
+  // A framed copy shows a plain message and no form
+  const c = await browser.newContext(); await c.route(u => u.hostname !== '127.0.0.1', r => r.abort())
+  const p = await c.newPage(); await p.goto(base + 'frame-client')
+  const frame = p.frameLocator('iframe')
+  await frame.getByText('meant to be opened on its own').waitFor({ timeout: 20000 })
+  assert.equal(await frame.locator('form').count(), 0, 'a framed copy shows a sign in form')
+  assert.equal(await frame.locator('dialog').count(), 0, 'a framed copy opens a dialog')
+  await c.close()
 })
