@@ -22,22 +22,28 @@ type Values = Record<string, string>
 const API = apiBase(import.meta.env.VITE_LEAD_API) + '/client/'
 const root = document.getElementById('client')!
 // An invitation leaves the address bar at once and stays only in this page
-let invite = location.hash.match(/^#\/join\/([A-Za-z0-9_-]{43})$/)?.[1] ?? ''; if (invite) history.replaceState(null, '', location.pathname)
+const tokenOf = (hash: string) => hash.match(/^#\/join\/([A-Za-z0-9_-]{43})$/)?.[1] ?? ''
+let invite = tokenOf(location.hash); if (invite) history.replaceState(null, '', location.pathname)
 let me: Me | null = null, poll = 0, drawn = 0
+// A failure that must stay on screen until the client acts on it
+let notice = ''
 const h = (t: string, a: Attrs = {}, ...kids: Kid[]): HTMLElement => { const e = document.createElement(t); for (const [k, v] of Object.entries(a)) if (k.startsWith('on')) e.addEventListener(k.slice(2), v as EventListener); else if (v === true) e.setAttribute(k, ''); else if (v !== false && v != null) e.setAttribute(k, String(v)); e.append(...kids.flat().filter(x => x != null && x !== false) as (Node | string)[]); return e }
 // Only a message the console sent may reach the client space. Anything else is our own fault, not the client's
 const reason = (x: unknown) => x && typeof x === 'object' && 'code' in x ? String((x as { message?: string }).message ?? 'Something went wrong.') : 'Something went wrong.'
 async function api<T = any>(path: string, body?: unknown): Promise<T> { const r = await fetch(API + path, body === undefined ? { credentials: 'include' } : { credentials: 'include', method: 'POST', headers: { 'content-type': 'application/json', 'x-csrf': me?.csrf ?? '' }, body: JSON.stringify(body) }), d = await r.json().catch(() => ({})) as { message?: string, code?: string }; if (!r.ok) { if (r.status === 401 && me) { me = null; gate() } throw Object.assign(new Error(d.message ?? 'Something went wrong.'), { code: d.code }) } return d as T }
-const when = (x: string | null | undefined) => x ? new Date(x).toLocaleString(undefined, { dateStyle: 'medium', ...(x.length > 10 ? { timeStyle: 'short' } : {}) }) : 'Date to be agreed'
+// The site's date style, and a time without a colon
+const stamp = (x: string, utc = false) => { const d = new Date(x), o = utc ? { timeZone: 'UTC' } : {}, day = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', ...o }); return x.length > 10 ? `${day}, ${d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', ...o }).replace(':', '.')}` : day }
+const when = (x: string | null | undefined) => x ? stamp(x) : 'Date to be agreed'
 const money = (i: Invoice) => new Intl.NumberFormat(undefined, { style: 'currency', currency: i.currency }).format(i.amountMinor / 100)
 const TONE: Record<string, string> = { signed: 'ok', accepted: 'ok', paid: 'ok', answered: 'ok', awaiting: 'warn', review: 'warn', due: 'warn', waiting: 'warn' }, WORD: Record<string, string> = { awaiting: 'Needs your signature', review: 'Ready for your acceptance', waiting: 'With our team', shared: 'Shared', due: 'Due' }
+const KIND: Record<string, string> = { contract: 'Contract', invoice: 'Invoice', nda: 'NDA', sow: 'SOW', dpa: 'DPA', report: 'Report' }, kindWord = (k: string) => KIND[k] ?? (k ? k[0].toUpperCase() + k.slice(1) : 'Document')
 const pill = (s: string) => h('span', { class: 'pill ' + (TONE[s] ?? 'mute') }, WORD[s] ?? s[0].toUpperCase() + s.slice(1))
 const card = (title: string, ...k: Kid[]) => h('section', { class: 'card' }, title && h('h2', {}, title), ...k), none = (t: string) => h('p', { class: 'mute' }, t)
 const field = (label: string, name: string, a: Attrs = {}): HTMLElement[] => { const id = 'f-' + name; return [h('label', { for: id }, label), h(a.rows ? 'textarea' : 'input', { id, name, required: true, ...a })] }
 function form(kids: Kid[], label: string, f: (v: Values, el: HTMLFormElement) => Promise<void> | void, button?: HTMLButtonElement): HTMLFormElement { const err = h('p', { class: 'err', role: 'alert' }), b = button ?? h('button', { class: 'btn' }, label) as HTMLButtonElement; return h('form', { onsubmit: async (e: Event) => { e.preventDefault(); b.disabled = true; err.textContent = ''; try { await f(Object.fromEntries(new FormData(e.target as HTMLFormElement)) as Values, e.target as HTMLFormElement) } catch (x) { err.textContent = reason(x) } b.disabled = false } }, ...kids, err, b) as HTMLFormElement }
 function modal(title: string, kids: Kid[], label: string, f: (v: Values) => Promise<void>, button?: HTMLButtonElement): HTMLDialogElement { const d = h('dialog', { 'aria-label': title }, h('h2', {}, title), form(kids, label, async v => { await f(v); d.close() }, button), h('button', { class: 'quiet', type: 'button', onclick: () => d.close() }, 'Cancel')) as HTMLDialogElement; d.addEventListener('close', () => d.remove()); root.append(d); d.showModal(); return d }
 // The session is only set once the console confirms it. A failed check must not leave a half signed in page
-const enter = async (r: Me) => { const session = await api<Me>('me'); me = { ...session, csrf: session.csrf || r.csrf }; invite = ''; draw() }
+const enter = async (r: Me) => { const session = await api<Me>('me'); me = { ...session, csrf: session.csrf || r.csrf }; invite = ''; notice = ''; draw() }
 function gate() {
   clearInterval(poll); root.querySelectorAll('dialog[open]').forEach(d => (d as HTMLDialogElement).close())
   const t = invite
@@ -49,7 +55,7 @@ function gate() {
 const refresh = () => draw()
 // A failure the client must see, said where it happened
 const say = (x: unknown, where?: HTMLElement) => { const p = h('p', { class: 'err', role: 'alert' }, reason(x)), row = where?.closest('.row'); (row?.parentElement ?? where?.parentElement ?? root).append(p); return p }
-function docRow(d: Doc): HTMLElement { return h('div', { class: 'row' }, h('div', {}, h('strong', {}, d.title), h('p', { class: 'mute' }, `${d.kind} added ${when(d.createdAt)}${d.signedBy ? ', signed by ' + d.signedBy + ' on ' + when(d.signedAt) : ''}`)), h('div', { class: 'acts' }, pill(d.status), h('a', { class: 'btn alt', href: `${API}documents/${d.id}/file` }, 'Download'), d.status === 'awaiting' && me!.user.role === 'owner' && h('button', { class: 'btn', onclick: () => sign(d) }, 'Sign'), d.status === 'signed' && h('button', { class: 'btn alt', onclick: (e: Event) => proof(d, e.currentTarget as HTMLElement) }, 'Signing record'))) }
+function docRow(d: Doc): HTMLElement { return h('div', { class: 'row' }, h('div', {}, h('strong', {}, d.title), h('p', { class: 'mute' }, `${kindWord(d.kind)} added ${when(d.createdAt)}${d.signedBy ? ', signed by ' + d.signedBy + ' on ' + when(d.signedAt) : ''}`)), h('div', { class: 'acts' }, pill(d.status), h('a', { class: 'btn alt', href: `${API}documents/${d.id}/file` }, 'Download'), d.status === 'awaiting' && me!.user.role === 'owner' && h('button', { class: 'btn', onclick: () => sign(d) }, 'Sign'), d.status === 'signed' && h('button', { class: 'btn alt', onclick: (e: Event) => proof(d, e.currentTarget as HTMLElement) }, 'Signing record'))) }
 // The fingerprint of the bytes, as the browser sees them. A document that is signed must be the document that was read.
 const sha256 = async (bytes: ArrayBuffer): Promise<string> => [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map(b => b.toString(16).padStart(2, '0')).join('')
 async function sign(d: Doc): Promise<void> {
@@ -96,7 +102,7 @@ async function draw(quiet?: boolean): Promise<void> {
   if (mine !== drawn || !me) return
   const [title, ...kids] = out, items: [string, string][] = [['', 'Overview'], ['projects', 'Projects'], ['documents', 'Documents'], ['invoices', 'Invoices'], ['messages', 'Messages'], ['services', 'Systems'], ['security', 'Security']]
   const head = h('h1', { tabindex: '-1' }, title)
-  root.replaceChildren(h('div', { class: 'bar' }, h('nav', { 'aria-label': 'Client space' }, ...items.map(([k, t]) => h('a', { href: '#/' + k, 'aria-current': page === k ? 'page' : null }, t))), h('button', { class: 'quiet', onclick: async () => { await api('logout', {}).catch(() => {}); me = null; history.replaceState(null, '', location.pathname); gate() } }, 'Sign out')), h('section', { class: 'view' }, head, ...kids.filter((k): k is HTMLElement => Boolean(k))))
+  root.replaceChildren(h('div', { class: 'bar' }, h('nav', { 'aria-label': 'Client space' }, ...items.map(([k, t]) => h('a', { href: '#/' + k, 'aria-current': page === k ? 'page' : null }, t))), h('button', { class: 'quiet', onclick: async () => { try { await api('logout', {}) } catch (x) { if (!me) return; notice = reason(x); root.querySelector('.view')?.prepend(h('p', { class: 'err', role: 'alert' }, notice)); return } notice = ''; me = null; history.replaceState(null, '', location.pathname); gate() } }, 'Sign out')), h('section', { class: 'view' }, head, notice && h('p', { class: 'err', role: 'alert' }, notice), ...kids.filter((k): k is HTMLElement => Boolean(k))))
   document.title = title + ', ALI LABS X'; if (!quiet) head.focus({ preventScroll: true })
   clearInterval(poll); poll = setInterval(() => { const a = document.activeElement; if (!document.hidden && !document.querySelector('dialog[open]') && !(a && /INPUT|TEXTAREA/.test(a.tagName)) && ![...root.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input,textarea')].some(x => x.value)) draw(true) }, 20000)
 }
