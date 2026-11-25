@@ -34,8 +34,8 @@ const TONE: Record<string, string> = { signed: 'ok', accepted: 'ok', paid: 'ok',
 const pill = (s: string) => h('span', { class: 'pill ' + (TONE[s] ?? 'mute') }, WORD[s] ?? s[0].toUpperCase() + s.slice(1))
 const card = (title: string, ...k: Kid[]) => h('section', { class: 'card' }, title && h('h2', {}, title), ...k), none = (t: string) => h('p', { class: 'mute' }, t)
 const field = (label: string, name: string, a: Attrs = {}): HTMLElement[] => { const id = 'f-' + name; return [h('label', { for: id }, label), h(a.rows ? 'textarea' : 'input', { id, name, required: true, ...a })] }
-function form(kids: Kid[], label: string, f: (v: Values, el: HTMLFormElement) => Promise<void> | void): HTMLFormElement { const err = h('p', { class: 'err', role: 'alert' }), b = h('button', { class: 'btn' }, label) as HTMLButtonElement; return h('form', { onsubmit: async (e: Event) => { e.preventDefault(); b.disabled = true; err.textContent = ''; try { await f(Object.fromEntries(new FormData(e.target as HTMLFormElement)) as Values, e.target as HTMLFormElement) } catch (x) { err.textContent = reason(x) } b.disabled = false } }, ...kids, err, b) as HTMLFormElement }
-function modal(title: string, kids: Kid[], label: string, f: (v: Values) => Promise<void>): HTMLDialogElement { const d = h('dialog', { 'aria-label': title }, h('h2', {}, title), form(kids, label, async v => { await f(v); d.close() }), h('button', { class: 'quiet', type: 'button', onclick: () => d.close() }, 'Cancel')) as HTMLDialogElement; d.addEventListener('close', () => d.remove()); root.append(d); d.showModal(); return d }
+function form(kids: Kid[], label: string, f: (v: Values, el: HTMLFormElement) => Promise<void> | void, button?: HTMLButtonElement): HTMLFormElement { const err = h('p', { class: 'err', role: 'alert' }), b = button ?? h('button', { class: 'btn' }, label) as HTMLButtonElement; return h('form', { onsubmit: async (e: Event) => { e.preventDefault(); b.disabled = true; err.textContent = ''; try { await f(Object.fromEntries(new FormData(e.target as HTMLFormElement)) as Values, e.target as HTMLFormElement) } catch (x) { err.textContent = reason(x) } b.disabled = false } }, ...kids, err, b) as HTMLFormElement }
+function modal(title: string, kids: Kid[], label: string, f: (v: Values) => Promise<void>, button?: HTMLButtonElement): HTMLDialogElement { const d = h('dialog', { 'aria-label': title }, h('h2', {}, title), form(kids, label, async v => { await f(v); d.close() }, button), h('button', { class: 'quiet', type: 'button', onclick: () => d.close() }, 'Cancel')) as HTMLDialogElement; d.addEventListener('close', () => d.remove()); root.append(d); d.showModal(); return d }
 const enter = async (r: Me) => { me = { csrf: r.csrf } as Me; me = await api<Me>('me'); invite = ''; draw() }
 function gate() {
   clearInterval(poll); root.querySelectorAll('dialog[open]').forEach(d => (d as HTMLDialogElement).close())
@@ -47,7 +47,29 @@ function gate() {
 }
 const refresh = () => draw()
 function docRow(d: Doc): HTMLElement { return h('div', { class: 'row' }, h('div', {}, h('strong', {}, d.title), h('p', { class: 'mute' }, `${d.kind} added ${when(d.createdAt)}${d.signedBy ? ', signed by ' + d.signedBy + ' on ' + when(d.signedAt) : ''}`)), h('div', { class: 'acts' }, pill(d.status), h('a', { class: 'btn alt', href: `${API}documents/${d.id}/file` }, 'Download'), d.status === 'awaiting' && me!.user.role === 'owner' && h('button', { class: 'btn', onclick: () => sign(d) }, 'Sign'), d.status === 'signed' && h('button', { class: 'btn alt', onclick: () => proof(d) }, 'Signing record'))) }
-function sign(d: Doc) { modal('Sign ' + d.title, [h('p', {}, 'Download and read the document before you sign.'), h('a', { href: `${API}documents/${d.id}/file` }, 'Download the document'), h('p', { class: 'mute' }, 'Document fingerprint, SHA-256'), h('p', { class: 'mono' }, d.sha256), ...field(`Type your name as ${me!.user.name}`, 'name', { autocomplete: 'off' }), ...field('Password', 'password', { type: 'password', autocomplete: 'current-password' }), h('label', {}, h('input', { type: 'checkbox', name: 'agree', required: true }), me!.statement)], 'Sign document', async v => { await api(`documents/${d.id}/sign`, { name: v.name, password: v.password, sha256: d.sha256, agree: v.agree === 'on' }); refresh() }) }
+// The fingerprint of the bytes, as the browser sees them. A document that is signed must be the document that was read.
+const sha256 = async (bytes: ArrayBuffer): Promise<string> => [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map(b => b.toString(16).padStart(2, '0')).join('')
+async function sign(d: Doc): Promise<void> {
+  const note = h('p', { class: 'mute' }, 'Downloading the document to check it…')
+  const link = h('a', { class: 'btn', href: `${API}documents/${d.id}/file`, download: d.filename }, 'Download the document')
+  const submit = h('button', { class: 'btn', disabled: true }, 'Sign document') as HTMLButtonElement
+  let digest = ''
+  const dlg = modal('Sign ' + d.title, [note, link, h('p', {}, 'Download and read the document before you sign.'), h('p', { class: 'mute' }, 'Document fingerprint, SHA-256'), h('p', { class: 'mono' }, d.sha256), ...field(`Type your name as ${me!.user.name}`, 'name', { autocomplete: 'off' }), ...field('Password', 'password', { type: 'password', autocomplete: 'current-password' }), h('label', {}, h('input', { type: 'checkbox', name: 'agree', required: true }), me!.statement)], 'Sign document', async v => { await api(`documents/${d.id}/sign`, { name: v.name, password: v.password, sha256: digest, agree: v.agree === 'on' }); refresh() }, submit)
+  if (!globalThis.crypto?.subtle) { note.textContent = 'This browser cannot check the document, so it cannot be signed here.'; return }
+  try {
+    const res = await fetch(`${API}documents/${d.id}/file`, { credentials: 'include' })
+    if (!res.ok) throw new Error('The document could not be downloaded, so it cannot be signed.')
+    const body = await res.arrayBuffer()
+    digest = await sha256(body)
+    // The file the client reads is the file that was checked
+    const url = URL.createObjectURL(new Blob([body], { type: 'application/pdf' }))
+    link.setAttribute('href', url)
+    dlg.addEventListener('close', () => URL.revokeObjectURL(url))
+    if (digest !== d.sha256) { note.textContent = 'This copy does not match the fingerprint the server holds, so it cannot be signed.'; return }
+    note.textContent = 'Checked: this copy matches the fingerprint the server holds.'
+    submit.disabled = false
+  } catch (x) { note.textContent = reason(x) }
+}
 async function proof(d: Doc): Promise<void> { const c = await api<Certificate>(`documents/${d.id}/certificate`), x = h('dialog', { 'aria-label': 'Signing record' }, h('h2', {}, 'Signing record'), ...[['Document', c.title], ['Signed by', `${c.name}, ${c.email}`], ['Time, UTC', c.at], ['Statement', c.statement], ['Fingerprint', c.sha256], ['Network address', c.ip], ['Browser', c.agent]].map(([a, b]) => h('p', {}, h('strong', {}, a + '  '), h('span', { class: 'mono' }, b))), h('button', { class: 'btn', onclick: () => x.close() }, 'Close')) as HTMLDialogElement; x.addEventListener('close', () => x.remove()); root.append(x); x.showModal() }
 const V: Record<string, (id?: string) => Promise<Page>> = {
   async ''() { const o = await api<Overview>('overview'), todo = [...o.documents.filter(d => d.status === 'awaiting').map(docRow), ...o.projects.flatMap(p => p.milestones.filter(m => m.status === 'review').map(m => h('div', { class: 'row' }, h('div', {}, h('strong', {}, m.title), h('p', { class: 'mute' }, p.name)), h('a', { class: 'btn', href: '#/projects/' + p.id }, 'Review'))))]
