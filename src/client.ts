@@ -6,7 +6,7 @@ type Attrs = Record<string, unknown>
 type Kid = unknown
 type User = { id: string, clientId: string, email: string, name: string, role: 'owner' | 'member', totpOn: boolean }
 type Me = { user: User, csrf: string, statement: string, accept: string, disclosure?: string }
-type Doc = { id: string, title: string, kind: string, filename: string, sha256: string, size: number, status: string, createdAt: string, signedBy: string | null, signedAt: string | null }
+type Doc = { id: string, title: string, kind: string, filename: string, sha256: string, size: number, status: string, createdAt: string, signedBy: string | null, signedAt: string | null, statement?: string }
 type Milestone = { id: string, title: string, due: string | null, status: string, acceptedBy: string | null, acceptedAt: string | null }
 type Project = { id: string, name: string, summary: string, stage: string, previewUrl: string | null, milestones: Milestone[], progress: number, updates: { text: string, at: string }[] }
 type Invoice = { id: string, number: string, currency: string, amountMinor: number, due: string, status: string, documentId: string | null }
@@ -66,10 +66,11 @@ async function sign(d: Doc): Promise<void> {
   const submit = h('button', { class: 'btn', disabled: true }, 'Sign document') as HTMLButtonElement
   let digest = ''
   // The engine owns the wording. Without it the document cannot be signed here.
-  const statement = me!.statement
+  // The statement names the organisation and the fingerprint, so it is per document
+  const statement = d.statement ?? me!.statement
   const disclosure = me!.disclosure ?? ''
-  const dlg = modal('Sign ' + d.title, [note, link, h('p', {}, 'Download and read the document before you sign.'), disclosure ? h('p', { class: 'mute' }, disclosure) : h('p', { class: 'err', role: 'alert' }, 'The signing words are missing, so this document cannot be signed here.'), h('label', {}, h('input', { type: 'checkbox', name: 'agree', required: true }), statement), h('p', { class: 'mute' }, 'Document fingerprint, SHA-256'), h('p', { class: 'mono' }, d.sha256), ...field(`Type your name as ${me!.user.name}`, 'name', { autocomplete: 'off' }), ...field('Password', 'password', { type: 'password', autocomplete: 'current-password' })], 'Sign document', async v => { await api(`documents/${d.id}/sign`, { name: v.name, password: v.password, sha256: digest, agree: v.agree === 'on' }); refresh() }, submit)
-  if (!disclosure) { note.textContent = 'The engine did not send the signing words, so this document cannot be signed here.'; return }
+  const dlg = modal('Sign ' + d.title, [note, link, h('p', {}, 'Download and read the document before you sign.'), disclosure ? h('p', { class: 'mute' }, disclosure) : h('p', { class: 'err', role: 'alert' }, 'The signing words are missing, so this document cannot be signed here.'), statement ? h('label', {}, h('input', { type: 'checkbox', name: 'agree', required: true }), statement) : h('p', { class: 'err', role: 'alert' }, 'The signing statement is missing, so this document cannot be signed here.'), h('p', { class: 'mute' }, 'Document fingerprint, SHA-256'), h('p', { class: 'mono' }, d.sha256), ...field(`Type your name as ${me!.user.name}`, 'name', { autocomplete: 'off' }), ...field('Password', 'password', { type: 'password', autocomplete: 'current-password' })], 'Sign document', async v => { await api(`documents/${d.id}/sign`, { name: v.name, password: v.password, sha256: digest, agree: v.agree === 'on' }); refresh() }, submit)
+  if (!statement || !disclosure) { note.textContent = 'The engine did not send the signing words, so this document cannot be signed here.'; return }
   if (!globalThis.crypto?.subtle) { note.textContent = 'This browser cannot check the document, so it cannot be signed here.'; return }
   try {
     const res = await fetch(`${API}documents/${d.id}/file`, { credentials: 'include' })
