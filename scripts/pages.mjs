@@ -75,7 +75,7 @@ ${noindex ? '' : `<aside aria-label="WhatsApp"><a class="wa" href="${WA(t)}" tar
 </html>
 `
   // A page that forgets to say it is public is private, and a private page must never say it is public
-  if (client ? html.includes('data-public') : !html.includes('data-public')) throw new Error(`The page marker of ${l}/${path} is wrong`)
+  if (client ? !html.includes('data-client') : !html.includes('data-public')) throw new Error(`The page marker of ${l}/${path} is wrong`)
   return html
 }
 const demo = (k, t) => {
