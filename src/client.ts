@@ -21,9 +21,11 @@ type Values = Record<string, string>
 
 const API = apiBase(import.meta.env.VITE_LEAD_API) + '/client/'
 const root = document.getElementById('client')!
-// An invitation leaves the address bar at once and stays only in this page
+// An invitation leaves the address bar at once and stays only in this tab
 const tokenOf = (hash: string) => hash.match(/^#\/join\/([A-Za-z0-9_-]{43})$/)?.[1] ?? ''
-let invite = tokenOf(location.hash); if (invite) history.replaceState(null, '', location.pathname)
+const keep = (t: string) => { try { t ? sessionStorage.setItem('alx-invite', t) : sessionStorage.removeItem('alx-invite') } catch { } }
+let invite = tokenOf(location.hash)
+if (invite) { keep(invite); history.replaceState(null, '', location.pathname) } else if (!location.hash) invite = sessionStorage.getItem('alx-invite') ?? ''
 let me: Me | null = null, poll = 0, drawn = 0
 // A failure that must stay on screen until the client acts on it
 let notice = ''
@@ -43,14 +45,14 @@ const field = (label: string, name: string, a: Attrs = {}): HTMLElement[] => { c
 function form(kids: Kid[], label: string, f: (v: Values, el: HTMLFormElement) => Promise<void> | void, button?: HTMLButtonElement): HTMLFormElement { const err = h('p', { class: 'err', role: 'alert' }), b = button ?? h('button', { class: 'btn' }, label) as HTMLButtonElement; return h('form', { onsubmit: async (e: Event) => { e.preventDefault(); b.disabled = true; err.textContent = ''; try { await f(Object.fromEntries(new FormData(e.target as HTMLFormElement)) as Values, e.target as HTMLFormElement) } catch (x) { err.textContent = reason(x) } b.disabled = false } }, ...kids, err, b) as HTMLFormElement }
 function modal(title: string, kids: Kid[], label: string, f: (v: Values) => Promise<void>, button?: HTMLButtonElement): HTMLDialogElement { const d = h('dialog', { 'aria-label': title }, h('h2', {}, title), form(kids, label, async v => { await f(v); d.close() }, button), h('button', { class: 'quiet', type: 'button', onclick: () => d.close() }, 'Cancel')) as HTMLDialogElement; d.addEventListener('close', () => d.remove()); root.append(d); d.showModal(); return d }
 // The session is only set once the console confirms it. A failed check must not leave a half signed in page
-const enter = async (r: Me) => { const session = await api<Me>('me'); me = { ...session, csrf: session.csrf || r.csrf }; invite = ''; notice = ''; draw() }
+const enter = async (r: Me) => { const session = await api<Me>('me'); me = { ...session, csrf: session.csrf || r.csrf }; invite = ''; keep(''); notice = ''; draw() }
 function gate() {
   clearInterval(poll); root.querySelectorAll('dialog[open]').forEach(d => (d as HTMLDialogElement).close())
   const t = invite
   const code = h('div', { hidden: true }, h('label', { for: 'f-code' }, 'Authenticator code'), h('input', { id: 'f-code', name: 'code', inputmode: 'numeric', pattern: '[0-9]{6}', autocomplete: 'one-time-code' }))
   const f = t ? form([...field('Choose a password of at least 12 characters', 'password', { type: 'password', minlength: 12, autocomplete: 'new-password' }), ...field('Repeat it', 'again', { type: 'password', autocomplete: 'new-password' })], 'Open my space', async v => { if (v.password !== v.again) throw Object.assign(new Error('The passwords are different.'), { code: 'mismatch' }); await enter(await api<Me>('join', { token: t, password: v.password })) })
     : form([...field('Email', 'email', { type: 'email', autocomplete: 'username' }), ...field('Password', 'password', { type: 'password', autocomplete: 'current-password' }), code], 'Sign in', async v => { try { await enter(await api<Me>('login', { email: v.email, password: v.password, code: v.code ?? '' })) } catch (x) { if ((x as { code?: string }).code === 'code_required') { code.hidden = false; code.querySelector<HTMLInputElement>('input')!.focus() } throw x } })
-  root.replaceChildren(h('div', { class: 'gate card' }, h('h1', {}, t ? 'Welcome' : 'Client sign in'), f, !t && h('p', { class: 'mute' }, 'Access is by invitation. If you cannot sign in, contact your project lead.')))
+  root.replaceChildren(h('div', { class: 'gate card' }, h('h1', {}, t ? 'Welcome' : 'Client sign in'), f, t ? h('button', { class: 'quiet', type: 'button', onclick: () => { invite = ''; gate() } }, 'Sign in instead') : h('p', { class: 'mute' }, 'Access is by invitation. If you cannot sign in, contact your project lead.')))
 }
 const refresh = () => draw()
 // A failure the client must see, said where it happened
@@ -106,6 +108,7 @@ async function draw(quiet?: boolean): Promise<void> {
   document.title = title + ', ALI LABS X'; if (!quiet) head.focus({ preventScroll: true })
   clearInterval(poll); poll = setInterval(() => { const a = document.activeElement; if (!document.hidden && !document.querySelector('dialog[open]') && !(a && /INPUT|TEXTAREA/.test(a.tagName)) && ![...root.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input,textarea')].some(x => x.value)) draw(true) }, 20000)
 }
-addEventListener('hashchange', () => { const t = location.hash.match(/^#\/join\/([A-Za-z0-9_-]{43})$/)?.[1]; if (t) { invite = t; me = null; history.replaceState(null, '', location.pathname) } draw() })
+// A hash that is not a join token ends the invitation
+addEventListener('hashchange', () => { const t = tokenOf(location.hash); if (t) { invite = t; me = null; history.replaceState(null, '', location.pathname) } else invite = ''; draw() })
 const begin = async () => { if (!invite) { try { me = await api<Me>('me') } catch (x) { me = null; if ((x as { code?: string }).code !== 'signed_out') { root.replaceChildren(h('div', { class: 'gate card' }, h('h1', {}, 'Client space'), h('p', { role: 'alert' }, 'The client space is not answering right now. Please try again in a moment.'), h('button', { class: 'btn', onclick: () => void begin() }, 'Try again'))); return } } } draw() }
 void begin()
