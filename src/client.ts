@@ -88,7 +88,7 @@ const V: Record<string, (id?: string) => Promise<Page>> = {
 const ask = (projectId?: string) => form([...field('Subject', 'subject', { maxlength: 160 }), ...field('Message', 'text', { rows: 4, maxlength: 8000 })], 'Send', async v => { const t = await api<Thread>('threads', { ...v, projectId: projectId ?? null }); location.hash = '#/messages/' + t.id })
 async function draw(quiet?: boolean): Promise<void> {
   if (!me) return gate()
-  const mine = ++drawn, [, page = '', id] = location.hash.split('/'), view = V[page] ?? V['']
+  const mine = ++drawn, [, page = '', id] = location.hash.split('/'), view = Object.hasOwn(V, page) ? V[page] : V['']
   let out: Page; try { out = await view(id) } catch (x) { if (!me || quiet) return; out = ['Not available', none(reason(x))] }
   if (mine !== drawn || !me) return
   const [title, ...kids] = out, items: [string, string][] = [['', 'Overview'], ['projects', 'Projects'], ['documents', 'Documents'], ['invoices', 'Invoices'], ['messages', 'Messages'], ['services', 'Systems'], ['security', 'Security']]
