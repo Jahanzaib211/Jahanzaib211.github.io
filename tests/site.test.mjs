@@ -250,3 +250,18 @@ test('the client space is linked everywhere, private, and never counts a visit',
   await p.goto(base); await p.goto(base + 'client/#/join/' + 'a'.repeat(43)); await p.getByRole('heading', { name: 'Welcome' }).waitFor(); assert.equal(await p.evaluate(() => location.hash), '')
   await p.setViewportSize({ width: 360, height: 640 }); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); assert.deepEqual(errors, []); await c.close()
 })
+test('the client space carries no analytics and no consent copy', async () => {
+  const h = readFileSync(join(DIST, 'client/index.html'), 'utf8')
+  assert.ok(!h.includes('consent-text'), 'the consent copy'); assert.ok(!h.includes('data-consent'), 'the consent button')
+  assert.ok(!/G-[A-Z0-9]{8,}/.test(h), 'the analytics id'); assert.ok(!h.includes('googletagmanager'), 'the analytics loader')
+  const c = await browser.newContext(), p = await c.newPage(), files = new Set()
+  await c.route(u => u.hostname !== '127.0.0.1', r => r.abort())
+  p.on('request', r => { const u = new URL(r.url()); if (u.pathname.endsWith('.js')) files.add(u.pathname) })
+  await p.goto(base + 'client/'); await p.waitForTimeout(800)
+  assert.ok(files.size > 0, 'no script was loaded')
+  for (const f of files) {
+    const s = readFileSync(join(DIST, decodeURIComponent(f)), 'utf8')
+    assert.ok(!s.includes('G-612W223T3P'), f); assert.ok(!s.includes('googletagmanager'), f)
+  }
+  await c.close()
+})
