@@ -6,6 +6,7 @@ import { existsSync, readFileSync, statSync, globSync, mkdtempSync, writeFileSyn
 import { tmpdir } from 'node:os'
 import { extname, join, resolve } from 'node:path'
 import * as engines from 'playwright-core'
+import { decompress } from 'wawoff2'
 const ENGINE = process.env.BROWSER ?? 'chromium', [PART, PARTS] = (process.env.SHARD ?? '0/1').split('/').map(Number)
 let nth = 0
 // gl: the check needs WebGL. It is skipped only in a browser that has none, and never in Chromium
@@ -18,6 +19,7 @@ const PAGES = globSync('**/*.html', { cwd: DIST }).filter(f => !f.startsWith('go
 before(async () => {
   server = createServer((q, r) => {
     if (q.url === '/frame') { r.writeHead(200, { 'content-type': 'text/html' }); return r.end(`<iframe src="${base}" width="900" height="600"></iframe>`) }
+    if (q.url === '/frame-client') { r.writeHead(200, { 'content-type': 'text/html' }); return r.end(`<iframe src="${base}client/" width="900" height="600"></iframe>`) }
     let f = join(DIST, decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (existsSync(f) && statSync(f).isDirectory()) f = join(f, 'index.html')
     if (!existsSync(f) || (missing && f.includes(missing))) { r.writeHead(404, { 'content-type': 'text/html' }); return r.end(readFileSync(join(DIST, '404.html'))) }
     r.writeHead(200, { 'content-type': TYPE[extname(f)] ?? 'application/octet-stream' }); r.end(readFileSync(f))
@@ -36,6 +38,19 @@ async function open(path, { w = 1440, h = 900, ...o } = {}) {
   const p = await c.newPage(); p.errors = []; p.on('pageerror', e => p.errors.push(e.message)); if (o.ask !== true) await c.addCookies([{ name: 'alx_consent', value: '2.no', url: base }]); await p.goto(base + path); return p
 }
 const ready = p => p.waitForFunction(() => document.documentElement.classList.contains('ready'), null, { timeout: 20000 })
+// The characters a font holds, read from its cmap tables. One font at a time, the decoder keeps a single instance
+const fontHolds = async (file) => { const f = Buffer.from(await decompress(readFileSync('public/assets/fonts/' + file))), out = new Set(); let off = 0
+  for (let i = 0; i < f.readUInt16BE(4); i++) { const p = 12 + i * 16; if (f.toString('ascii', p, p + 4) === 'cmap') off = f.readUInt32BE(p + 8) }
+  for (let i = 0; i < f.readUInt16BE(off + 2); i++) { const p = off + 4 + i * 8, o = off + f.readUInt32BE(p + 4), format = f.readUInt16BE(o)
+    if (format === 4) { const seg = f.readUInt16BE(o + 6) / 2, end = o + 14, start = end + 2 * seg + 2, delta = start + 2 * seg, range = delta + 2 * seg, glyphs = range + 2 * seg
+      for (let s = 0; s < seg; s++) { const e = f.readUInt16BE(end + 2 * s), b = f.readUInt16BE(start + 2 * s), d = f.readInt16BE(delta + 2 * s), r = f.readUInt16BE(range + 2 * s); if (b > e) continue
+        for (let c = b; c <= e; c++) { const v = r === 0 ? (c + d) & 0xffff : f.readUInt16BE(glyphs + 2 * ((r >> 1) + (c - b))), g = v === 0 ? 0 : (v + d) & 0xffff; if (g !== 0) out.add(c) } } }
+    else if (format === 12) { const groups = f.readUInt32BE(o + 12); for (let g = 0; g < groups; g++) { const q = o + 16 + 12 * g, b = f.readUInt32BE(q), e = f.readUInt32BE(q + 4), gid = f.readUInt32BE(q + 8); for (let c = b; c <= e; c++) if (gid + (c - b) !== 0) out.add(c) } } }
+  return out }
+// The characters a font is allowed to serve, as src/style.css declares them
+const fontRange = (file) => { const css = readFileSync('src/style.css', 'utf8'), at = css.indexOf(file), block = css.slice(at, css.indexOf('}', at)), out = new Set()
+  for (const m of block.matchAll(/U\+([0-9A-Fa-f]{4,6})(?:-([0-9A-Fa-f]{4,6}))?/g)) { const a = parseInt(m[1], 16), b = m[2] ? parseInt(m[2], 16) : a; for (let c = a; c <= b; c++) out.add(c) }
+  return out }
 
 test('every page in every language links to Insights in its header', () => {
   const bad = PAGES.filter(f => !(readFileSync(join(DIST, f), 'utf8').match(/<nav id="nav"[\s\S]*?<\/nav>/)?.[0] ?? '').includes('href="/insights/"'))
@@ -234,8 +249,75 @@ test('without 3D the main button is free and the mark sits beside the words', as
   }
   assert.deepEqual(bad, [])
 })
-test('every internal link and file exists', () => {
+test('every internal link and file exists, and the Chinese fonts still cover the Chinese copy', async () => {
   const bad = new Set(); let n = 0
   for (const f of PAGES) for (const m of readFileSync(join(DIST, f), 'utf8').matchAll(/\s(?:href|src|data-u)="(\/[^"]*)"/g)) { n++; const path = decodeURIComponent(m[1].split(/[?#]/)[0]), file = join(DIST, path.endsWith('/') ? path + 'index.html' : path); if (!existsSync(file) || statSync(file).isDirectory()) bad.add(`${f} ${path}`) }
   assert.ok(n > 5000); assert.deepEqual([...bad], [])
+  // The same text the subset script builds, so the same characters must be covered
+  const zh = (await import('../content/pages-i18n.mjs')).default.zh
+  const corpus = [...new Set((readFileSync('content/zh.mjs', 'utf8') + readFileSync('content/solutions.mjs', 'utf8') + readFileSync('src/form.json', 'utf8') + readFileSync('content/consent.mjs', 'utf8') + readFileSync('content/privacy.part.html', 'utf8') + readFileSync('content/cookies.part.html', 'utf8') + JSON.stringify(zh) + '中文，。？！、').split(''))].filter(c => /[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]/.test(c))
+  const main = await fontHolds('alx-chinese.woff2'), more = []
+  for (const f of ['alx-chinese-more-400.woff2', 'alx-chinese-more-700.woff2']) more.push({ file: f, range: fontRange(f), holds: await fontHolds(f) })
+  const missing = []
+  for (const c of corpus) { const cp = c.codePointAt(0); if (main.has(cp)) continue
+    const m = more.find(x => x.range.has(cp)); if (m && m.holds.has(cp)) continue
+    missing.push(`${c} U+${cp.toString(16).toUpperCase().padStart(4, '0')} belongs to ${m ? m.file : 'alx-chinese.woff2'}`) }
+  assert.deepEqual(missing, [], `the Chinese copy is not covered. Rerun scripts/subset-chinese.mjs with the source font: ${missing.join(' ')}`)
+})
+test('the client space is linked everywhere, private, and never counts a visit', async () => {
+  const h = readFileSync(join(DIST, 'client/index.html'), 'utf8'); assert.match(h, /noindex, nofollow/); assert.ok(!h.includes('google')); assert.ok(!readFileSync(join(DIST, 'sitemap.xml'), 'utf8').includes('/client/'))
+  // The client space is private. It carries no consent copy and no analytics
+  assert.ok(!h.includes('consent-text'), 'the consent copy'); assert.ok(!h.includes('data-consent'), 'the consent button')
+  assert.ok(!/G-[A-Z0-9]{8,}/.test(h), 'the analytics id'); assert.ok(!h.includes('googletagmanager'), 'the analytics loader')
+  for (const f of PAGES) assert.equal((readFileSync(join(DIST, f), 'utf8').match(/href="\/client\/"/g) ?? []).length, 2, f)
+  const c = await browser.newContext(), p = await c.newPage(), calls = [], errors = [], files = new Set(); p.on('pageerror', e => errors.push(e.message)); p.on('request', r => { const u = new URL(r.url()); if (u.pathname.endsWith('.js')) files.add(u.pathname) })
+  await c.addCookies([{ name: 'alx_consent', value: '2.yes', url: base }])
+  await c.route(u => u.hostname !== '127.0.0.1', r => { calls.push(r.request().method() + ' ' + new URL(r.request().url()).pathname); const o = { 'access-control-allow-origin': base.replace(/\/$/, ''), 'access-control-allow-credentials': 'true', 'access-control-allow-headers': 'content-type, x-csrf' }; return r.request().method() === 'OPTIONS' ? r.fulfill({ status: 204, headers: o }) : r.fulfill({ status: 401, headers: o, contentType: 'application/json', body: '{"code":"signed_out","message":"Please sign in."}' }) })
+  await p.goto(base + 'client/'); await p.getByRole('heading', { name: 'Client sign in' }).waitFor(); await p.waitForTimeout(800)
+  assert.deepEqual([...new Set(calls)], ['GET /api/public/client/me']); assert.equal(await p.locator('.consent').count(), 0)
+  // No bundle the client page loads may hold the analytics id or the loader
+  const scripts = [...files]; files.clear(); assert.ok(scripts.length > 0, 'no script was loaded')
+  for (const f of scripts) { const s = readFileSync(join(DIST, decodeURIComponent(f)), 'utf8'); assert.ok(!s.includes('G-612W223T3P'), f); assert.ok(!s.includes('googletagmanager'), f) }
+  // A discovery button on this page must not count a visit either
+  await p.locator('[data-lead]').first().click(); await p.waitForTimeout(1500)
+  assert.ok(!calls.some(x => x.includes('/hit')), calls.join(' '))
+  assert.ok(![...files].some(f => /google/i.test(f)), [...files].join(' '))
+  // The page policy must allow the API address the bundle calls
+  const api = scripts.map(f => readFileSync(join(DIST, decodeURIComponent(f)), 'utf8')).join('\n').match(/https?:\/\/[^"'`\s]+/g)?.find(x => x.includes('/api/public'))
+  assert.ok(api, 'the API address in the bundle'); const origin = new URL(api).origin, csp = h.match(/connect-src[^;"]*/)?.[0] ?? ''
+  assert.ok(csp.includes(origin), `the page policy must allow ${origin}: ${csp}`)
+  await p.goto(base); await p.goto(base + 'client/#/join/' + 'a'.repeat(43)); await p.getByRole('heading', { name: 'Welcome' }).waitFor(); assert.equal(await p.evaluate(() => location.hash), '')
+  await p.setViewportSize({ width: 360, height: 640 }); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); assert.deepEqual(errors, []); await c.close()
+})
+test('the client space loads no analytics, in the page or in any script it pulls', () => {  const h = readFileSync(join(DIST, 'client/index.html'), 'utf8')
+  // Every script and preload the built page names, then everything they import
+  const queue = [...new Set([...h.matchAll(/(?:src|href)="(\/assets\/[^"]+\.js)"/g)].map(m => m[1]))], seen = new Set()
+  assert.ok(queue.length > 0, 'the client page loads no script')
+  while (queue.length) {
+    const f = queue.pop(); if (seen.has(f)) continue; seen.add(f)
+    const s = readFileSync(join(DIST, decodeURIComponent(f)), 'utf8')
+    assert.ok(!/g-[a-z0-9]{8,}/i.test(s), `${f} holds the analytics id`)
+    assert.ok(!/googletagmanager/i.test(s), `${f} holds the analytics loader`)
+    // The legal words are the engine's, so the site types none of them
+    assert.ok(!/qualified or certificate-based digital signature/i.test(s), `${f} types the disclosure`)
+    assert.ok(!/evidence of the electronic signature/i.test(s), `${f} types the record wording`)
+    for (const m of s.matchAll(/from"\.\/([^"]+\.js)"/g)) queue.push('/assets/' + m[1])
+    for (const m of s.matchAll(/import\("\.\/([^"]+\.js)"\)/g)) queue.push('/assets/' + m[1])
+  }
+  // The signing record is asked for by its own name
+  const entry = [...h.matchAll(/src="(\/assets\/[^"]+\.js)"/g)].map(m => m[1])[0]
+  assert.ok(readFileSync(join(DIST, entry), 'utf8').includes('signing-record'), 'the signing record path')
+})
+test('the client space refuses to be framed, and the policy allows no inline script', async () => {
+  const h = readFileSync(join(DIST, 'client/index.html'), 'utf8')
+  assert.ok(!/script-src[^;]*unsafe-inline/.test(h), 'the client policy must not allow an inline script')
+  for (const m of h.matchAll(/<script([^>]*)>/g)) assert.ok(/src="/.test(m[1]) || /type="application\/(ld\+)?json"/.test(m[1]), `an inline script on the client page: ${m[1]}`)
+  // A framed copy shows a plain message and no form
+  const c = await browser.newContext(); await c.route(u => u.hostname !== '127.0.0.1', r => r.abort())
+  const p = await c.newPage(); await p.goto(base + 'frame-client')
+  const frame = p.frameLocator('iframe')
+  await frame.getByText('meant to be opened on its own').waitFor({ timeout: 20000 })
+  assert.equal(await frame.locator('form').count(), 0, 'a framed copy shows a sign in form')
+  assert.equal(await frame.locator('dialog').count(), 0, 'a framed copy opens a dialog')
+  await c.close()
 })
