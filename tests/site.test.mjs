@@ -26,7 +26,9 @@ before(async () => {
   }).listen(0, '127.0.0.1'); await new Promise(r => server.once('listening', r)); base = `http://127.0.0.1:${server.address().port}/`
   // A test must never open the mail app or any other program on this computer
   const stub = mkdtempSync(join(tmpdir(), 'no-open-')); writeFileSync(join(stub, 'xdg-open'), '#!/bin/sh\nexit 0\n', { mode: 0o755 })
-  browser = await engines[ENGINE].launch({ env: { ...process.env, PATH: `${stub}:${process.env.PATH}` }, ...(ENGINE === 'chromium' ? { ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' }), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } : {}) })
+  // No desktop session either. Chromium hands mailto links to the desktop directly, not through xdg-open, and that opened the mail app.
+  const env = { ...process.env, PATH: `${stub}:${process.env.PATH}`, DBUS_SESSION_BUS_ADDRESS: 'disabled:' }; delete env.DISPLAY; delete env.WAYLAND_DISPLAY
+  browser = await engines[ENGINE].launch({ headless: true, env, ...(ENGINE === 'chromium' ? { ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' }), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } : {}) })
   const p = await browser.newPage(); webgl = await p.evaluate(() => !!document.createElement('canvas').getContext('webgl2')); await p.close()
   if (!webgl && ENGINE === 'chromium') throw new Error('Chromium must have WebGL, or the checks of the models would not run')
 })
@@ -321,25 +323,38 @@ test('the client space refuses to be framed, and the policy allows no inline scr
   assert.equal(await frame.locator('dialog').count(), 0, 'a framed copy opens a dialog')
   await c.close()
 })
-test('the client space signs up a lead, offers Google only when it is on, and explains a Google return', async () => {
+test('the client space signs up like NOVA, resets a password, offers Google only when it is on, and explains a Google return', async () => {
   const c = await browser.newContext(), p = await c.newPage(), posts = [], errors = []; p.on('pageerror', e => errors.push(e.message))
   const o = { 'access-control-allow-origin': base.replace(/\/$/, ''), 'access-control-allow-credentials': 'true', 'access-control-allow-headers': 'content-type, x-csrf' }
-  let google = true
+  let google = true, reset = true, signedIn = false
   await c.route(u => u.hostname !== '127.0.0.1', r => {
     const q = r.request(), path = new URL(q.url()).pathname, json = (status, body) => r.fulfill({ status, headers: o, contentType: 'application/json', body: JSON.stringify(body) })
     if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: o })
-    if (path.endsWith('/methods')) return json(200, { google, signup: 'request' })
-    if (path.endsWith('/signup')) { posts.push(JSON.parse(q.postData())); return json(200, { next: 'request' }) }
+    if (path.endsWith('/methods')) return json(200, { google, reset })
+    if (q.method() === 'POST') posts.push([path.split('/client/')[1], JSON.parse(q.postData())])
+    if (path.endsWith('/register')) { signedIn = true; return json(201, { user: {}, csrf: 'c' }) }
+    if (path.endsWith('/password/forgot') || path.endsWith('/password/reset')) return json(200, { ok: true })
+    if (path.endsWith('/me') && signedIn) return json(200, { user: { id: 'u', clientId: 'c', email: 'ann@acme.co', name: 'Ann Lee', role: 'owner', totpOn: false, password: true }, csrf: 'c', statement: 's', accept: 'a' })
+    if (path.endsWith('/overview')) return json(200, { projects: [], documents: [], invoices: [], threads: [], services: [] })
     return json(401, { code: 'signed_out', message: 'Please sign in.' })
   })
   await p.goto(base + 'client/'); await p.getByRole('heading', { name: 'Client sign in' }).waitFor()
-  const g = p.getByRole('link', { name: 'Continue with Google' }); assert.match(await g.getAttribute('href'), /\/api\/public\/client\/google\/start$/)
-  await p.getByRole('button', { name: 'New here? Sign up' }).click(); await p.getByRole('heading', { name: 'Client sign up' }).waitFor()
-  assert.equal(await p.getByRole('link', { name: 'Sign up with Google' }).count(), 1)
-  await p.getByLabel('Your name').fill('Ann Lee'); await p.getByLabel('The email you used on our enquiry form').fill('ann@acme.co'); await p.getByRole('button', { name: 'Sign up', exact: true }).click()
-  await p.getByRole('heading', { name: 'Thank you' }).waitFor(); assert.deepEqual(posts, [{ email: 'ann@acme.co', name: 'Ann Lee' }])
+  assert.match(await p.getByRole('link', { name: 'Continue with Google' }).getAttribute('href'), /\/api\/public\/client\/google\/start$/)
+  await p.getByRole('button', { name: "Don't have an account? Sign up" }).click(); await p.getByRole('heading', { name: 'Create a new account' }).waitFor()
+  await p.getByRole('link', { name: 'Sign up with Google' }).click(); await p.getByRole('alert').filter({ hasText: 'tick the box' }).waitFor()
+  await p.locator('#client').getByLabel('Your name', { exact: true }).fill('Ann Lee'); await p.locator('#client').getByLabel('Company', { exact: true }).fill('Acme Logistics'); await p.locator('#client').getByLabel('Email', { exact: true }).fill('ann@acme.co')
+  await p.locator('#client').getByLabel('Password', { exact: true }).fill('a long phrase'); await p.locator('#client').getByLabel('Confirm password').fill('a long phrase')
+  assert.match(await p.getByRole('link', { name: 'Sign up with Google' }).getAttribute('href'), /google\/start\?terms=1$/)
   const text = await p.locator('#client').innerText(); assert.ok(!/[:/|]/.test(text), 'no colons, slashes or pipes in the visible copy ' + text)
-  await p.goto(base); await p.goto(base + 'client/#/google/no_lead'); await p.getByRole('alert').filter({ hasText: 'We have no enquiry from this Google address' }).waitFor(); assert.equal(await p.evaluate(() => location.hash), '')
-  google = false; await p.goto(base); await p.goto(base + 'client/#/signup'); await p.getByRole('heading', { name: 'Client sign up' }).waitFor(); assert.equal(await p.getByRole('link', { name: /Google/ }).count(), 0)
+  await p.locator('#client').getByLabel(/I agree to the/).check(); await p.getByRole('button', { name: 'Create account' }).click(); await p.getByRole('heading', { name: 'Welcome, Ann Lee' }).waitFor()
+  assert.deepEqual(posts.find(x => x[0] === 'register')?.[1], { email: 'ann@acme.co', name: 'Ann Lee', company: 'Acme Logistics', password: 'a long phrase', acceptedTerms: true })
+  signedIn = false; await p.goto(base); await p.goto(base + 'client/'); await p.getByRole('button', { name: 'Forgot your password?' }).click()
+  await p.locator('#client').getByLabel('Email', { exact: true }).fill('ann@acme.co'); await p.getByRole('button', { name: 'Send reset link' }).click(); await p.getByRole('heading', { name: 'Check your email' }).waitFor()
+  await p.goto(base); await p.goto(base + 'client/#/reset/' + 'b'.repeat(43)); await p.getByRole('heading', { name: 'Choose a new password' }).waitFor(); assert.equal(await p.evaluate(() => location.hash), '')
+  await p.locator('#client').getByLabel('New password').fill('a new long phrase'); await p.locator('#client').getByLabel('Confirm password').fill('a new long phrase'); await p.getByRole('button', { name: 'Save new password' }).click(); await p.getByRole('heading', { name: 'Password changed' }).waitFor()
+  assert.deepEqual(posts.find(x => x[0] === 'password/reset')?.[1], { token: 'b'.repeat(43), password: 'a new long phrase' })
+  await p.goto(base); await p.goto(base + 'client/#/google/totp'); await p.getByRole('alert').filter({ hasText: 'two-step sign in' }).waitFor(); assert.equal(await p.evaluate(() => location.hash), '')
+  google = false; reset = false; await p.goto(base); await p.goto(base + 'client/#/signup'); await p.getByRole('heading', { name: 'Create a new account' }).waitFor(); assert.equal(await p.getByRole('link', { name: /Google/ }).count(), 0)
+  await p.getByRole('button', { name: 'Already have an account? Sign in' }).click(); await p.getByRole('button', { name: 'Forgot your password?' }).click(); await p.getByText('is not switched on yet').waitFor()
   await p.setViewportSize({ width: 360, height: 640 }); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); assert.deepEqual(errors, []); await c.close()
 })
