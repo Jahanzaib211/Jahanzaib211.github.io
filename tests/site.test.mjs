@@ -348,7 +348,9 @@ test('the client space signs up like NOVA, resets a password, offers Google only
   const text = await p.locator('#client').innerText(); assert.ok(!/[:/|]/.test(text), 'no colons, slashes or pipes in the visible copy ' + text)
   await p.locator('#client').getByLabel(/I agree to the/).check(); await p.getByRole('button', { name: 'Create account' }).click(); await p.getByRole('heading', { name: 'Welcome, Ann Lee' }).waitFor()
   assert.deepEqual(posts.find(x => x[0] === 'register')?.[1], { email: 'ann@acme.co', name: 'Ann Lee', company: 'Acme Logistics', password: 'a long phrase', acceptedTerms: true })
-  signedIn = false; await p.goto(base); await p.goto(base + 'client/'); await p.getByRole('button', { name: 'Forgot your password?' }).click()
+  // Sign out after signing up comes back to sign in
+  signedIn = false; await p.getByRole('button', { name: 'Sign out' }).click(); await p.getByRole('heading', { name: 'Client sign in' }).waitFor()
+  await p.goto(base); await p.goto(base + 'client/'); await p.getByRole('button', { name: 'Forgot your password?' }).click()
   await p.locator('#client').getByLabel('Email', { exact: true }).fill('ann@acme.co'); await p.getByRole('button', { name: 'Send reset link' }).click(); await p.getByRole('heading', { name: 'Check your email' }).waitFor()
   await p.goto(base); await p.goto(base + 'client/#/reset/' + 'b'.repeat(43)); await p.getByRole('heading', { name: 'Choose a new password' }).waitFor(); assert.equal(await p.evaluate(() => location.hash), '')
   await p.locator('#client').getByLabel('New password').fill('a new long phrase'); await p.locator('#client').getByLabel('Confirm password').fill('a new long phrase'); await p.getByRole('button', { name: 'Save new password' }).click(); await p.getByRole('heading', { name: 'Password changed' }).waitFor()

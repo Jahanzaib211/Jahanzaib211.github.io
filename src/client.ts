@@ -56,7 +56,8 @@ const field = (label: string, name: string, a: Attrs = {}): HTMLElement[] => { c
 function form(kids: Kid[], label: string, f: (v: Values, el: HTMLFormElement) => Promise<void> | void, button?: HTMLButtonElement): HTMLFormElement { const err = h('p', { class: 'err', role: 'alert' }), b = button ?? h('button', { class: 'btn' }, label) as HTMLButtonElement; return h('form', { onsubmit: async (e: Event) => { e.preventDefault(); b.disabled = true; err.textContent = ''; try { await f(Object.fromEntries(new FormData(e.target as HTMLFormElement)) as Values, e.target as HTMLFormElement) } catch (x) { err.textContent = reason(x) } b.disabled = false } }, ...kids, err, b) as HTMLFormElement }
 function modal(title: string, kids: Kid[], label: string, f: (v: Values) => Promise<void>, button?: HTMLButtonElement): HTMLDialogElement { if (framed) return h('dialog', { hidden: true }) as HTMLDialogElement; const d = h('dialog', { 'aria-label': title }, h('h2', {}, title), form(kids, label, async v => { await f(v); d.close() }, button), h('button', { class: 'quiet', type: 'button', onclick: () => d.close() }, 'Cancel')) as HTMLDialogElement; d.addEventListener('close', () => d.remove()); root.append(d); d.showModal(); return d }
 // The session is only set once the console confirms it. A failed check must not leave a half signed in page
-const enter = async (r: Me) => { const session = await api<Me>('me'); me = { ...session, csrf: session.csrf || r.csrf }; invite = ''; keep(''); notice = ''; draw() }
+// Once in, the next sign out comes back to sign in, not to the screen the person started from
+const enter = async (r: Me) => { const session = await api<Me>('me'); mode = 'in'; me = { ...session, csrf: session.csrf || r.csrf }; invite = ''; keep(''); notice = ''; draw() }
 function gate() {
   clearInterval(poll); root.querySelectorAll('dialog[open]').forEach(d => (d as HTMLDialogElement).close())
   const t = invite, note = gateNote; gateNote = ''
