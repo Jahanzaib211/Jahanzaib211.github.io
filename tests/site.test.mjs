@@ -274,7 +274,7 @@ test('the client space is linked everywhere, private, and never counts a visit',
   await c.addCookies([{ name: 'alx_consent', value: '2.yes', url: base }])
   await c.route(u => u.hostname !== '127.0.0.1', r => { calls.push(r.request().method() + ' ' + new URL(r.request().url()).pathname); const o = { 'access-control-allow-origin': base.replace(/\/$/, ''), 'access-control-allow-credentials': 'true', 'access-control-allow-headers': 'content-type, x-csrf' }; return r.request().method() === 'OPTIONS' ? r.fulfill({ status: 204, headers: o }) : r.fulfill({ status: 401, headers: o, contentType: 'application/json', body: '{"code":"signed_out","message":"Please sign in."}' }) })
   await p.goto(base + 'client/'); await p.getByRole('heading', { name: 'Client sign in' }).waitFor(); await p.waitForTimeout(800)
-  assert.deepEqual([...new Set(calls)], ['GET /api/public/client/me']); assert.equal(await p.locator('.consent').count(), 0)
+  assert.deepEqual([...new Set(calls)].sort(), ['GET /api/public/client/me', 'GET /api/public/client/methods']); assert.equal(await p.locator('.consent').count(), 0)
   // No bundle the client page loads may hold the analytics id or the loader
   const scripts = [...files]; files.clear(); assert.ok(scripts.length > 0, 'no script was loaded')
   for (const f of scripts) { const s = readFileSync(join(DIST, decodeURIComponent(f)), 'utf8'); assert.ok(!s.includes('G-612W223T3P'), f); assert.ok(!s.includes('googletagmanager'), f) }
@@ -320,4 +320,26 @@ test('the client space refuses to be framed, and the policy allows no inline scr
   assert.equal(await frame.locator('form').count(), 0, 'a framed copy shows a sign in form')
   assert.equal(await frame.locator('dialog').count(), 0, 'a framed copy opens a dialog')
   await c.close()
+})
+test('the client space signs up a lead, offers Google only when it is on, and explains a Google return', async () => {
+  const c = await browser.newContext(), p = await c.newPage(), posts = [], errors = []; p.on('pageerror', e => errors.push(e.message))
+  const o = { 'access-control-allow-origin': base.replace(/\/$/, ''), 'access-control-allow-credentials': 'true', 'access-control-allow-headers': 'content-type, x-csrf' }
+  let google = true
+  await c.route(u => u.hostname !== '127.0.0.1', r => {
+    const q = r.request(), path = new URL(q.url()).pathname, json = (status, body) => r.fulfill({ status, headers: o, contentType: 'application/json', body: JSON.stringify(body) })
+    if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: o })
+    if (path.endsWith('/methods')) return json(200, { google, signup: 'request' })
+    if (path.endsWith('/signup')) { posts.push(JSON.parse(q.postData())); return json(200, { next: 'request' }) }
+    return json(401, { code: 'signed_out', message: 'Please sign in.' })
+  })
+  await p.goto(base + 'client/'); await p.getByRole('heading', { name: 'Client sign in' }).waitFor()
+  const g = p.getByRole('link', { name: 'Continue with Google' }); assert.match(await g.getAttribute('href'), /\/api\/public\/client\/google\/start$/)
+  await p.getByRole('button', { name: 'New here? Sign up' }).click(); await p.getByRole('heading', { name: 'Client sign up' }).waitFor()
+  assert.equal(await p.getByRole('link', { name: 'Sign up with Google' }).count(), 1)
+  await p.getByLabel('Your name').fill('Ann Lee'); await p.getByLabel('The email you used on our enquiry form').fill('ann@acme.co'); await p.getByRole('button', { name: 'Sign up', exact: true }).click()
+  await p.getByRole('heading', { name: 'Thank you' }).waitFor(); assert.deepEqual(posts, [{ email: 'ann@acme.co', name: 'Ann Lee' }])
+  const text = await p.locator('#client').innerText(); assert.ok(!/[:/|]/.test(text), 'no colons, slashes or pipes in the visible copy ' + text)
+  await p.goto(base); await p.goto(base + 'client/#/google/no_lead'); await p.getByRole('alert').filter({ hasText: 'We have no enquiry from this Google address' }).waitFor(); assert.equal(await p.evaluate(() => location.hash), '')
+  google = false; await p.goto(base); await p.goto(base + 'client/#/signup'); await p.getByRole('heading', { name: 'Client sign up' }).waitFor(); assert.equal(await p.getByRole('link', { name: /Google/ }).count(), 0)
+  await p.setViewportSize({ width: 360, height: 640 }); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); assert.deepEqual(errors, []); await c.close()
 })

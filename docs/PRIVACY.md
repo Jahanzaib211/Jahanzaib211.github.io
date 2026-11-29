@@ -9,3 +9,4 @@ The public text is in `content/cookies.part.html`, `privacy.part.html` and `page
 - Advertising and user data are denied in code. Keep Google signals and user-provided data off in the Google account.
 - The address sent to Google leaves out the query string.
 - The client space (`/client/`) loads no analytics. Its session cookie `__Secure-alx_client` belongs to novaops.alilabsx.com, path `/api/public/client`.
+- Sign up is open only to an email the lead engine holds. Google sign-in runs on the server. The site loads no Google script for it, and the button is a plain link to `novaops.alilabsx.com/api/public/client/google/start`. Google sends back the name, the email and its verification, and the engine keeps the Google account number. The state cookie `__Secure-alx_client_state` lasts 10 minutes, path `/api/public/client/google`. The analytics consent does not cover it, because nothing reaches Google until the person clicks.
