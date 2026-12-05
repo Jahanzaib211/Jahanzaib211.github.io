@@ -189,7 +189,10 @@ test('Google loads only after Accept, once, and never after Reject', async () =>
   await answer(p, 'yes'); await p.waitForTimeout(600); assert.deepEqual(g, ['https://www.googletagmanager.com/gtag/js?id=G-612W223T3P'])
   const c = await p.evaluate(() => window.dataLayer.map(x => [...x])); assert.equal(c[0][0], 'consent'); assert.deepEqual([c[0][2].ad_storage, c[0][2].ad_user_data, c[0][2].ad_personalization], ['denied', 'denied', 'denied']); assert.equal(c.filter(x => x[0] === 'config').length, 1)
   await p.evaluate(() => { document.cookie = '_ga=x; Path=/'; document.cookie = '_ga_612W223T3P=x; Path=/' })
-  await p.locator('footer [data-consent]').click(); await answer(p, 'no'); assert.deepEqual((await p.context().cookies()).map(x => x.name), ['alx_consent']); const n = g.length; await p.reload(); await p.waitForTimeout(600); assert.equal(g.length, n); await p.context().close()
+  await p.locator('footer [data-consent]').click(); await answer(p, 'no')
+  // WebKit keeps cookies in another process, so a removal can take a moment to show. Gone within two seconds, or it fails
+  let left = []; for (let i = 0; i < 20; i++) { left = (await p.context().cookies()).map(x => x.name); if (left.length === 1) break; await p.waitForTimeout(100) }
+  assert.deepEqual(left, ['alx_consent']); const n = g.length; await p.reload(); await p.waitForTimeout(600); assert.equal(g.length, n); await p.context().close()
 })
 test('a browser privacy signal is a rejection', async () => {
   const c = await browser.newContext(); await c.addInitScript(() => Object.defineProperty(navigator, 'globalPrivacyControl', { value: true })); await c.route(u => u.hostname !== '127.0.0.1', r => r.abort()); const p = await c.newPage(), h = await hits(p); await p.goto(base); await p.waitForTimeout(600); assert.equal(await p.locator('.consent').count(), 0); assert.equal(h.length, 0); await c.close()
