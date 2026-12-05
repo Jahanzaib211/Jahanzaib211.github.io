@@ -8,6 +8,7 @@ import CO from '../content/consent.mjs'
 import { apiOrigin } from '../src/api.mjs'
 import { execSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
+import { infraPages } from './infra-pages.mjs'
 const L = ['en', 'ar', 'ur', 'zh'], T = {}
 for (const l of L) T[l] = (await import(`../content/${l}.mjs`)).default
 const P = ['nova-bots', 'nova', 'loco', 'storeloom'], N = { 'nova-bots': 'NOVA BOTS', nova: 'NOVA', loco: 'LOCO', storeloom: 'STORELOOM' }
@@ -66,7 +67,7 @@ ${main}
 <footer><div class="wrap f-top"><div class="f-brand"><a class="logo" href="${r}" aria-label="ALI LABS X"><img src="/brand/alx-mark.svg" alt="" width="74" height="34"><span dir="ltr">ALI LABS X<small>(PRIVATE) LIMITED</small></span></a><p>${t.desc}</p><a class="btn" href="${mail('Project enquiry')}" data-lead="">${t.start}</a><a class="f-mail" dir="ltr" href="mailto:Jahanzaib@alilabsx.com">Jahanzaib@alilabsx.com</a></div>
 <nav class="f-sol" aria-label="${t.nav[0]}"><b>${t.nav[0]}</b><div>${t.sol.map((x, i) => `<a href="${r}solutions/${SLUGS[i]}/">${x[1]}</a>`).join('')}</div></nav>
 <nav aria-label="${t.nav[2]}"><b>${t.nav[2]}</b><div>${P.map(k => `<a dir="ltr" href="${r}products/${k}.html">${N[k]}</a>`).join('')}</div></nav>
-<nav aria-label="${t.nav[4]}"><b>${t.nav[4]}</b><div><a href="${r}company/">${t.nav[4]}</a><a href="${r}services/">${t.nav[1]}</a><a href="${r}approach/">${t.nav[3]}</a><a href="/insights/"${en}>${UI[l].ins}</a>${['enterprise', 'careers', 'contact'].map((k, i) => `<a href="${r}${k}/">${t.foot[i]}</a>`).join('')}<a href="/client/"${en}>${t.client}</a></div></nav>
+<nav aria-label="${t.nav[4]}"><b>${t.nav[4]}</b><div><a href="${r}company/">${t.nav[4]}</a><a href="${r}services/">${t.nav[1]}</a><a href="${r}approach/">${t.nav[3]}</a><a href="/insights/"${en}>${UI[l].ins}</a><a href="/ai-infrastructure-intelligence/"${en}>${UI[l].ai}</a>${['enterprise', 'careers', 'contact'].map((k, i) => `<a href="${r}${k}/">${t.foot[i]}</a>`).join('')}<a href="/client/"${en}>${t.client}</a></div></nav>
 <nav aria-label="${t.foot[5]}"><b>${t.foot[5]}</b><div><a href="${r}privacy.html">${t.priv}</a><a href="${r}terms.html">${t.terms}</a><a href="${r}cookies/">${t.foot[4]}</a><a href="${r}security/">${t.foot[3]}</a>${client ? '' : `<button type="button" data-consent>${CO[l].open}</button>`}</div></nav></div>
 <div class="wrap f-base"><p><span dir="ltr">&copy; 2026 ALI LABS X (PRIVATE) LIMITED</span><span>${t.ft}</span></p><nav aria-label="${t.lang}">${L.map(x => `<a href="${other(x)}" lang="${x}"${x === l ? ' aria-current="true"' : ''}>${T[x].name}</a>`).join('')}</nav><nav aria-label="GitHub, LinkedIn"><a href="https://github.com/Ali-Labs-X">GitHub</a><a href="https://www.linkedin.com/in/jahanzaib-ali-labsx">LinkedIn</a></nav></div></footer>
 ${noindex ? '' : `<aside aria-label="WhatsApp"><a class="wa" href="${WA(t)}" target="_blank" rel="noopener" aria-label="${t.wa}">${WI}</a></aside>`}
@@ -164,13 +165,16 @@ ${w ? `<p class="from">This comes from our own work on <a href="${w[1]}">${w[0]}
 ${ask}
 <nav class="also" aria-label="Related"><h2>Related problems</h2><ul>${a.sol.map(n => `<li><a href="/solutions/${SLUGS[n]}/">${E0.sol[n][0]}</a></li>`).join('')}</ul><h2>Read next</h2><ul>${more.map(x => `<li><a href="/insights/${x.slug}/">${x.title}</a></li>`).join('')}</ul></nav></article></main>`, { alt: false, here: 'insights', img: `en-${a.slug}.jpg`, crumb: [['Insights', H + '/insights/']], extra: [{ '@type': 'BlogPosting', headline: a.title, description: a.desc, datePublished: a.date, dateModified: a.date, inLanguage: 'en', image: `${H}/og/en-${a.slug}.jpg`, author: { '@id': H + '/#org' }, publisher: { '@id': H + '/#org' }, mainEntityOfPage: H + '/' + path }] }))
 })
+// AI infrastructure, English only. Facts come from content/infra-facts.json
+const INFRA = infraPages({ page, mail })
+for (const [path, html] of INFRA) { mkdirSync(path, { recursive: true }); writeFileSync(path + 'index.html', html) }
 writeFileSync('public/feed.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>ALI LABS X Insights</title><link>${H}/insights/</link><description>Guides on owning software and private AI</description><language>en</language>${INS.map(a => `<item><title>${esc(a.title)}</title><link>${H}/insights/${a.slug}/</link><guid>${H}/insights/${a.slug}/</guid><pubDate>${new Date(a.date).toUTCString()}</pubDate><description>${esc(a.desc)}</description></item>`).join('')}</channel></rss>\n`)
 for (const [f, title] of [['privacy', 'Privacy policy'], ['terms', 'Terms of use'], ['404', 'Page not found']])
   writeFileSync(f + '.html', page('en', f + '.html', `${title}, ALI LABS X`, `${title} of ALI LABS X.`, `<main id="main">${readFileSync(`content/${f}.part.html`, 'utf8')}</main>`, { alt: f !== '404', noindex: f === '404' }))
 const KEYS = ['', 'solutions/', 'services/', 'products/', 'approach/', 'company/', ...P.map(k => `products/${k}.html`), ...SLUGS.map(k => `solutions/${k}/`), ...Object.keys(INFO).map(k => `${k}/`), 'privacy.html', 'terms.html'], DAY = new Date().toISOString().slice(0, 10)
 const last = f => { try { return execSync(`git log -1 --format=%cs -- "${f}"`, { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim() || DAY } catch { return DAY } }, fileOf = u => (u.replace(/^\//, '') + (u.endsWith('/') ? 'index.html' : ''))
 const alts = p => L.map(x => `<xhtml:link rel="alternate" hreflang="${x === 'zh' ? 'zh-Hans' : x}" href="${H}${root(x)}${p}"/>`).join('') + `<xhtml:link rel="alternate" hreflang="x-default" href="${H}/${p}"/>`
-writeFileSync('public/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${L.flatMap(l => KEYS.map(p => `  <url><loc>${H}${root(l)}${p}</loc><lastmod>${last(fileOf(root(l) + p))}</lastmod>${alts(p)}</url>`)).concat(['insights/', ...INS.map(a => `insights/${a.slug}/`)].map(p => `  <url><loc>${H}/${p}</loc><lastmod>${last(fileOf('/' + p))}</lastmod></url>`)).join('\n')}\n</urlset>\n`)
+writeFileSync('public/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${L.flatMap(l => KEYS.map(p => `  <url><loc>${H}${root(l)}${p}</loc><lastmod>${last(fileOf(root(l) + p))}</lastmod>${alts(p)}</url>`)).concat(['insights/', ...INS.map(a => `insights/${a.slug}/`), ...INFRA.map(([p]) => p)].map(p => `  <url><loc>${H}/${p}</loc><lastmod>${last(fileOf('/' + p))}</lastmod></url>`)).join('\n')}\n</urlset>\n`)
 // For AI assistants and other automated readers
 const E = T.en, NAV = ['solutions', 'services', 'products', 'approach', 'company']
 const agents = `# ALI LABS X
@@ -182,6 +186,11 @@ ALI LABS X (PRIVATE) LIMITED is registered with the Securities and Exchange Comm
 ## Pages
 
 ${NAV.map((k, i) => `- [${E.nav[i]}](${H}/${k}/): ${[E.solP, E.two[1][1], E.prP, E.apH, E.founder.ch][i]}`).join('\n')}
+
+## AI infrastructure
+
+- [AI infrastructure, explained](${H}/ai-infrastructure-intelligence/): plain answers on chips, memory, open models and running costs, every figure with its source and date
+- [AI infrastructure, delivered working](${H}/ai-infrastructure-sourcing/): tell us the problem, we design, source, install and hand over private AI infrastructure
 
 ## Products
 

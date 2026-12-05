@@ -189,7 +189,10 @@ test('Google loads only after Accept, once, and never after Reject', async () =>
   await answer(p, 'yes'); await p.waitForTimeout(600); assert.deepEqual(g, ['https://www.googletagmanager.com/gtag/js?id=G-612W223T3P'])
   const c = await p.evaluate(() => window.dataLayer.map(x => [...x])); assert.equal(c[0][0], 'consent'); assert.deepEqual([c[0][2].ad_storage, c[0][2].ad_user_data, c[0][2].ad_personalization], ['denied', 'denied', 'denied']); assert.equal(c.filter(x => x[0] === 'config').length, 1)
   await p.evaluate(() => { document.cookie = '_ga=x; Path=/'; document.cookie = '_ga_612W223T3P=x; Path=/' })
-  await p.locator('footer [data-consent]').click(); await answer(p, 'no'); assert.deepEqual((await p.context().cookies()).map(x => x.name), ['alx_consent']); const n = g.length; await p.reload(); await p.waitForTimeout(600); assert.equal(g.length, n); await p.context().close()
+  await p.locator('footer [data-consent]').click(); await answer(p, 'no')
+  // WebKit keeps cookies in another process, so a removal can take a moment to show. Gone within two seconds, or it fails
+  let left = []; for (let i = 0; i < 20; i++) { left = (await p.context().cookies()).map(x => x.name); if (left.length === 1) break; await p.waitForTimeout(100) }
+  assert.deepEqual(left, ['alx_consent']); const n = g.length; await p.reload(); await p.waitForTimeout(600); assert.equal(g.length, n); await p.context().close()
 })
 test('a browser privacy signal is a rejection', async () => {
   const c = await browser.newContext(); await c.addInitScript(() => Object.defineProperty(navigator, 'globalPrivacyControl', { value: true })); await c.route(u => u.hostname !== '127.0.0.1', r => r.abort()); const p = await c.newPage(), h = await hits(p); await p.goto(base); await p.waitForTimeout(600); assert.equal(await p.locator('.consent').count(), 0); assert.equal(h.length, 0); await c.close()
@@ -359,4 +362,39 @@ test('the client space signs up like NOVA, resets a password, offers Google only
   google = false; reset = false; await p.goto(base); await p.goto(base + 'client/#/signup'); await p.getByRole('heading', { name: 'Create a new account' }).waitFor(); assert.equal(await p.getByRole('link', { name: /Google/ }).count(), 0)
   await p.getByRole('button', { name: 'Already have an account? Sign in' }).click(); await p.getByRole('button', { name: 'Forgot your password?' }).click(); await p.getByText('is not switched on yet').waitFor()
   await p.setViewportSize({ width: 360, height: 640 }); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); assert.deepEqual(errors, []); await c.close()
+})
+
+// The two AI infrastructure pages. Each tool answers, says so plainly when an input is impossible,
+// never shows a broken number, and hands its answers to the enquiry form
+const broken = /\b(NaN|undefined|null|Infinity)\b/
+test('the AI infrastructure checker, cost and filter answer plainly and never show a broken number', async () => {
+  const p = await open('ai-infrastructure-intelligence/'); await p.locator('#ix-check-out').waitFor()
+  const data = JSON.parse(await p.locator('#infra-data').textContent()); assert.ok(Object.keys(data).length)
+  await p.selectOption('select[name=model]', 'deepseek-v4-pro'); await p.selectOption('select[name=hw]', 'h200-sxm'); await p.selectOption('select[name=n]', '8')
+  await assert.doesNotReject(p.waitForFunction(() => /H200/.test(document.querySelector('#ix-check-out').textContent)))
+  const check = await p.locator('#ix-check-out').innerText(); assert.ok(!broken.test(check), check); assert.match(check, /rough estimate|does not fit|Not enough/i)
+  assert.ok(!broken.test(await p.locator('#ix-cost-out').innerText()))
+  await p.fill('input[name=hours]', '30'); await assert.doesNotReject(p.waitForFunction(() => /at most 24/.test(document.querySelector('#ix-cost-out').textContent)))
+  await p.fill('input[name=hours]', '24')
+  const all = await p.locator('#models tr[data-job]').count(); await p.click('.ix-filter button[data-f=speech]')
+  const some = await p.locator('#models tr[data-job]:visible').count(); assert.ok(some > 0 && some < all, `${some} of ${all}`)
+  assert.ok(!broken.test(await p.locator('main').innerText())); assert.deepEqual(p.errors, []); await p.context().close()
+})
+
+test('a large private request is sized as one eight chip server and reaches an engineer with its answers', async () => {
+  const p = await open('ai-infrastructure-sourcing/')
+  for (const [n, v] of [['job', 'chat'], ['job', 'docs'], ['people', '250'], ['data', 'building'], ['quality', 'best'], ['place', 'dc'], ['when', 'soon']]) await p.locator(`input[name=${n}][value="${v}"]`).check({ force: true })
+  await assert.doesNotReject(p.waitForFunction(() => /Machines that could do it/.test(document.querySelector('#ix-fit-out').textContent)))
+  const fit = await p.locator('#ix-fit-out').innerText()
+  assert.match(fit, /One server with 8 × H200/); assert.doesNotMatch(fit, /\b2 × DGX/); for (const card of await p.locator('#ix-fit-out .ix-mini li').allInnerTexts()) if (/DGX/.test(card)) assert.match(card, /whole system/, card); assert.ok(!broken.test(fit), fit)
+  await p.click('#ix-fit-out [data-lead]'); await p.waitForSelector('dialog.lead-box[open]')
+  assert.match(await p.locator('#l-story').inputValue(), /250/); assert.equal(await p.locator('[name=problem]:checked').getAttribute('value'), 'private-ai')
+  assert.deepEqual(p.errors, []); await p.context().close()
+})
+
+test('both AI infrastructure pages fit a phone without sideways scrolling', async () => {
+  for (const x of ['ai-infrastructure-intelligence/', 'ai-infrastructure-sourcing/']) {
+    const p = await open(x, { w: 360, h: 780 }); await p.waitForLoadState('load')
+    assert.equal(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, x); assert.deepEqual(p.errors, []); await p.context().close()
+  }
 })

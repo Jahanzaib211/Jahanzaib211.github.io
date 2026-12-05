@@ -18,6 +18,8 @@ if (canvas) {
   const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 1500 }) : setTimeout(start, 200)), go = () => setTimeout(idle, innerWidth < 900 ? 500 : 60)
   if (!gl) off(); else if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true })
 }
+// The AI infrastructure tools load only on their pages
+if (document.getElementById('infra-data')) import('./infra').catch(() => {})
 // Discovery form opens from every call to action; without JavaScript the links are plain email links
 document.addEventListener('click', e => {
   const a = (e.target as HTMLElement).closest<HTMLElement>('[data-lead]')

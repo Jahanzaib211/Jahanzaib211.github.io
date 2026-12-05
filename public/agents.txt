@@ -12,6 +12,11 @@ ALI LABS X (PRIVATE) LIMITED is registered with the Securities and Exchange Comm
 - [Approach](https://alilabsx.com/approach/): A disciplined path from problem to deployment
 - [Company](https://alilabsx.com/company/): A company built on established work.
 
+## AI infrastructure
+
+- [AI infrastructure, explained](https://alilabsx.com/ai-infrastructure-intelligence/): plain answers on chips, memory, open models and running costs, every figure with its source and date
+- [AI infrastructure, delivered working](https://alilabsx.com/ai-infrastructure-sourcing/): tell us the problem, we design, source, install and hand over private AI infrastructure
+
 ## Products
 
 Demonstrations are private and by request.

@@ -133,5 +133,12 @@ export async function openLead(context: string, solution: number | null, opener:
   reopen()
   ctx = context; from = opener; formOpened(); track('form_open'); clearToasts()
   if (solution !== null) { const i = box!.querySelector<HTMLInputElement>(`[name=problem][value="${bundled.problems[solution]?.id}"]`); if (i) { i.checked = true; far = Math.max(far, 1); step = 1 } } else if (!resume && !far) step = 0
+  // A page that already knows the visitor's case (the AI infrastructure tools) hands it over, so nothing is typed twice
+  const pre = opener?.dataset.story
+  if (pre && !resume) {
+    const s = box!.querySelector<HTMLTextAreaElement>('#l-story'), pr = box!.querySelector<HTMLInputElement>('[name=problem][value="private-ai"]')
+    if (pr && !box!.querySelector('[name=problem]:checked')) { pr.checked = true; far = Math.max(far, 1); step = 1 }
+    if (s && !s.value.trim()) { s.value = pre.slice(0, 900); s.dispatchEvent(new Event('input', { bubbles: true })) }
+  }
   box!.showModal(); document.documentElement.style.overflow = 'hidden'; draw()
 }

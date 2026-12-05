@@ -6,7 +6,7 @@
     "dev": "node scripts/pages.mjs && vite",
     "build": "node scripts/pages.mjs && tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "node scripts/test.mjs",
+    "test": "node --test tests/infra.test.mjs && node scripts/test.mjs",
     "ci": "npm run build && git diff --exit-code --stat -- ':!public/sitemap.xml' && npm test",
     "ci:all": "bash scripts/ci-all.sh"
   },
