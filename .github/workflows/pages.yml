@@ -2,6 +2,9 @@ name: Publish site
 on:
   push:
     branches: [main]
+  # Daily, so the AI infrastructure figures stay current without anyone pressing a button
+  schedule:
+    - cron: '17 3 * * *'
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,6 +16,7 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
         with:
@@ -21,7 +25,18 @@ jobs:
         with:
           node-version: 24
       - run: npm ci --no-fund --no-audit
+      # Fresh figures from their sources. If a source is down the saved figures are kept,
+      # and if this step fails at all the committed figures are used, so the site never goes without
+      - name: Refresh the AI infrastructure figures
+        continue-on-error: true
+        timeout-minutes: 15
+        run: node scripts/infra-refresh.mjs || git checkout -- content/infra-facts.json
       - run: npm run build
+      # Nothing is published unless every check passes. A failure leaves the site as it was
+      - name: Check before publishing
+        run: npm test
+        env:
+          SHARDS: 2
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

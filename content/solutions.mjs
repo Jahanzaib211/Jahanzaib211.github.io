@@ -1,10 +1,10 @@
 // One page per problem. Order follows sol in the language files. [search name, what is happening, what you get, what changes]
 export const SLUGS = ['team-chat', 'calendar-booking', 'knowledge-base', 'file-storage', 'customer-platform', 'help-desk', 'project-workspace', 'business-dashboards', 'workflow-automation', 'video-meetings', 'single-sign-in', 'private-ai-assistant', 'online-store', 'system-monitoring']
 export const UI = {
-  en: { h: ['What is happening', 'What you get', 'What changes', 'Where it can run'], rel: 'Related problems', read: 'Read about this solution', ins: 'Insights' },
-  ar: { h: ['ما الذي يحدث', 'ما الذي تحصل عليه', 'ما الذي يتغير', 'أين يمكن أن يعمل'], rel: 'مشكلات ذات صلة', read: 'اقرأ عن هذا الحل', ins: 'مقالات' },
-  ur: { h: ['مسئلہ کیا ہے', 'آپ کو کیا ملتا ہے', 'کیا بدلتا ہے', 'یہ کہاں چل سکتا ہے'], rel: 'ملتے جلتے مسائل', read: 'اس حل کے بارے میں پڑھیں', ins: 'مضامین' },
-  zh: { h: ['问题所在', '您将获得', '带来的改变', '可在哪里运行'], rel: '相关问题', read: '了解这个方案', ins: '文章' },
+  en: { h: ['What is happening', 'What you get', 'What changes', 'Where it can run'], rel: 'Related problems', read: 'Read about this solution', ins: 'Insights', ai: 'AI infrastructure' },
+  ar: { h: ['ما الذي يحدث', 'ما الذي تحصل عليه', 'ما الذي يتغير', 'أين يمكن أن يعمل'], rel: 'مشكلات ذات صلة', read: 'اقرأ عن هذا الحل', ins: 'مقالات', ai: 'البنية التحتية للذكاء الاصطناعي' },
+  ur: { h: ['مسئلہ کیا ہے', 'آپ کو کیا ملتا ہے', 'کیا بدلتا ہے', 'یہ کہاں چل سکتا ہے'], rel: 'ملتے جلتے مسائل', read: 'اس حل کے بارے میں پڑھیں', ins: 'مضامین', ai: 'اے آئی انفراسٹرکچر' },
+  zh: { h: ['问题所在', '您将获得', '带来的改变', '可在哪里运行'], rel: '相关问题', read: '了解这个方案', ins: '文章', ai: 'AI 基础设施' },
 }
 export default {
 en: [

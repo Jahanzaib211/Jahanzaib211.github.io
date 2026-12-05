@@ -1,0 +1,1413 @@
+{
+ "hardware": {
+  "dgx-b200": {
+   "checked": "2026-12-05",
+   "found": {
+    "bw": [
+     0
+    ],
+    "mem": [
+     0
+    ],
+    "watts": [
+     0
+    ]
+   },
+   "sources": [
+    "https://www.nvidia.com/en-us/data-center/dgx-b200/",
+    "https://en.wikipedia.org/api/rest_v1/page/html/Blackwell_(microarchitecture)"
+   ],
+   "value": {
+    "bw": 64000,
+    "mem": 1440,
+    "watts": 14300
+   }
+  },
+  "dgx-b300": {
+   "checked": "2026-12-05",
+   "found": {
+    "mem": [
+     0
+    ],
+    "watts": [
+     0
+    ]
+   },
+   "sources": [
+    "https://www.nvidia.com/en-us/data-center/dgx-b300/",
+    "https://en.wikipedia.org/api/rest_v1/page/html/Blackwell_(microarchitecture)"
+   ],
+   "value": {
+    "mem": 2100,
+    "watts": 14000
+   }
+  },
+  "dgx-spark": {
+   "checked": "2026-12-05",
+   "found": {
+    "bw": [
+     0
+    ],
+    "mem": [
+     0,
+     1
+    ],
+    "watts": [
+     0
+    ]
+   },
+   "sources": [
+    "https://www.nvidia.com/en-us/products/workstations/dgx-spark/",
+    "https://en.wikipedia.org/api/rest_v1/page/html/Nvidia_DGX"
+   ],
+   "value": {
+    "bw": 273,
+    "mem": 128,
+    "watts": 240
+   }
+  },
+  "dgx-station-gb300": {
+   "checked": "2026-12-05",
+   "found": {
+    "bw": [
+     1
+    ],
+    "mem": [
+     0,
+     1
+    ]
+   },
+   "sources": [
+    "https://www.nvidia.com/en-us/products/workstations/dgx-station/",
+    "https://en.wikipedia.org/api/rest_v1/page/html/Nvidia_DGX"
+   ],
+   "value": {
+    "bw": 7100,
+    "mem": 748
+   }
+  },
+  "gaudi-3": {
+   "checked": "2026-12-05",
+   "found": {
+    "bw": [],
+    "mem": [],
+    "watts": []
+   },
+   "sources": [
+    "https://www.intel.com/content/www/us/en/products/details/processors/ai-accelerators/gaudi.html",
+    "https://en.wikipedia.org/api/rest_v1/page/html/Habana_Labs"
+   ],
+   "value": {
+    "bw": 3700,
+    "mem": 128,
+    "watts": 900
+   }
+  },
+  "h100-sxm": {
+   "checked": "2026-12-05",
+   "found": {
+    "bw": [
+     0
+    ],
+    "mem": [
+     0,
+     1
+    ],
+    "watts": [
+     0,
+     1
+    ]
+   },
+   "sources": [
+    "https://www.nvidia.com/en-us/data-center/h100/",
+    "https://en.wikipedia.org/api/rest_v1/page/html/Hopper_(microarchitecture)"
+   ],
+   "value": {
+    "bw": 3350,
+    "mem": 80,
+    "watts": 700
+   }
+  },
+  "h200-sxm": {
+   "checked": "2026-12-05",
+   "found": {
+    "bw": [
+     0
+    ],
+    "mem": [
+     0
+    ],
+    "watts": [
+     0,
+     1
+    ]
+   },
+   "sources": [
+    "https://www.nvidia.com/en-us/data-center/h200/",
+    "https://en.wikipedia.org/api/rest_v1/page/html/Hopper_(microarchitecture)"
+   ],
+   "value": {
+    "bw": 4800,
+    "mem": 141,
+    "watts": 700
+   }
+  },
+  "jetson-agx-thor": {
+   "checked": "2026-12-05",
+   "found": {
+    "bw": [
+     0
+    ],
+    "mem": [
+     0
+    ],
+    "watts": [
+     0,
+     1
+    ]
+   },
+   "sources": [
+    "https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-thor/",
+    "https://en.wikipedia.org/api/rest_v1/page/html/Nvidia_Jetson"
+   ],
+   "value": {
+    "bw": 273,
+    "mem": 128,
+    "watts": 130
+   }
+  },
+  "jetson-orin-nano-super": {
+   "checked": "2026-12-05",
+   "found": {
+    "bw": [
+     0
+    ],
+    "mem": [
+     0,
+     1
+    ],
+    "watts": [
+     0,
+     1
+    ]
+   },
+   "sources": [
+    "https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-orin/nano-super-developer-kit/",
+    "https://en.wikipedia.org/api/rest_v1/page/html/Nvidia_Jetson"
+   ],
+   "value": {
+    "bw": 102,
+    "mem": 8,
+    "watts": 25
+   }
+  },
+  "l40s": {
+   "checked": "2026-12-05",
+   "found": {
+    "bw": [
+     0
+    ],
+    "mem": [
+     0
+    ],
+    "watts": [
+     0
+    ]
+   },
+   "sources": [
+    "https://www.nvidia.com/en-us/data-center/l40s/",
+    "https://en.wikipedia.org/api/rest_v1/page/html/Ada_Lovelace_(microarchitecture)"
+   ],
+   "value": {
+    "bw": 864,
+    "mem": 48,
+    "watts": 350
+   }
+  },
+  "mac-studio-m5-ultra": {
+   "checked": "2026-12-05",
+   "found": {
+    "mem": [
+     0,
+     1
+    ],
+    "watts": [
+     0,
+     1
+    ]
+   },
+   "sources": [
+    "https://www.apple.com/mac-studio/specs/",
+    "https://en.wikipedia.org/api/rest_v1/page/html/Mac_Studio"
+   ],
+   "value": {
+    "mem": 512,
+    "watts": 480
+   }
+  },
+  "mi300x": {
+   "checked": "2026-12-05",
+   "found": {
+    "bw": [
+     1
+    ],
+    "mem": [
+     1
+    ],
+    "watts": [
+     1
+    ]
+   },
+   "sources": [
+    "https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html",
+    "https://en.wikipedia.org/api/rest_v1/page/html/AMD_Instinct"
+   ],
+   "value": {
+    "bw": 5300,
+    "mem": 192,
+    "watts": 750
+   }
+  },
+  "mi325x": {
+   "checked": "2026-12-05",
+   "found": {
+    "bw": [],
+    "mem": [],
+    "watts": [
+     1
+    ]
+   },
+   "sources": [
+    "https://www.amd.com/en/products/accelerators/instinct/mi300/mi325x.html",
+    "https://en.wikipedia.org/api/rest_v1/page/html/AMD_Instinct"
+   ],
+   "value": {
+    "bw": 6000,
+    "mem": 256,
+    "watts": 1000
+   }
+  },
+  "mi355x": {
+   "checked": "2026-12-05",
+   "found": {
+    "bw": [
+     1
+    ],
+    "mem": [
+     1
+    ],
+    "watts": [
+     1
+    ]
+   },
+   "sources": [
+    "https://www.amd.com/en/products/accelerators/instinct/mi350/mi355x.html",
+    "https://en.wikipedia.org/api/rest_v1/page/html/AMD_Instinct"
+   ],
+   "value": {
+    "bw": 8000,
+    "mem": 288,
+    "watts": 1400
+   }
+  },
+  "radeon-ai-pro-r9700": {
+   "checked": "2026-12-05",
+   "found": {
+    "bw": [],
+    "mem": [],
+    "watts": []
+   },
+   "sources": [
+    "https://www.amd.com/en/products/graphics/workstations/radeon-ai-pro/ai-9000-series/amd-radeon-ai-pro-r9700.html",
+    "https://en.wikipedia.org/api/rest_v1/page/html/Radeon_RX_9000_series"
+   ],
+   "value": {
+    "bw": 640,
+    "mem": 32,
+    "watts": 300
+   }
+  },
+  "rtx-5090": {
+   "checked": "2026-12-05",
+   "found": {
+    "bw": [],
+    "mem": [
+     0,
+     1
+    ],
+    "watts": [
+     1
+    ]
+   },
+   "sources": [
+    "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/",
+    "https://en.wikipedia.org/api/rest_v1/page/html/GeForce_RTX_50_series"
+   ],
+   "value": {
+    "bw": 1792,
+    "mem": 32,
+    "watts": 575
+   }
+  },
+  "rtx-pro-6000": {
+   "checked": "2026-12-05",
+   "found": {
+    "bw": [
+     0
+    ],
+    "mem": [
+     0
+    ],
+    "watts": [
+     0
+    ]
+   },
+   "sources": [
+    "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-6000/",
+    "https://en.wikipedia.org/api/rest_v1/page/html/Quadro"
+   ],
+   "value": {
+    "bw": 1792,
+    "mem": 96,
+    "watts": 600
+   }
+  },
+  "ryzen-ai-max-395": {
+   "checked": "2026-12-05",
+   "found": {
+    "mem": [
+     1
+    ],
+    "watts": [
+     1
+    ]
+   },
+   "sources": [
+    "https://www.amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd-ryzen-ai-max-plus-395.html",
+    "https://en.wikipedia.org/api/rest_v1/page/html/List_of_AMD_Ryzen_processors"
+   ],
+   "value": {
+    "mem": 128,
+    "watts": 120
+   }
+  },
+  "tpu-v7": {
+   "checked": "2026-12-05",
+   "found": {
+    "bw": [
+     1
+    ],
+    "mem": [
+     1
+    ]
+   },
+   "sources": [
+    "https://cloud.google.com/tpu/docs/tpu7x",
+    "https://en.wikipedia.org/api/rest_v1/page/html/Tensor_Processing_Unit"
+   ],
+   "value": {
+    "bw": 7370,
+    "mem": 192
+   }
+  },
+  "trainium2": {
+   "checked": "2026-12-05",
+   "found": {
+    "bw": [
+     0
+    ],
+    "mem": [
+     0
+    ]
+   },
+   "sources": [
+    "https://aws.amazon.com/ai/machine-learning/trainium/",
+    "https://en.wikipedia.org/api/rest_v1/page/html/AWS_Trainium"
+   ],
+   "value": {
+    "bw": 2900,
+    "mem": 96
+   }
+  }
+ },
+ "models": {
+  "allam-7b": {
+   "bytes": 14001153080,
+   "checked": "2026-12-05",
+   "context": 4096,
+   "license": "apache-2.0",
+   "params": 7000559616,
+   "precision": [
+    "BF16"
+   ],
+   "released": "2025-02-13",
+   "source": "https://huggingface.co/humain-ai/ALLaM-7B-Instruct-preview",
+   "twice": [
+    "params",
+    "bytes"
+   ]
+  },
+  "apriel-1-6-15b": {
+   "bytes": 29727806728,
+   "checked": "2026-12-05",
+   "context": 262400,
+   "license": "mit",
+   "params": 14863859712,
+   "precision": [
+    "BF16"
+   ],
+   "released": "2025-11-28",
+   "source": "https://huggingface.co/ServiceNow-AI/Apriel-1.6-15b-Thinker",
+   "twice": [
+    "params",
+    "bytes"
+   ]
+  },
+  "cohere-transcribe-arabic": {
+   "bytes": 4131862976,
+   "checked": "2026-12-05",
+   "license": "apache-2.0",
+   "params": 2065804048,
+   "precision": [
+    "BF16"
+   ],
+   "released": "2026-06-18",
+   "source": "https://huggingface.co/CohereLabs/cohere-transcribe-arabic-07-2026",
+   "twice": [
+    "params",
+    "bytes"
+   ]
+  },
+  "command-a-plus": {
+   "bytes": 225006244352,
+   "checked": "2026-12-05",
+   "context": 200000,
+   "experts": {
+    "active": 8,
+    "total": 128
+   },
+   "license": "apache-2.0",
+   "params": 218750277872,
+   "precision": [
+    "BF16",
+    "F8_E4M3"
+   ],
+   "released": "2026-05-18",
+   "source": "https://huggingface.co/CohereLabs/command-a-plus-05-2026-fp8",
+   "twice": [
+    "params",
+    "bytes"
+   ]
+  },
+  "deepseek-v4-1-flash": {
+   "bytes": 510296708312,
+   "checked": "2026-12-05",
+   "context": 1048576,
+   "experts": {
+    "active": 6,
+    "total": 384
+   },
+   "license": "mit",
+   "packed4": true,
+   "params": 763205315794,
+   "precision": [
+    "BF16",
+    "F32",
+    "F8_E4M3",
+    "I8"
+   ],
+   "released": "2026-10-17",
+   "source": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+   "twice": [
+    "params",
+    "bytes"
+   ]
+  },
+  "deepseek-v4-pro": {
+   "bytes": 864721029744,
+   "checked": "2026-12-05",
+   "context": 1048576,
+   "experts": {
+    "active": 6,
+    "total": 384
+   },
+   "license": "mit",
+   "packed4": true,
+   "params": 1598839674782,
+   "precision": [
+    "BF16",
+    "F32",
+    "F8_E4M3",
+    "I64",
+    "I8"
+   ],
+   "released": "2026-04-22",
+   "source": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro",
+   "twice": [
+    "params",
+    "bytes"
+   ]
+  },
+  "devstral-2": {
+   "bytes": 256499216464,
+   "checked": "2026-12-05",
+   "context": 262144,
+   "license": "other",
+   "params": 125025988608,
+   "precision": [
+    "BF16",
+    "F8_E4M3"
+   ],
+   "released": "2025-11-28",
+   "source": "https://huggingface.co/mistralai/Devstral-2-123B-Instruct-2512",
+   "twice": []
+  },
+  "embeddinggemma-2": {
+   "bytes": 1488915288,
+   "checked": "2026-12-05",
+   "context": 262144,
+   "license": "apache-2.0",
+   "params": 744371512,
+   "precision": [
+    "BF16"
+   ],
+   "released": "2026-09-14",
+   "source": "https://huggingface.co/google/embeddinggemma-2",
+   "twice": [
+    "params",
+    "bytes"
+   ]
+  },
+  "ernie-4-5-21b": {
+   "bytes": 43660408368,
+   "checked": "2026-12-05",
+   "context": 131072,
+   "experts": {
+    "active": 6,
+    "total": 64
+   },
+   "license": "apache-2.0",
+   "params": 21825437888,
+   "precision": [
+    "BF16",
+    "F32"
+   ],
+   "released": "2025-09-08",
+   "source": "https://huggingface.co/baidu/ERNIE-4.5-21B-A3B-Thinking",
+   "twice": [
+    "params",
+    "bytes"
+   ]
+  },
+  "ernie-5-5-flash": {
+   "bytes": 165901394480,
+   "checked": "2026-12-05",
+   "context": 1048576,
+   "experts": {
+    "active": 10,
+    "total": 512
+   },
+   "license": "apache-2.0",
+   "packed4": true,
+   "params": 299559241286,
+   "precision": [
+    "BF16",
+    "F32",
+    "F8_E4M3",
+    "I8"
+   ],
+   "released": "2026-11-23",
+   "source": "https://huggingface.co/baidu/ERNIE-5.5-Flash-Preview",
+   "twice": [
+    "params",
+    "bytes"
+   ]
+  },
+  "falcon-h1-34b": {
+   "bytes": 67285170896,
+   "checked": "2026-12-05",
+   "context": 262144,
+   "license": "other",
+   "params": 33642516224,
+   "precision": [
+    "BF16"
+   ],
+   "released": "2025-05-01",
+   "source": "https://huggingface.co/tiiuae/Falcon-H1-34B-Instruct",
+   "twice": [
+    "params",
+    "bytes"
+   ]
+  },
+  "falcon-h1r-7b": {
+   "bytes": 15171382000,
+   "checked": "2026-12-05",
+   "context": 262144,
+   "license": "other",
+   "params": 7585648736,
+   "precision": [
+    "BF16"
+   ],
+   "released": "2025-10-29",
+   "source": "https://huggingface.co/tiiuae/Falcon-H1R-7B",
+   "twice": [
+    "params",
+    "bytes"
+   ]
+  },
+  "flux-2-dev": {
+   "bytes": 64782807420,
+   "checked": "2026-12-05",
+   "license": "other",
+   "params": 32223281152,
+   "precision": [
+    "BF16"
+   ],
+   "released": "2025-11-22",
+   "source": "https://huggingface.co/black-forest-labs/FLUX.2-dev",
+   "twice": [
+    "params",
+    "bytes"
+   ]
+  },
+  "gemma-4-26b-a4b": {
+   "bytes": 51612009916,
+   "checked": "2026-12-05",
+   "context": 262144,
+   "experts": {
+    "active": 8,
+    "total": 128
+   },
+   "license": "apache-2.0",
+   "params": 25805936206,
+   "precision": [
+    "BF16"
+   ],
+   "released": "2026-03-11",
+   "source": "https://huggingface.co/google/gemma-4-26B-A4B-it",
+   "twice": [
+    "params",
+    "bytes"
+   ]
+  },
+  "gemma-4-31b": {
+   "bytes": 62546338248,
+   "checked": "2026-12-05",
+   "context": 262144,
+   "license": "apache-2.0",
+   "params": 31273088876,
+   "precision": [
+    "BF16"
+   ],
+   "released": "2026-03-11",
+   "source": "https://huggingface.co/google/gemma-4-31B-it",
+   "twice": [
+    "params",
+    "bytes"
+   ]
+  },
+  "gemma-4-e4b": {
+   "bytes": 15992595884,
+   "checked": "2026-12-05",
+   "context": 131072,
+   "license": "apache-2.0",
+   "params": 7996156490,
+   "precision": [
+    "BF16"
+   ],
+   "released": "2026-03-02",
+   "source": "https://huggingface.co/google/gemma-4-e4b-it",
+   "twice": [
+    "params",
+    "bytes"
+   ]
+  },
+  "glm-4-7-flash": {
+   "bytes": 62444175504,
+   "checked": "2026-12-05",
+   "context": 202752,
+   "experts": {
+    "active": 4,
+    "total": 64
+   },
+   "license": "mit",
+   "params": 31221488576,
+   "precision": [
+    "BF16",
+    "F32"
+   ],
+   "released": "2026-01-19",
+   "source": "https://huggingface.co/zai-org/GLM-4.7-Flash",
+   "twice": [
+    "params",
+    "bytes"
+   ]
+  },
+  "glm-5-3": {
+   "bytes": 755632050320,
+   "checked": "2026-12-05",
+   "context": 1048576,
+   "experts": {
+    "active": 8,
+    "total": 256
+   },
+   "license": "other",
+   "params": 753329940480,
+   "precision": [
+    "BF16",
+    "F32",
+    "F8_E4M3"
+   ],
+   "released": "2026-08-25",
+   "source": "https://huggingface.co/zai-org/GLM-5.3",
+   "twice": [
+    "params",
+    "bytes"
+   ]
+  },
+  "glm-5-3-flash": {
+   "bytes": 328337455672,
+   "checked": "2026-12-05",
+   "context": 1048576,
+   "experts": {
+    "active": 8,
+    "total": 288
+   },
+   "license": "mit",
+   "params": 321323031390,
+   "precision": [
+    "BF16",
+    "F32",
+    "F8_E4M3"
+   ],
+   "released": "2026-08-25",
+   "source": "https://huggingface.co/zai-org/GLM-5.3-Flash",
+   "twice": [
+    "params",
+    "bytes"
+   ]
+  },
+  "gpt-oss-120b": {
+   "bytes": 65248893184,
+   "checked": "2026-12-05",
+   "context": 131072,
+   "experts": {
+    "active": 4,
+    "total": 128
+   },
+   "license": "apache-2.0",
+   "packed4": true,
+   "params": 116829156672,
+   "precision": [
+    "BF16",
+    "U8"
+   ],
+   "released": "2025-08-04",
+   "source": "https://huggingface.co/openai/gpt-oss-120b",
+   "twice": [
+    "params",
+    "bytes"
+   ]
+  },
+  "gpt-oss-20b": {
+   "bytes": 13761316904,
+   "checked": "2026-12-05",
+   "context": 131072,
+   "experts": {
+    "active": 4,
+    "total": 32
+   },
+   "license": "apache-2.0",
+   "packed4": true,
+   "params": 20914757184,
+   "precision": [
+    "BF16",
+    "U8"
+   ],
+   "released": "2025-08-04",
+   "source": "https://huggingface.co/openai/gpt-oss-20b",
+   "twice": [
+    "params",
+    "bytes"
+   ]
+  },
+  "granite-4-2-30b": {
+   "bytes": 58553607904,
+   "checked": "2026-12-05",
+   "context": 131072,
+   "license": "apache-2.0",
+   "params": 29276770304,
+   "precision": [
+    "BF16"
+   ],
+   "released": "2026-08-07",
+   "source": "https://huggingface.co/ibm-granite/granite-4.2-30b",
+   "twice": [
+    "params",
+    "bytes"
+   ]
+  },
+  "granite-4-2-8b": {
+   "bytes": 17583228032,
+   "checked": "2026-12-05",
+   "context": 131072,
+   "license": "apache-2.0",
+   "params": 8791592960,
+   "precision": [
+    "BF16"
+   ],
+   "released": "2026-08-07",
+   "source": "https://huggingface.co/ibm-granite/granite-4.2-8b",
+   "twice": [
+    "params",
+    "bytes"
+   ]
+  },
+  "granite-embedding-multilingual": {
+   "bytes": 623341952,
+   "checked": "2026-12-05",
+   "context": 32768,
+   "license": "apache-2.0",
+   "params": 311664384,
+   "precision": [
+    "BF16"
+   ],
+   "released": "2026-04-20",
+   "source": "https://huggingface.co/ibm-granite/granite-embedding-311m-multilingual-r2",
+   "twice": [
+    "params",
+    "bytes"
+   ]
+  },
+  "hy4": {
+   "bytes": 786309705006,
+   "checked": "2026-12-05",
+   "context": 1048576,
+   "experts": {
+    "active": 8,
+    "total": 256
+   },
+   "license": "other",
+   "params": 774434002142,
+   "precision": [
+    "BF16",
+    "F32",
+    "F8_E4M3"
+   ],
+   "released": "2026-11-18",
+   "source": "https://huggingface.co/tencent/Hy4-FP8",
+   "twice": [
+    "params",
+    "bytes"
+   ]
+  },
+  "kimi-k2-7-code": {
+   "bytes": 595177988208,
+   "checked": "2026-12-05",
+   "context": 262144,
+   "experts": {
+    "active": 8,
+    "total": 384
+   },
+   "license": "other",
+   "params": 1026879376368,
+   "precision": [
+    "BF16",
+    "F32",
+    "I32"
+   ],
+   "released": "2026-06-11",
+   "source": "https://huggingface.co/moonshotai/Kimi-K2.7-Code",
+   "twice": []
+  },
+  "kimi-k3-1-pro": {
+   "bytes": 1561293160568,
+   "checked": "2026-12-05",
+   "context": 1048576,
+   "experts": {
+    "active": 16,
+    "total": 896
+   },
+   "license": "other",
+   "packed4": true,
+   "params": 2780110363392,
+   "precision": [
+    "BF16",
+    "F32",
+    "U8"
+   ],
+   "released": "2026-11-02",
+   "source": "https://huggingface.co/moonshotai/Kimi-K3.1-Pro",
+   "twice": [
+    "params",
+    "bytes"
+   ]
+  },
+  "lfm3-1-7b": {
+   "bytes": 3457635448,
+   "checked": "2026-12-05",
+   "context": 262144,
+   "license": "other",
+   "params": 1728801536,
+   "precision": [
+    "BF16"
+   ],
+   "released": "2026-10-23",
+   "source": "https://huggingface.co/LiquidAI/LFM3-1.7B",
+   "twice": [
+    "params",
+    "bytes"
+   ]
+  },
+  "mimo-v2-6-9b": {
+   "bytes": 18819720848,
+   "checked": "2026-12-05",
+   "context": 262144,
+   "license": "mit",
+   "params": 9409813744,
+   "precision": [
+    "BF16"
+   ],
+   "released": "2026-09-21",
+   "source": "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B",
+   "twice": [
+    "params",
+    "bytes"
+   ]
+  },
+  "mimo-v2-6-pro": {
+   "bytes": 566048103896,
+   "checked": "2026-12-05",
+   "context": 1048576,
+   "experts": {
+    "active": 8,
+    "total": 384
+   },
+   "license": "mit",
+   "packed4": true,
+   "params": 1024216603392,
+   "precision": [
+    "BF16",
+    "F32",
+    "F8_E4M3",
+    "U8"
+   ],
+   "released": "2026-09-21",
+   "source": "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL",
+   "twice": [
+    "params",
+    "bytes"
+   ]
+  },
+  "minimax-h3": {
+   "bytes": 498329662404,
+   "checked": "2026-12-05",
+   "license": "other",
+   "params": 33122992896,
+   "precision": [
+    "BF16",
+    "F32"
+   ],
+   "released": "2026-07-28",
+   "source": "https://huggingface.co/MiniMaxAI/MiniMax-H3",
+   "twice": []
+  },
+  "minimax-m3": {
+   "bytes": 854176398808,
+   "checked": "2026-12-05",
+   "context": 1048576,
+   "experts": {
+    "active": 4,
+    "total": 128
+   },
+   "license": "other",
+   "params": 427040140160,
+   "precision": [
+    "BF16",
+    "F32"
+   ],
+   "released": "2026-06-02",
+   "source": "https://huggingface.co/MiniMaxAI/MiniMax-M3",
+   "twice": [
+    "params",
+    "bytes"
+   ]
+  },
+  "minimax-m3-1-flash": {
+   "bytes": 250116419880,
+   "checked": "2026-12-05",
+   "context": 1048576,
+   "experts": {
+    "active": 4,
+    "total": 128
+   },
+   "license": "other",
+   "params": 220490854016,
+   "precision": [
+    "BF16",
+    "F32",
+    "F8_E4M3",
+    "U8"
+   ],
+   "released": "2026-10-17",
+   "source": "https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash",
+   "twice": []
+  },
+  "ministral-3-14b": {
+   "bytes": 31453437040,
+   "checked": "2026-12-05",
+   "context": 262144,
+   "license": "apache-2.0",
+   "params": 13945031680,
+   "precision": [
+    "BF16",
+    "F8_E4M3"
+   ],
+   "released": "2025-10-31",
+   "source": "https://huggingface.co/mistralai/Ministral-3-14B-Instruct-2512",
+   "twice": []
+  },
+  "ministral-3-3b": {
+   "bytes": 9344188292,
+   "checked": "2026-12-05",
+   "context": 262144,
+   "license": "apache-2.0",
+   "params": 3849090048,
+   "precision": [
+    "BF16",
+    "F8_E4M3"
+   ],
+   "released": "2025-10-31",
+   "source": "https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512",
+   "twice": []
+  },
+  "mistral-medium-3-5": {
+   "bytes": 267212267176,
+   "checked": "2026-12-05",
+   "context": 262144,
+   "license": "other",
+   "params": 127704210176,
+   "precision": [
+    "BF16",
+    "F8_E4M3"
+   ],
+   "released": "2026-03-31",
+   "source": "https://huggingface.co/mistralai/Mistral-Medium-3.5-128B",
+   "twice": []
+  },
+  "mistral-multimodal-embed": {
+   "bytes": 2483290508,
+   "checked": "2026-12-05",
+   "license": "apache-2.0",
+   "params": 1241620225,
+   "precision": [
+    "BF16",
+    "F32"
+   ],
+   "released": "2026-11-18",
+   "source": "https://huggingface.co/mistralai/Mistral-Multimodal-Embed-1B",
+   "twice": [
+    "params",
+    "bytes"
+   ]
+  },
+  "mistral-small-4": {
+   "bytes": 241850185032,
+   "checked": "2026-12-05",
+   "context": 1048576,
+   "experts": {
+    "active": 4,
+    "total": 128
+   },
+   "license": "apache-2.0",
+   "params": 119401317376,
+   "precision": [
+    "BF16",
+    "F8_E4M3"
+   ],
+   "released": "2026-01-23",
+   "source": "https://huggingface.co/mistralai/Mistral-Small-4-119B-2603",
+   "twice": []
+  },
+  "molmo-3-8b": {
+   "bytes": 34780802896,
+   "checked": "2026-12-05",
+   "context": 16384,
+   "license": "apache-2.0",
+   "params": 8695178240,
+   "precision": [
+    "F32"
+   ],
+   "released": "2026-12-02",
+   "source": "https://huggingface.co/allenai/Molmo3-8B",
+   "twice": [
+    "params",
+    "bytes"
+   ]
+  },
+  "nemotron-3-5-lightning": {
+   "bytes": 65827374264,
+   "checked": "2026-12-05",
+   "context": 262144,
+   "experts": {
+    "active": 6,
+    "total": 128
+   },
+   "license": "other",
+   "params": 31577937344,
+   "precision": [
+    "BF16",
+    "F32"
+   ],
+   "released": "2026-08-01",
+   "source": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+   "twice": [
+    "params",
+    "bytes"
+   ]
+  },
+  "nemotron-3-ultra": {
+   "bytes": 1121055890600,
+   "checked": "2026-12-05",
+   "context": 262144,
+   "experts": {
+    "active": 22,
+    "total": 512
+   },
+   "license": "other",
+   "params": 560524578816,
+   "precision": [
+    "BF16",
+    "F32"
+   ],
+   "released": "2026-06-03",
+   "source": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16",
+   "twice": [
+    "params",
+    "bytes"
+   ]
+  },
+  "qwen-image-2-1": {
+   "bytes": 33115613408,
+   "checked": "2026-12-05",
+   "license": "other",
+   "params": 7115124736,
+   "precision": [
+    "BF16"
+   ],
+   "released": "2026-09-14",
+   "source": "https://huggingface.co/Qwen/Qwen-Image-2.1",
+   "twice": []
+  },
+  "qwen3-5-0-8b": {
+   "bytes": 1746942600,
+   "checked": "2026-12-05",
+   "context": 262144,
+   "license": "apache-2.0",
+   "params": 873438784,
+   "precision": [
+    "BF16",
+    "F32"
+   ],
+   "released": "2026-02-28",
+   "source": "https://huggingface.co/Qwen/Qwen3.5-0.8B",
+   "twice": [
+    "params",
+    "bytes"
+   ]
+  },
+  "qwen3-5-9b": {
+   "bytes": 19306310880,
+   "checked": "2026-12-05",
+   "context": 262144,
+   "license": "apache-2.0",
+   "params": 9653104368,
+   "precision": [
+    "BF16",
+    "F32"
+   ],
+   "released": "2026-02-27",
+   "source": "https://huggingface.co/Qwen/Qwen3.5-9B",
+   "twice": [
+    "params",
+    "bytes"
+   ]
+  },
+  "qwen3-6-35b-a3b": {
+   "bytes": 71903776776,
+   "checked": "2026-12-05",
+   "context": 262144,
+   "experts": {
+    "active": 8,
+    "total": 256
+   },
+   "license": "apache-2.0",
+   "params": 35951822704,
+   "precision": [
+    "BF16"
+   ],
+   "released": "2026-04-15",
+   "source": "https://huggingface.co/Qwen/Qwen3.6-35B-A3B",
+   "twice": [
+    "params",
+    "bytes"
+   ]
+  },
+  "qwen3-8-27b": {
+   "bytes": 55563006776,
+   "checked": "2026-12-05",
+   "context": 262144,
+   "license": "apache-2.0",
+   "params": 27781427952,
+   "precision": [
+    "BF16"
+   ],
+   "released": "2026-08-05",
+   "source": "https://huggingface.co/Qwen/Qwen3.8-27B",
+   "twice": [
+    "params",
+    "bytes"
+   ]
+  },
+  "qwen3-8-flash-next": {
+   "bytes": 360000192888,
+   "checked": "2026-12-05",
+   "context": 262144,
+   "experts": {
+    "active": 10,
+    "total": 512
+   },
+   "license": "other",
+   "params": 179999981459,
+   "precision": [
+    "BF16",
+    "I64"
+   ],
+   "released": "2026-08-24",
+   "source": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next",
+   "twice": [
+    "params",
+    "bytes"
+   ]
+  },
+  "qwen4-35b-a3b": {
+   "bytes": 113646722552,
+   "checked": "2026-12-05",
+   "context": 1048576,
+   "experts": {
+    "active": 8,
+    "total": 256
+   },
+   "license": "apache-2.0",
+   "params": 56823261843,
+   "precision": [
+    "BF16",
+    "I64"
+   ],
+   "released": "2026-12-03",
+   "source": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+   "twice": [
+    "params",
+    "bytes"
+   ]
+  },
+  "seed-oss-36b": {
+   "bytes": 72302298216,
+   "checked": "2026-12-05",
+   "context": 524288,
+   "license": "apache-2.0",
+   "params": 36151104512,
+   "precision": [
+    "BF16"
+   ],
+   "released": "2025-08-20",
+   "source": "https://huggingface.co/ByteDance-Seed/Seed-OSS-36B-Instruct",
+   "twice": [
+    "params",
+    "bytes"
+   ]
+  },
+  "smollm3-3b": {
+   "bytes": 6150235008,
+   "checked": "2026-12-05",
+   "context": 65536,
+   "license": "apache-2.0",
+   "params": 3075098624,
+   "precision": [
+    "BF16"
+   ],
+   "released": "2025-07-08",
+   "source": "https://huggingface.co/HuggingFaceTB/SmolLM3-3B",
+   "twice": [
+    "params",
+    "bytes"
+   ]
+  },
+  "tiny-aya-global": {
+   "bytes": 6698488528,
+   "checked": "2026-12-05",
+   "license": "cc-by-nc-4.0",
+   "params": 3349227520,
+   "precision": [
+    "BF16"
+   ],
+   "released": "2026-02-13",
+   "source": "https://huggingface.co/CohereLabs/tiny-aya-global",
+   "twice": [
+    "params",
+    "bytes"
+   ]
+  },
+  "vibevoice-asr": {
+   "bytes": 17348198410,
+   "checked": "2026-12-05",
+   "license": "mit",
+   "params": 8674021857,
+   "precision": [
+    "BF16"
+   ],
+   "released": "2026-01-21",
+   "source": "https://huggingface.co/microsoft/VibeVoice-ASR",
+   "twice": [
+    "params",
+    "bytes"
+   ]
+  },
+  "voxtral-realtime-arabic": {
+   "bytes": 17718909592,
+   "checked": "2026-12-05",
+   "context": 131072,
+   "params": 4429679360,
+   "precision": [
+    "BF16"
+   ],
+   "released": "2026-10-08",
+   "source": "https://huggingface.co/mistralai/Voxtral-Mini-4B-Realtime-Arabic",
+   "twice": []
+  },
+  "wan-2-2": {
+   "bytes": 126177598620,
+   "checked": "2026-12-05",
+   "license": "apache-2.0",
+   "params": 14288491584,
+   "precision": [
+    "F32"
+   ],
+   "released": "2025-07-28",
+   "source": "https://huggingface.co/Wan-AI/Wan2.2-T2V-A14B-Diffusers",
+   "twice": []
+  },
+  "whisper-large-v3": {
+   "bytes": 9261243048,
+   "checked": "2026-12-05",
+   "license": "apache-2.0",
+   "params": 1543490560,
+   "precision": [
+    "F16"
+   ],
+   "released": "2023-11-07",
+   "source": "https://huggingface.co/openai/whisper-large-v3",
+   "twice": []
+  }
+ }
+}
