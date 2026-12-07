@@ -61,6 +61,8 @@ function hardwareTable(hw) {
 
 const opt = (v, t, sel) => `<option value="${h(v)}"${sel ? ' selected' : ''}>${h(t)}</option>`
 
+// The categories of a page, kept in view while reading, with the other page one step away
+const sub = (items, [href, label]) => `<nav class="ix-sub" aria-label="On this page"><div class="wrap"><ul>${items.map(([id, t]) => `<li><a href="#${id}">${t}</a></li>`).join('')}</ul><a class="ix-sub-other" href="${href}">${label}</a></div></nav>`
 export function infraPages({ page, mail }) {
   const data = published(), pub = JSON.stringify({ ...data, classes: CLASSES, tiers: TIERS, kinds: KINDS, setup: SETUP, request: REQUEST }).replace(/</g, '\\u003c')
   const embed = `<script type="application/json" id="infra-data">${pub}</script>`
@@ -70,8 +72,9 @@ export function infraPages({ page, mail }) {
 
   const intel = `<main id="main" class="ix">${embed}
 <section class="ix-hero"><div class="wrap"><p class="ix-kicker">Independent and evidence led</p><h1>${I.h1}</h1><p class="lead">${I.lead}</p><div class="row"><a class="btn" href="/${S.path}">${I.next.go}</a><a class="link" href="#checker">${I.checker.h}</a></div>${latest ? `<p class="ix-asof">Data checked ${long(latest)}. ${data.models.length} models and ${data.hardware.length} machines.</p>` : ''}</div></section>
-<section class="ix-band"><div class="wrap"><h2>${I.chips.h}</h2><ul class="ix-cards">${I.chips.items.map(([t, p]) => `<li><b>${t}</b><p>${p}</p></li>`).join('')}</ul></div></section>
-<section><div class="wrap ix-two"><div><h2>${I.memory.h}</h2></div><div>${I.memory.p.map(p => `<p>${p}</p>`).join('')}</div></div></section>
+${sub([['chips', 'Chips'], ['memory', 'Memory'], ['checker', 'Will it run'], ['costs', 'Running costs'], ['models', 'Models'], ['hardware', 'Machines'], ['measured', 'Measured by us'], ['method', 'How we check']], ['/ai-infrastructure-sourcing/', 'Get it built'])}
+<section class="ix-band" id="chips"><div class="wrap"><h2>${I.chips.h}</h2><ul class="ix-cards">${I.chips.items.map(([t, p]) => `<li><b>${t}</b><p>${p}</p></li>`).join('')}</ul></div></section>
+<section id="memory"><div class="wrap ix-two"><div><h2>${I.memory.h}</h2></div><div>${I.memory.p.map(p => `<p>${p}</p>`).join('')}</div></div></section>
 <section class="ix-band" id="checker"><div class="wrap"><h2>${I.checker.h}</h2><p class="lead">${I.checker.p}</p>
 <form class="ix-tool" id="ix-check" novalidate><div class="ix-grid">
 <label>Model<select name="model">${Object.entries(CLASSES).map(([k, c]) => `<optgroup label="${c.name}">${data.models.filter(m => m.cls === k && m.params).map(m => opt(m.id, m.name, m.id === 'gpt-oss-120b')).join('')}</optgroup>`).join('')}</select></label>
@@ -103,12 +106,13 @@ ${modelTable(data.models)}</div></section>
 
   const sourcing = `<main id="main" class="ix">${embed}
 <section class="ix-hero"><div class="wrap"><p class="ix-kicker">Sourcing and deployment</p><h1>${S.h1}</h1><p class="lead">${S.lead}</p><div class="row"><a class="btn" href="#fit">${S.fit.h}</a><a class="link" href="/${I.path}">Learn how it works first</a></div></div></section>
+${sub([['fit', 'Find your setup'], ['deliver', 'What we deliver'], ['steps', 'How it works'], ['ways', 'Ways to buy']], ['/ai-infrastructure-intelligence/', 'Understand the technology'])}
 <section class="ix-band" id="fit"><div class="wrap"><h2>${S.fit.h}</h2><p class="lead">${S.fit.p}</p>
 <form class="ix-tool ix-fit" id="ix-fit" novalidate>${ASK.map((q, i) => `<fieldset class="ix-q" data-q="${q.id}"><legend><span>${i + 1}</span>${q.q}</legend><div class="ix-chips">${q.a.map(([v, t]) => `<label><input type="${q.multi ? 'checkbox' : 'radio'}" name="${q.id}" value="${v}"><span>${t}</span></label>`).join('')}</div></fieldset>`).join('')}
 <output class="ix-out ix-rec" id="ix-fit-out" aria-live="polite"><noscript>The recommendation needs JavaScript. You can still <a href="${mail('AI infrastructure sourcing')}">send us a request by email</a>.</noscript></output></form></div></section>
-<section><div class="wrap"><h2>${S.deliver.h}</h2><ul class="ix-cards">${S.deliver.items.map(([t, p]) => `<li><b>${t}</b><p>${p}</p></li>`).join('')}</ul></div></section>
-<section class="ix-band"><div class="wrap"><h2>${S.steps.h}</h2><ol class="steps ix-steps">${S.steps.items.map(([t, p]) => `<li><b>${t}</b>${p}</li>`).join('')}</ol></div></section>
-<section><div class="wrap"><h2>${S.ways.h}</h2><ul class="ix-cards ix-ways">${S.ways.items.map(([t, p]) => `<li><b>${t}</b><p>${p}</p></li>`).join('')}</ul><p class="ix-note">${S.ways.note}</p></div></section>
+<section id="deliver"><div class="wrap"><h2>${S.deliver.h}</h2><ul class="ix-cards">${S.deliver.items.map(([t, p]) => `<li><b>${t}</b><p>${p}</p></li>`).join('')}</ul></div></section>
+<section class="ix-band" id="steps"><div class="wrap"><h2>${S.steps.h}</h2><ol class="steps ix-steps">${S.steps.items.map(([t, p]) => `<li><b>${t}</b>${p}</li>`).join('')}</ol></div></section>
+<section id="ways"><div class="wrap"><h2>${S.ways.h}</h2><ul class="ix-cards ix-ways">${S.ways.items.map(([t, p]) => `<li><b>${t}</b><p>${p}</p></li>`).join('')}</ul><p class="ix-note">${S.ways.note}</p></div></section>
 <section class="ix-next"><div class="wrap"><h2>${S.cta.h}</h2><p class="lead">${S.cta.p}</p><div class="row"><a class="btn" href="${mail('AI infrastructure sourcing')}" data-lead="${REQUEST.sourcing}">${S.cta.go}</a><a class="link" href="/${I.path}#models">See the models and machines</a></div></div></section>
 </main>`
 

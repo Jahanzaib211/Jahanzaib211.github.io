@@ -14,13 +14,32 @@ vec3 tint=mix(vec3(.006,.13,.5),vec3(.008,.34,.74),v);vec3 col=vec3(.01,.026,.07
 float m=smoothstep(.2,1.3,uv.x*.86+uv.y*.6)*.82+.07;if(r.x<r.y)m=smoothstep(.35,1.15,uv.y)*.62+.07;
 vec3 base=mix(vec3(.016,.031,.075),vec3(.02,.055,.13),uv.y);col=mix(base,col,m);
 gl_FragColor=vec4(col+(hash(gl_FragCoord.xy)-.5)/170.,1.);}`
-export function startBackdrop(canvas: HTMLCanvasElement) {
+// Data hall. Rows of racks seen front on, each unit with its status lights blinking at its own slow pace,
+// and a short activity bar. Strong at the top outer corner, quiet where words are read
+const HALL = `precision highp float;uniform vec2 r;uniform float t;
+float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+void main(){vec2 uv=gl_FragCoord.xy/r,q=gl_FragCoord.xy/(r.y/380.);
+float W=58.,U=9.,col=floor(q.x/W),x=mod(q.x,W),row=floor(q.y/U),y=mod(q.y,U);
+float rack=step(5.,x)*step(x,W-5.),face=rack*(.6+.4*hash(vec2(col,1.3)));
+vec3 c=vec3(.012,.02,.036)+vec3(.012,.02,.034)*face;
+c+=rack*vec3(.03,.045,.07)*(1.-smoothstep(0.,.7,y));
+float on=0.;vec3 led=vec3(0.);
+for(int i=0;i<3;i++){float fi=float(i),lx=9.+fi*5.,h=hash(vec2(col*3.+fi,row));
+ float d=max(abs(x-lx),abs(y-4.5)),dot1=1.-smoothstep(1.,1.9,d),blink=smoothstep(.2,.9,.5+.5*sin(t*(.25+h*1.6)+h*60.));
+ float live=step(.6,h);vec3 hue=h>.93?vec3(.35,.95,1.):h>.86?vec3(.9,.95,1.):vec3(.1,.45,1.);
+ led+=rack*dot1*live*blink*hue;on+=rack*dot1*live*blink;}
+float h2=hash(vec2(col,row+7.)),len=(.15+.6*h2)*(.6+.4*sin(t*(.1+h2*.4)+h2*30.)),bar=rack*step(26.,x)*step(x,26.+22.*len)*step(3.5,y)*step(y,5.5)*step(.55,h2);
+c+=led*1.25+vec3(.04,.16,.38)*bar*.55;
+float m=smoothstep(.35,1.35,uv.x*.9+uv.y*.55);if(r.x<r.y)m=smoothstep(.45,1.1,uv.y)*.8;m=m*m*.95+.03;
+vec3 base=vec3(.012,.02,.038);c=mix(base,c,m);
+gl_FragColor=vec4(c+(hash(gl_FragCoord.xy)-.5)/200.,1.);}`
+export function startBackdrop(canvas: HTMLCanvasElement, look = 'classic') {
   const still = matchMedia('(prefers-reduced-motion:reduce)'), saving = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true
   const gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' }); if (!gl) return
   let ur: WebGLUniformLocation | null = null, ut: WebGLUniformLocation | null = null
   const setup = () => {
     const pr = gl.createProgram()!
-    for (const [k, src] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]] as const) { const s = gl.createShader(k)!; gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(pr, s) }
+    for (const [k, src] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, look === 'datahall' ? HALL : FS]] as const) { const s = gl.createShader(k)!; gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(pr, s) }
     gl.bindAttribLocation(pr, 0, 'a'); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return false
     gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
     ur = gl.getUniformLocation(pr, 'r'); ut = gl.getUniformLocation(pr, 't'); return true
