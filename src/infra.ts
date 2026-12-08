@@ -98,3 +98,11 @@ ${r.prepare.length ? `<h3>What to prepare</h3><ul class="ix-list">${r.prepare.ma
   }
   fit.addEventListener('change', draw); draw()
 }
+
+// The category bar marks the part of the page being read
+const bar = [...document.querySelectorAll<HTMLAnchorElement>('.ix-sub li a')]
+if (bar.length && 'IntersectionObserver' in window) {
+  const seen = new Map<string, boolean>(), mark = () => { const id = bar.map(a => a.hash.slice(1)).find(k => seen.get(k)); for (const a of bar) a.toggleAttribute('aria-current', a.hash.slice(1) === id) }
+  const o = new IntersectionObserver(es => { for (const e of es) seen.set(e.target.id, e.isIntersecting); mark() }, { rootMargin: '-140px 0px -55% 0px' })
+  for (const a of bar) { const s = document.getElementById(a.hash.slice(1)); if (s) o.observe(s) }
+}
