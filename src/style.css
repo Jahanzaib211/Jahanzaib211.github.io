@@ -282,3 +282,4 @@ header nav>a:not(.btn){background:linear-gradient(currentColor,currentColor) no-
 .ix-next{text-align:start;background:linear-gradient(120deg,#0b2a5b,#060d1f 70%)}.ix-next .row{display:flex;gap:26px;align-items:center;flex-wrap:wrap;margin-top:20px}
 @media(max-width:900px){.ix section{padding:60px 0}.ix-hero{padding:72px 0 48px!important}.ix-two{grid-template-columns:1fr;gap:12px}.ix-tool{padding:18px}}
 .ix-dl{margin:12px 0}.ix-dl div{display:grid;grid-template-columns:1fr;padding:8px 0;border-bottom:1px solid #1f3a70}.ix-dl dt{color:var(--muted);font-size:13px}.ix-dl dd{margin:2px 0 0;font-weight:600;font-size:15px}
+.deck h2 span{display:block;font-size:14px;letter-spacing:.14em;color:var(--cyan);margin-bottom:6px}
