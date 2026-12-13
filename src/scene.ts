@@ -12,7 +12,7 @@ export function createWorld(canvas: HTMLCanvasElement, reduced: boolean): World 
   const r = new WebGLRenderer({ canvas, antialias: !small, alpha: true, powerPreference: 'high-performance' })
   r.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 1.75))
   r.toneMapping = NoToneMapping; r.outputColorSpace = SRGBColorSpace
-  const scene = new Scene(); scene.fog = new Fog(0x050a16, 8, 16)
+  const scene = new Scene(); const lightLook = document.documentElement.dataset.theme === 'light'; scene.fog = new Fog(new Color(getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#050a16'), lightLook ? 12 : 8, lightLook ? 26 : 16)
   const light = () => { const pm = new PMREMGenerator(r); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.12; pm.dispose() }; light()
   const cam = new PerspectiveCamera(36, 1, 0.1, 40); cam.position.z = 10
   scene.add(new HemisphereLight(0xb8dcff, 0x0a1c50, 1.5))

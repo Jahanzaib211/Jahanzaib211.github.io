@@ -32,6 +32,7 @@ before(async () => {
   const p = await browser.newPage(); webgl = await p.evaluate(() => !!document.createElement('canvas').getContext('webgl2')); await p.close()
   if (!webgl && ENGINE === 'chromium') throw new Error('Chromium must have WebGL, or the checks of the models would not run')
 })
+const via = async (p, href) => { const a = p.locator(`header nav a[href="${href}"]`).first(); if (!(await a.isVisible())) await p.locator('header .dd', { has: p.locator(`a[href="${href}"]`) }).locator('.dd-b').click(); await a.click() }
 const answer = async (p, v) => { await p.locator(`.consent [data-v=${v}]`).click() }
 after(async () => { await browser?.close(); server?.closeAllConnections(); server?.close() })
 async function open(path, { w = 1440, h = 900, ...o } = {}) {
@@ -61,7 +62,7 @@ test('every page in every language links to Insights in its header', () => {
 test('the Insights link stays through pages, Back and language changes', async () => {
   const p = await open('insights/'), seen = () => p.locator('header nav a[href="/insights/"]').isVisible()
   assert.ok(await seen())
-  for (const x of ['products/', 'company/']) { await p.locator(`header nav a[href="/${x}"]`).click(); await p.waitForURL('**/' + x); assert.ok(await seen(), x) }
+  for (const x of ['products/', 'company/']) { await via(p, `/${x}`); await p.waitForURL('**/' + x); assert.ok(await seen(), x) }
   await p.goBack(); assert.ok(await seen(), 'back')
   for (const l of ['ar', 'ur', 'zh']) { await p.locator('.lang summary').click(); await p.locator(`.lang a[lang="${l}"]`).click(); await p.waitForURL(`**/${l}/**`); assert.ok(await seen(), l) }
   await p.context().close()
@@ -174,12 +175,12 @@ const hits = async p => { const h = []; await p.context().route('**/api/public/h
 test('nothing is counted before a choice or after Reject, and the choice is kept', async () => {
   const p = await open('insights/', { ask: true }), h = await hits(p); await p.waitForTimeout(600); assert.equal(h.length, 0); assert.equal((await p.context().cookies()).length, 0)
   const [a, b] = await p.locator('.consent-b button').all(), x = await a.boundingBox(), y = await b.boundingBox(); assert.equal(x.width, y.width); assert.equal(x.height, y.height)
-  await answer(p, 'no'); await p.locator('header nav a[href="/products/"]').click(); await p.waitForURL('**/products/'); await p.waitForTimeout(600); assert.equal(h.length, 0); assert.equal(await p.locator('.consent').count(), 0)
+  await answer(p, 'no'); await via(p, '/products/'); await p.waitForURL('**/products/'); await p.waitForTimeout(600); assert.equal(h.length, 0); assert.equal(await p.locator('.consent').count(), 0)
   const c = await p.context().cookies(); assert.deepEqual([c.length, c[0].name, c[0].value, c[0].sameSite], [1, 'alx_consent', '2.no', 'Lax']); await p.context().close()
 })
 test('Accept counts visits without personal data and can be withdrawn', async () => {
   const p = await open('insights/', { ask: true }), h = await hits(p); await answer(p, 'yes'); await p.waitForTimeout(500); assert.equal(h.length, 1); assert.deepEqual(Object.keys(h[0]).sort(), ['device', 'event', 'language', 'path', 'source']); assert.equal(h[0].path, '/insights/')
-  await p.locator('header nav a[href="/company/"]').click(); await p.waitForURL('**/company/'); await p.waitForTimeout(500); assert.equal(h.length, 2)
+  await via(p, '/company/'); await p.waitForURL('**/company/'); await p.waitForTimeout(500); assert.equal(h.length, 2)
   await p.locator('header [data-lead]').click(); await p.locator('.lead-box[open]').waitFor(); assert.equal(h.at(-1).event, 'form_open'); assert.ok(!h.some(x => x.event === 'email')); await p.locator('.lead-x').first().click()
   const n = h.length; await p.locator('footer [data-consent]').click(); await answer(p, 'no'); await p.reload(); await p.waitForTimeout(600); assert.equal(h.length, n); await p.context().close()
 })
@@ -220,10 +221,10 @@ test('leaving with an unfinished brief is asked about first', async () => {
   const p = await open('products/'); let asked = 0; p.on('dialog', d => { asked++; d.accept() }); await toStep(p, 2); await p.reload(); assert.equal(asked, 1); await p.reload(); assert.equal(asked, 1); await p.context().close()
 })
 test('the background moves, and is a still picture when less motion is asked for', async () => {
-  for (const [m, moves] of [['no-preference', true], ['reduce', false]]) { const p = await open('insights/', { reducedMotion: m }); await p.locator('.bg.on').waitFor({ state: 'attached', timeout: 8000 }); await p.waitForTimeout(1500); const n = () => p.evaluate(() => Number(document.querySelector('.bg canvas').dataset.frames)), a = await n(); await p.waitForTimeout(1200); assert.equal(await n() > a, moves, m); assert.deepEqual(p.errors, []); await p.context().close() }
+  for (const [m, moves] of [['no-preference', true], ['reduce', false]]) { const p = await open('insights/?theme=classic', { reducedMotion: m }); await p.locator('.bg.on').waitFor({ state: 'attached', timeout: 8000 }); await p.waitForTimeout(1500); const n = () => p.evaluate(() => Number(document.querySelector('.bg canvas').dataset.frames)), a = await n(); await p.waitForTimeout(1200); assert.equal(await n() > a, moves, m); assert.deepEqual(p.errors, []); await p.context().close() }
 }, true)
 test('the background recovers when the browser takes the graphics away', async () => {
-  const p = await open('contact/'); await p.locator('.bg.on').waitFor({ state: 'attached' }); await p.evaluate(() => { const x = document.querySelector('.bg canvas').getContext('webgl').getExtension('WEBGL_lose_context'); x.loseContext(); setTimeout(() => x.restoreContext(), 300) }); await p.waitForTimeout(150); await p.locator('.bg.on').waitFor({ state: 'attached', timeout: 4000 }); assert.deepEqual(p.errors, []); await p.context().close()
+  const p = await open('contact/?theme=classic'); await p.locator('.bg.on').waitFor({ state: 'attached' }); await p.evaluate(() => { const x = document.querySelector('.bg canvas').getContext('webgl').getExtension('WEBGL_lose_context'); x.loseContext(); setTimeout(() => x.restoreContext(), 300) }); await p.waitForTimeout(150); await p.locator('.bg.on').waitFor({ state: 'attached', timeout: 4000 }); assert.deepEqual(p.errors, []); await p.context().close()
 }, true)
 test('email links are marked so the network does not rewrite them', () => {
   for (const f of PAGES) { const h = readFileSync(join(DIST, f), 'utf8'), a = h.indexOf('<!--email_off-->'), b = h.indexOf('<!--/email_off-->'); assert.ok(a > 0 && b > h.lastIndexOf('mailto:'), f); assert.ok(h.indexOf('mailto:') > a, f) }
@@ -260,7 +261,7 @@ test('every internal link and file exists, and the Chinese fonts still cover the
   assert.ok(n > 5000); assert.deepEqual([...bad], [])
   // The same text the subset script builds, so the same characters must be covered
   const zh = (await import('../content/pages-i18n.mjs')).default.zh
-  const corpus = [...new Set((readFileSync('content/zh.mjs', 'utf8') + readFileSync('content/solutions.mjs', 'utf8') + readFileSync('src/form.json', 'utf8') + readFileSync('content/consent.mjs', 'utf8') + readFileSync('content/privacy.part.html', 'utf8') + readFileSync('content/cookies.part.html', 'utf8') + JSON.stringify(zh) + '中文，。？！、').split(''))].filter(c => /[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]/.test(c))
+  const corpus = [...new Set((readFileSync('content/zh.mjs', 'utf8') + readFileSync('content/solutions.mjs', 'utf8') + readFileSync('src/form.json', 'utf8') + readFileSync('content/consent.mjs', 'utf8') + readFileSync('content/nav.mjs', 'utf8') + readFileSync('content/privacy.part.html', 'utf8') + readFileSync('content/cookies.part.html', 'utf8') + JSON.stringify(zh) + '中文，。？！、').split(''))].filter(c => /[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]/.test(c))
   const main = await fontHolds('alx-chinese.woff2'), more = []
   for (const f of ['alx-chinese-more-400.woff2', 'alx-chinese-more-700.woff2']) more.push({ file: f, range: fontRange(f), holds: await fontHolds(f) })
   const missing = []
@@ -398,3 +399,44 @@ test('both AI infrastructure pages fit a phone without sideways scrolling', asyn
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, x); assert.deepEqual(p.errors, []); await p.context().close()
   }
 })
+
+// The header groups and the four looks ALX Ops can choose
+test('the header groups open one at a time, close on Escape and outside, and lead to every page', async () => {
+  const p = await open('')
+  const ai = p.locator('.dd-ai .dd-b'), work = p.locator('.dd-work .dd-b')
+  await ai.click(); assert.equal(await ai.getAttribute('aria-expanded'), 'true'); assert.ok(await p.locator('#dd-ai a[href="/ai-infrastructure-sourcing/#fit"]').first().isVisible())
+  await work.click(); assert.equal(await ai.getAttribute('aria-expanded'), 'false'); assert.ok(await p.locator('#dd-work a[href="/solutions/"]').isVisible())
+  await p.keyboard.press('Escape'); assert.equal(await work.getAttribute('aria-expanded'), 'false'); assert.ok(await work.evaluate(e => e === document.activeElement))
+  await work.click(); await p.locator('main').click({ position: { x: 5, y: 300 } }); assert.equal(await work.getAttribute('aria-expanded'), 'false')
+  await via(p, '/ai-infrastructure-sourcing/#fit'); await p.waitForURL('**/ai-infrastructure-sourcing/#fit'); assert.equal(await p.locator('.dd-ai .dd-b').getAttribute('data-here'), '')
+  for (const l of LANGS) { const h = readFileSync(join(DIST, l + 'index.html'), 'utf8').match(/<nav id="nav"[\s\S]*?<\/nav>/)[0]
+    for (const x of ['/ai-infrastructure-intelligence/#checker', '/ai-infrastructure-sourcing/#fit', '/insights/']) assert.ok(h.includes(`href="${x}"`), `${l} ${x}`)
+    for (const k of ['solutions', 'services', 'products', 'approach', 'company']) assert.ok(h.includes(`href="/${l}${k}/"`), `${l} ${k}`) }
+  assert.deepEqual(p.errors, []); await p.context().close()
+})
+
+const LOOKS = ['classic', 'datahall', 'blueprint', 'light']
+const lum = c => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 }); return 0.2126 * r + 0.7152 * g + 0.0722 * b }
+test('every look reads clearly, fits every screen and shows its own background', async () => {
+  const bad = []
+  for (const look of LOOKS) for (const [x, w] of [['', 1440], ['ai-infrastructure-intelligence/', 1440], ['ar/services/', 390], ['zh/contact/', 1024], ['insights/', 390]]) {
+    const p = await open(`${x}?theme=${look}`, { w, h: 860 }); await p.waitForTimeout(400)
+    const r = await p.evaluate(() => { const css = getComputedStyle(document.documentElement), body = getComputedStyle(document.body), bg = css.getPropertyValue('--ink').trim(), cv = document.createElement('canvas').getContext('2d'); cv.fillStyle = bg; cv.fillRect(0, 0, 1, 1); const d = cv.getImageData(0, 0, 1, 1).data
+      return { theme: document.documentElement.dataset.theme, text: body.color, ink: `rgb(${d[0]},${d[1]},${d[2]})`, over: document.documentElement.scrollWidth - innerWidth, canvas: getComputedStyle(document.querySelector('.bg canvas')).display } })
+    const [a, b] = [lum(r.text), lum(r.ink)], ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+    if (r.theme !== look || ratio < 7 || r.over > 0 || (look === 'blueprint' || look === 'light') !== (r.canvas === 'none') || p.errors.length) bad.push([look, x, w, r, ratio.toFixed(1), p.errors])
+    await p.context().close()
+  }
+  assert.deepEqual(bad, [])
+})
+
+test('a preview look follows links, and the chosen look is the one ALX Ops saved', async () => {
+  const p = await open('?theme=blueprint'); await via(p, '/services/'); await p.waitForURL('**/services/?theme=blueprint'); assert.equal(await p.evaluate(() => document.documentElement.dataset.theme), 'blueprint')
+  await p.goto(base + '?theme=nonsense'); const saved = JSON.parse(readFileSync('content/theme.json', 'utf8')).theme; assert.equal(await p.evaluate(() => document.documentElement.dataset.theme), saved)
+  for (const f of PAGES.slice(0, 40)) assert.match(readFileSync(join(DIST, f), 'utf8'), new RegExp(`<html[^>]* data-theme="${saved}"`), f)
+  await p.context().close()
+})
+
+test('the data hall lights move, and are still when less motion is asked for', async () => {
+  for (const [m, moves] of [['no-preference', true], ['reduce', false]]) { const p = await open('insights/?theme=datahall', { reducedMotion: m }); await p.locator('.bg.on').waitFor({ state: 'attached', timeout: 8000 }); await p.waitForTimeout(1500); const n = () => p.evaluate(() => Number(document.querySelector('.bg canvas').dataset.frames)), a = await n(); await p.waitForTimeout(1200); assert.equal(await n() > a, moves, m); assert.deepEqual(p.errors, []); await p.context().close() }
+}, true)

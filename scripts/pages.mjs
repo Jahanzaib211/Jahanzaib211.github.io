@@ -9,6 +9,9 @@ import { apiOrigin } from '../src/api.mjs'
 import { execSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { infraPages } from './infra-pages.mjs'
+import { NAV as MENU, AI_LINKS, THEMES } from '../content/nav.mjs'
+// The site's look, chosen in ALX Ops. An unknown value falls back to the classic look
+const THEME = (() => { try { const v = JSON.parse(readFileSync('content/theme.json', 'utf8')).theme; return THEMES.includes(v) ? v : 'classic' } catch { return 'classic' } })()
 const L = ['en', 'ar', 'ur', 'zh'], T = {}
 for (const l of L) T[l] = (await import(`../content/${l}.mjs`)).default
 const P = ['nova-bots', 'nova', 'loco', 'storeloom'], N = { 'nova-bots': 'NOVA BOTS', nova: 'NOVA', loco: 'LOCO', storeloom: 'STORELOOM' }
@@ -21,10 +24,21 @@ const ic = (body, c = '') => `<svg class="ic${c ? ' ' + c : ''}" viewBox="0 0 24
 const ORG = { '@type': 'Organization', '@id': H + '/#org', name: 'ALI LABS X', legalName: 'ALI LABS X (PRIVATE) LIMITED', url: H + '/', logo: H + '/brand/alx-mark.svg', email: 'Jahanzaib@alilabsx.com', telephone: '+923066422442', contactPoint: { '@type': 'ContactPoint', contactType: 'sales', telephone: '+923066422442', email: 'Jahanzaib@alilabsx.com', availableLanguage: ['en', 'ar', 'ur', 'zh'] }, sameAs: ['https://github.com/Ali-Labs-X'], foundingDate: '2026-11-18', founder: { '@type': 'Person', name: 'Jahanzaib Ali Ashraf', jobTitle: 'Founder and CEO', sameAs: ['https://www.linkedin.com/in/jahanzaib-ali-labsx', 'https://github.com/Jahanzaib211'] }, address: { '@type': 'PostalAddress', addressLocality: 'Lahore', addressRegion: 'Punjab', addressCountry: 'PK' } }
 const ORGS = { en: 'Home', ar: 'الرئيسية', ur: 'صفحہ اول', zh: '首页' }
 const graph = (l, url, title, desc, crumbs, extra) => JSON.stringify({ '@context': 'https://schema.org', '@graph': [ORG, { '@type': 'WebSite', '@id': H + '/#site', url: H + '/', name: 'ALI LABS X', publisher: { '@id': H + '/#org' }, inLanguage: ['en', 'ar', 'ur', 'zh-Hans'] }, { '@type': 'WebPage', '@id': url, url, name: title, description: desc, inLanguage: l === 'zh' ? 'zh-Hans' : l, isPartOf: { '@id': H + '/#site' }, about: { '@id': H + '/#org' } }, ...extra, ...(crumbs.length > 1 ? [{ '@type': 'BreadcrumbList', itemListElement: crumbs.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) }] : [])] }).replace(/</g, '\\u003c')
+// The header menu. Three groups that open on click, plus Insights on its own
+function menu(l, r, here) {
+  const t = T[l], n = MENU[l], en = l === 'en' ? '' : ' hreflang="en"', cur = k => (here === k ? ' aria-current="page"' : '')
+  const group = (id, label, on, body) => `<div class="dd dd-${id}"><button type="button" class="dd-b" aria-expanded="false" aria-controls="dd-${id}"${on ? ' data-here' : ''}>${label}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button><div class="dd-p" id="dd-${id}">${body}</div></div>`
+  const list = items => `<ul class="dd-list">${items.map(([k, label, note]) => `<li><a href="${r}${k}/"${cur(k)}><b>${label}</b><span>${note}</span></a></li>`).join('')}</ul>`
+  const ai = `<div class="mega">${AI_LINKS.map(([h, links]) => `<div class="mega-col"><p class="mega-h">${n[h]}</p><ul>${links.map(([k, href]) => `<li><a href="${href}"${en}>${n[k]}</a></li>`).join('')}</ul></div>`).join('')}<div class="mega-cta"><b>${n.start}</b><p>${n.startP}</p><a class="mega-go" href="/ai-infrastructure-sourcing/#fit"${en}>${n.startB}</a></div></div>`
+  return group('ai', n.ai, here === 'infra', ai)
+    + group('work', n.work, ['solutions', 'services', 'products'].includes(here), list([['solutions', t.nav[0], n.sol], ['services', t.nav[1], n.svc], ['products', t.nav[2], n.prod]]))
+    + `<a href="/insights/"${en}${cur('insights')}>${UI[l].ins}</a>`
+    + group('firm', n.firm, ['approach', 'company'].includes(here), list([['approach', t.nav[3], n.appr], ['company', t.nav[4], n.comp]]))
+}
 function page(l, path, title, desc, main, { alt = true, extra = [], crumb = [], img = '', home = false, d3 = false, noindex = false, here = '', client = false } = {}) {
   const t = T[l], r = root(l), url = H + r + path, other = x => root(x) + (alt ? path : ''), en = l === 'en' ? '' : ' hreflang="en"'
   const html = `<!doctype html>
-<html lang="${l === 'zh' ? 'zh-Hans' : l}" dir="${t.dir}"${client ? ' data-client' : ' data-public'}>
+<html lang="${l === 'zh' ? 'zh-Hans' : l}" dir="${t.dir}" data-theme="${THEME}"${client ? ' data-client' : ' data-public'}>
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="${client ? `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' ${API}; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'` : `default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.google-analytics.com https://www.googletagmanager.com; font-src 'self'; connect-src 'self' ${API} https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'`}">
@@ -35,7 +49,7 @@ function page(l, path, title, desc, main, { alt = true, extra = [], crumb = [], 
 ${noindex ? `<meta name="robots" content="noindex${client ? ', nofollow' : ''}">` : `<link rel="canonical" href="${url}">`}
 ${alt && !noindex ? L.map(x => `<link rel="alternate" hreflang="${x === 'zh' ? 'zh-Hans' : x}" href="${H}${other(x)}">`).join('\n') + `\n<link rel="alternate" hreflang="x-default" href="${H}${other('en')}">` : ''}
 <link rel="alternate" type="application/rss+xml" title="ALI LABS X Insights" href="/feed.xml">
-<meta name="theme-color" content="#050a16">
+<meta name="theme-color" content="${THEME === 'light' ? '#ffffff' : '#050a16'}">
 <link rel="icon" type="image/svg+xml" href="/brand/alx-icon.svg">
 <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -61,7 +75,7 @@ ${d3 ? `<script type="application/json" id="i18n">${JSON.stringify({ js: t.js, i
 <header><div class="wrap">
 <a class="logo" href="${r}"><img src="/brand/alx-mark.svg" alt="" width="62" height="28"><span dir="ltr">ALI LABS X<small>(PRIVATE) LIMITED</small></span></a>
 <button class="menu" aria-expanded="false" aria-controls="nav" data-open="${t.menu}" data-close="${t.close}">${t.menu}</button>
-<nav id="nav" aria-label="${t.menu}">${['solutions', 'services', 'products', 'approach', 'company'].map((k, i) => `<a href="${r}${k}/"${here === k ? ' aria-current="page"' : ''}>${t.nav[i]}</a>`).join('')}<a href="/insights/"${l === 'en' ? '' : ' hreflang="en"'}${here === 'insights' ? ' aria-current="page"' : ''}>${UI[l].ins}</a><a class="client-in" href="/client/"${l === 'en' ? '' : ' hreflang="en"'}${client ? ' aria-current="page"' : ''}>${t.client}</a><details class="lang"><summary aria-label="${t.lang}">${t.name}</summary><div>${L.map(x => `<a href="${other(x)}" lang="${x}" dir="${T[x].dir}"${x === l ? ' aria-current="true"' : ''}>${T[x].name}</a>`).join('')}</div></details><a class="btn" href="${mail('Project enquiry')}" data-lead="">${t.contact}</a></nav>
+<nav id="nav" aria-label="${t.menu}">${menu(l, r, here)}<a class="client-in" href="/client/"${l === 'en' ? '' : ' hreflang="en"'}${client ? ' aria-current="page"' : ''}>${t.client}</a><details class="lang"><summary aria-label="${t.lang}">${t.name}</summary><div>${L.map(x => `<a href="${other(x)}" lang="${x}" dir="${T[x].dir}"${x === l ? ' aria-current="true"' : ''}>${T[x].name}</a>`).join('')}</div></details><a class="btn" href="${mail('Project enquiry')}" data-lead="">${t.contact}</a></nav>
 </div></header>
 ${main}
 <footer><div class="wrap f-top"><div class="f-brand"><a class="logo" href="${r}" aria-label="ALI LABS X"><img src="/brand/alx-mark.svg" alt="" width="74" height="34"><span dir="ltr">ALI LABS X<small>(PRIVATE) LIMITED</small></span></a><p>${t.desc}</p><a class="btn" href="${mail('Project enquiry')}" data-lead="">${t.start}</a><a class="f-mail" dir="ltr" href="mailto:Jahanzaib@alilabsx.com">Jahanzaib@alilabsx.com</a></div>

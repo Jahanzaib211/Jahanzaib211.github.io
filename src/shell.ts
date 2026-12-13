@@ -1,5 +1,9 @@
 // The chrome every page shares. The private client space loads only this, so it carries no tracker and no discovery form.
 const root = document.documentElement; root.classList.add('js')
+// A preview of another look, from ALX Ops. Only the four known names are accepted, and the choice follows links on this site
+const THEMES = ['classic', 'datahall', 'blueprint', 'light'], asked = new URLSearchParams(location.search).get('theme')
+export const theme = asked && THEMES.includes(asked) ? asked : (root.dataset.theme ?? 'classic')
+if (asked && THEMES.includes(asked)) { root.dataset.theme = asked; document.addEventListener('click', e => { const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="/"]'); if (a && !a.href.includes('theme=')) { const u = new URL(a.href); u.searchParams.set('theme', asked); a.href = u.pathname + u.search + u.hash } }, true) }
 // Another site must not show this page inside its own and steal clicks. GitHub Pages cannot send the header that stops it
 let framed = false; try { framed = window.top !== window.self && window.top!.location.origin !== location.origin } catch { framed = true }
 if (framed) { root.classList.add('framed'); document.body.inert = true; addEventListener('click', e => { e.preventDefault(); e.stopImmediatePropagation() }, true) }
@@ -7,6 +11,14 @@ const menu = document.querySelector<HTMLButtonElement>('.menu')!, nav = document
 const set = (o: boolean) => { nav.classList.toggle('open', o); menu.setAttribute('aria-expanded', String(o)); menu.textContent = o ? menu.dataset.close! : menu.dataset.open! }
 menu.addEventListener('click', () => set(!nav.classList.contains('open')))
 nav.addEventListener('click', e => { if ((e.target as HTMLElement).closest('a')) set(false) })
+// The menu groups. One open at a time; a click elsewhere, Escape or leaving the page closes them
+const groups = [...document.querySelectorAll<HTMLElement>('.dd')]
+const shut = (keep?: HTMLElement) => groups.forEach(d => { if (d !== keep && d.classList.contains('open')) { d.classList.remove('open'); d.querySelector('.dd-b')!.setAttribute('aria-expanded', 'false') } })
+for (const d of groups) d.querySelector('.dd-b')!.addEventListener('click', e => { const b = e.currentTarget as HTMLElement, o = !d.classList.contains('open'); shut(d); d.classList.toggle('open', o); b.setAttribute('aria-expanded', String(o)) })
+document.addEventListener('click', e => { if (!(e.target as HTMLElement).closest('.dd')) shut() })
+nav.addEventListener('click', e => { if ((e.target as HTMLElement).closest('.dd-p a')) shut() })
+addEventListener('keydown', e => { const o = groups.find(d => d.classList.contains('open')); if (e.key === 'Escape' && o) { shut(); o.querySelector<HTMLElement>('.dd-b')!.focus() } })
+addEventListener('pagehide', () => shut())
 const lang = document.querySelector<HTMLDetailsElement>('.lang')
 document.addEventListener('click', e => { if (lang?.open && !lang.contains(e.target as Node)) lang.open = false })
 addEventListener('keydown', e => { if (e.key === 'Escape' && lang?.open) { lang.open = false; lang.querySelector('summary')!.focus() } })
@@ -29,7 +41,8 @@ addEventListener('vite:preloadError', () => {
 const wa = document.querySelector('.wa'); let was0 = scrollY
 if (wa) { const step = () => { const y = scrollY, end = document.querySelector('.wa-line')?.getBoundingClientRect().top ?? 1e9; if (Math.abs(y - was0) > 6 || y < 300 || end < innerHeight) { wa.classList.toggle('away', innerWidth <= 900 && (y > was0 || y < 300 || end < innerHeight)); was0 = y } }; addEventListener('scroll', step, { passive: true }); step() }
 const sky = document.querySelector<HTMLCanvasElement>('.bg canvas')
-if (sky) { const run = () => import('./backdrop').then(m => m.startBackdrop(sky)).catch(() => {}); 'requestIdleCallback' in window ? requestIdleCallback(run, { timeout: 900 }) : setTimeout(run, 120) }
+// Blueprint and light are still drawings in the stylesheet; only classic and data hall draw with the graphics card
+if (sky && (theme === 'classic' || theme === 'datahall')) { const run = () => import('./backdrop').then(m => m.startBackdrop(sky, theme)).catch(() => {}); 'requestIdleCallback' in window ? requestIdleCallback(run, { timeout: 900 }) : setTimeout(run, 120) }
 // One not found page serves every language
 const lost = location.pathname.match(/^\/(ar|ur|zh)\//)?.[1], found = lost && document.querySelector<HTMLElement>(`[data-404="${lost}"]`)
 if (found) { document.querySelectorAll<HTMLElement>('[data-404]').forEach(x => { x.hidden = x !== found }); document.title = `${found.querySelector('h1')!.textContent}, ALI LABS X` }
