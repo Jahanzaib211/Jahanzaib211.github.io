@@ -1,5 +1,20 @@
 // English articles. Body items are [h, text], [p, text] or [l, list]. sol lists related problems by position.
 export default [
+{ slug: 'what-a-company-pays-to-rent-software', date: '2026-12-15', sol: [4, 5, 11], title: "What a company really pays to rent its software", desc: "Software rent grows with every hire. See what a company of 10 to 250 people pays at list price, how to count it, and when owning makes sense.", body: [
+["p", "Most software is rented by the person, by the month. One seat looks small. Add a dozen tools, every person on the team and a price rise each year, and it becomes one of the largest bills a growing company pays. It also never becomes an asset."],
+["h", "What the everyday stack costs per person"],
+["p", "A modern team usually rents chat, booking, a knowledge base, file storage, project tracking, dashboards, video meetings, single sign-in and an AI assistant. At published list prices that comes to $108.81 per person a month, before any customer platform or help desk seat."],
+["h", "What it adds up to by company size"],
+["l", ["Ten people rent about $1,542 a month, $18,505 a year.", "Twenty-five people rent about $3,544 a month, $42,531 a year.", "Fifty people rent about $6,990 a month, $83,874 a year.", "A hundred people rent about $13,880 a month, $166,560 a year.", "Two hundred and fifty people rent about $34,552 a month, $414,618 a year."]],
+["p", "These figures use 13 tools at list price, customer platform and help desk seats for 20% of staff, and an online store and monitoring as fixed costs. If prices rise 10% a year, a team of twenty-five pays $259,656 over five years."],
+["h", "How to count your own number"],
+["l", ["List every tool you pay for, with its seats and plan.", "Take the price from your last invoice, not the website.", "Multiply by twelve, then add the growth in headcount you expect.", "Add a yearly price rise. Many vendors raise prices every year."]],
+["h", "When owning makes sense"],
+["p", "Owning does not mean building everything. It means owning the systems that hold your data, grow with your headcount or set you apart, and renting what is standard and easy to leave. Team conversations, knowledge, files, customer records and AI are used by everyone every day, so they are usually the first to move."],
+["p", "The test is simple. Break-even is the one-time build divided by what you stop paying each month, which is your rent minus the cost of running what you own. If the answer is short, own it. If it is long, keep renting and check again next year."],
+["h", "We run on what we build"],
+["p", "Our own company runs on systems we built and own. Renting the same software at list price would cost us $1,259 a month. We publish our method and every price we used, with its source and date, on our <a href=\"/open-numbers/\">open numbers page</a>."]
+] },
 { slug: 'custom-software-cost', date: '2026-11-24', sol: [8, 4, 7], title: 'What decides the cost of custom software', desc: 'Custom software cost depends on scope, integrations, data and risk. See what moves the price, how to set a budget and how to compare quotes fairly.', body: [
 ['p', 'Two companies can ask for the same system and receive quotes that differ several times over. Usually neither quote is wrong. They describe different amounts of work. Knowing what moves the number lets you compare them, and lets you lower the cost without lowering the quality.'],
 ['h', 'What moves the price most'], ['l', ['The number of different things people can do in the system. Each role and each exception is design, building and testing.', 'Connections to other systems. One well documented connection is simple. An old system with no documentation can cost more than the new software.', 'The state of your data. Cleaning ten years of spreadsheets is real work and is often left out of a quote.', 'What happens when it fails. Software that handles money, health or safety needs more testing than an internal list.', 'Where it must run. Your own premises or an isolated network adds installation and operation work.']],

@@ -9,6 +9,7 @@ import { apiOrigin } from '../src/api.mjs'
 import { execSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { infraPages } from './infra-pages.mjs'
+import * as ON from '../content/open-numbers.mjs'
 import { NAV as MENU, AI_LINKS, THEMES } from '../content/nav.mjs'
 // The site's look, chosen in ALX Ops. An unknown value falls back to the classic look
 const THEME = (() => { try { const v = JSON.parse(readFileSync('content/theme.json', 'utf8')).theme; return THEMES.includes(v) ? v : 'classic' } catch { return 'classic' } })()
@@ -182,6 +183,9 @@ ${ask}
 // AI infrastructure, English only. Facts come from content/infra-facts.json
 const INFRA = infraPages({ page, mail })
 for (const [path, html] of INFRA) { mkdirSync(path, { recursive: true }); writeFileSync(path + 'index.html', html) }
+// Open numbers, English only. Text and figures come from content/open-numbers.mjs, generated from the ALX Atlas
+INFRA.push(['open-numbers/', page('en', 'open-numbers/', ON.TITLE, ON.DESC, `<main id="main" class="ix"><script type="application/json" id="on-data">${JSON.stringify(ON.DATA).replace(/</g, '\\u003c')}</script>${ON.HTML}</main>`, { alt: false })])
+mkdirSync('open-numbers', { recursive: true }); writeFileSync('open-numbers/index.html', INFRA.at(-1)[1])
 writeFileSync('public/feed.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>ALI LABS X Insights</title><link>${H}/insights/</link><description>Guides on owning software and private AI</description><language>en</language>${INS.map(a => `<item><title>${esc(a.title)}</title><link>${H}/insights/${a.slug}/</link><guid>${H}/insights/${a.slug}/</guid><pubDate>${new Date(a.date).toUTCString()}</pubDate><description>${esc(a.desc)}</description></item>`).join('')}</channel></rss>\n`)
 for (const [f, title] of [['privacy', 'Privacy policy'], ['terms', 'Terms of use'], ['404', 'Page not found']])
   writeFileSync(f + '.html', page('en', f + '.html', `${title}, ALI LABS X`, `${title} of ALI LABS X.`, `<main id="main">${readFileSync(`content/${f}.part.html`, 'utf8')}</main>`, { alt: f !== '404', noindex: f === '404' }))
@@ -205,6 +209,10 @@ ${NAV.map((k, i) => `- [${E.nav[i]}](${H}/${k}/): ${[E.solP, E.two[1][1], E.prP,
 
 - [AI infrastructure, explained](${H}/ai-infrastructure-intelligence/): plain answers on chips, memory, open models and running costs, every figure with its source and date
 - [AI infrastructure, delivered working](${H}/ai-infrastructure-sourcing/): tell us the problem, we design, source, install and hand over private AI infrastructure
+
+## Open numbers
+
+- [Open numbers](${H}/open-numbers/): what a company of 10 to 250 people pays in software rent at sourced list prices, and the measured numbers behind our own stack
 
 ## Products
 

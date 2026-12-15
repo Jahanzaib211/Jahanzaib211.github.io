@@ -20,6 +20,7 @@ if (canvas) {
 }
 // The AI infrastructure tools load only on their pages
 if (document.getElementById('infra-data')) import('./infra').catch(() => {})
+if (document.getElementById('on-data')) import('./open-numbers').catch(() => {})
 // Discovery form opens from every call to action; without JavaScript the links are plain email links
 document.addEventListener('click', e => {
   const a = (e.target as HTMLElement).closest<HTMLElement>('[data-lead]')
