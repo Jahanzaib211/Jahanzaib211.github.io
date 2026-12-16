@@ -12,7 +12,7 @@ const canvas = document.querySelector<HTMLCanvasElement>('#world')
 if (canvas) {
   startDemos()
   const off = () => root.classList.add('no3d')
-  const gl = (() => { try { const g = document.createElement('canvas').getContext('webgl2'); g?.getExtension('WEBGL_lose_context')?.loseContext(); return !!g } catch { return false } })()
+  const gl = root.classList.contains('has-webgl') || (!root.classList.contains('no3d') && (() => { try { const g = document.createElement('canvas').getContext('webgl2'); g?.getExtension('WEBGL_lose_context')?.loseContext(); return !!g } catch { return false } })())
   const start = () => import('./scene').then(m => { attach(m.createWorld(canvas, matchMedia('(prefers-reduced-motion:reduce)').matches)); root.classList.add('ready'); dispatchEvent(new Event('world-ready')) }).catch(off)
   // The words come first. The model follows once the page has settled
   const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 1500 }) : setTimeout(start, 200)), go = () => setTimeout(idle, innerWidth < 900 ? 500 : 60)

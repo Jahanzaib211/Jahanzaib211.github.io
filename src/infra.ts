@@ -102,7 +102,36 @@ ${r.prepare.length ? `<h3>What to prepare</h3><ul class="ix-list">${r.prepare.ma
 // The category bar marks the part of the page being read
 const bar = [...document.querySelectorAll<HTMLAnchorElement>('.ix-sub li a')]
 if (bar.length && 'IntersectionObserver' in window) {
-  const seen = new Map<string, boolean>(), mark = () => { const id = bar.map(a => a.hash.slice(1)).find(k => seen.get(k)); for (const a of bar) a.toggleAttribute('aria-current', a.hash.slice(1) === id) }
-  const o = new IntersectionObserver(es => { for (const e of es) seen.set(e.target.id, e.isIntersecting); mark() }, { rootMargin: '-140px 0px -55% 0px' })
-  for (const a of bar) { const s = document.getElementById(a.hash.slice(1)); if (s) o.observe(s) }
+  const nav = bar[0].closest('nav')!
+  const picker = document.createElement('select')
+  const label = nav.getAttribute('aria-label')!
+  picker.setAttribute('aria-label', label)
+  picker.add(new Option(label, ''))
+  picker.options[0].disabled = true
+  for (const link of bar) picker.add(new Option(link.textContent!, link.hash))
+  picker.addEventListener('change', () => {
+    const section = document.getElementById(picker.value.slice(1))
+    if (!section) return
+    location.hash = picker.value
+    section.tabIndex = -1
+    section.focus({ preventScroll: true })
+  })
+  nav.querySelector('.wrap')!.prepend(picker)
+  const seen = new Set<string>()
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) seen.add(entry.target.id)
+      else seen.delete(entry.target.id)
+    }
+    const current = bar.find(link => seen.has(link.hash.slice(1)))
+    if (document.activeElement !== picker) picker.value = current?.hash ?? ''
+    for (const link of bar) {
+      if (link === current) link.setAttribute('aria-current', 'location')
+      else link.removeAttribute('aria-current')
+    }
+  }, { rootMargin: '-140px 0px -35% 0px' })
+  for (const link of bar) {
+    const section = document.getElementById(link.hash.slice(1))
+    if (section) observer.observe(section)
+  }
 }
