@@ -1,0 +1,28 @@
+<main id="main" class="team-space">
+  <div class="wrap">
+    <div id="team-login" class="team-welcome">
+      <svg class="team-mark" width="78" height="78" viewBox="0 0 78 78" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">
+        <circle cx="39" cy="39" r="11"/><path d="M39 28V12M50 39H66M39 50V66M28 39H12M18 31V18H31M47 18H60V31M60 47V60H47M31 60H18V47"/><circle cx="39" cy="39" r="3" fill="currentColor"/>
+      </svg>
+      <h1>Team sign-in</h1>
+      <p class="lead">Use your ALI LABS X staff account to open your tools and resources. Each service keeps its own access controls.</p>
+      <div class="team-actions">
+        <a class="btn" id="team-enter" href="https://crm.alilabsx.com/api/method/alx_crm.team_directory.back">Continue with staff login</a>
+        <button id="team-retry" type="button" hidden>Try again</button>
+        <a id="team-switch" href="https://crm.alilabsx.com/api/method/alx_crm.team_directory.leave" hidden>Sign out</a>
+      </div>
+      <p id="team-message" role="status">Checking your session…</p>
+      <noscript>Enable JavaScript to load your team directory.</noscript>
+    </div>
+    <section id="team-directory" hidden aria-label="Team directory">
+      <div class="team-heading"><h1>Team tools</h1><a id="team-exit" href="https://crm.alilabsx.com/api/method/alx_crm.team_directory.leave">Sign out</a></div>
+      <p class="team-intro">Choose a service. Some tools will ask for their own sign-in.</p>
+      <div class="team-filters">
+        <label>Find a service<input id="team-find" type="search" autocomplete="off" placeholder="Search tools and resources"></label>
+        <label>Show<select id="team-category"><option value="">All groups</option></select></label>
+      </div>
+      <p id="team-count" role="status"></p>
+      <div id="team-items"></div>
+    </section>
+  </div>
+</main>

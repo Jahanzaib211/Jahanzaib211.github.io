@@ -19,7 +19,7 @@ ALI LABS X (PRIVATE) LIMITED is registered with the Securities and Exchange Comm
 
 ## Open numbers
 
-- [Open numbers](https://alilabsx.com/open-numbers/): what a company of 10 to 250 people pays in software rent at sourced list prices, and the measured numbers behind our own stack
+- [Open numbers](https://alilabsx.com/open-numbers/): estimate software rental costs and break-even for 10 to 250 people. Includes the [public ownership whitepaper](https://alilabsx.com/open-numbers/ownership-guide.pdf)
 
 ## Products
 
@@ -59,7 +59,7 @@ Demonstrations are private and by request.
 
 ## Insights
 
-- [What a company really pays to rent its software](https://alilabsx.com/insights/what-a-company-pays-to-rent-software/): Software rent grows with every hire. See what a company of 10 to 250 people pays at list price, how to count it, and when owning makes sense.
+- [What could your software cost over five years?](https://alilabsx.com/insights/what-a-company-pays-to-rent-software/): Compare the cost of renewing a subscription with the cost of switching. Start with the part of the bill you can actually cancel.
 - [What decides the cost of custom software](https://alilabsx.com/insights/custom-software-cost/): Custom software cost depends on scope, integrations, data and risk. See what moves the price, how to set a budget and how to compare quotes fairly.
 - [Build or buy software, a practical way to decide](https://alilabsx.com/insights/build-or-buy-software/): Custom software or off the shelf? Use five questions to decide when to buy, when to build and when to adapt a proven foundation.
 - [On-premises, private cloud or air-gapped](https://alilabsx.com/insights/on-premises-private-cloud-or-air-gapped/): Compare on-premises, private cloud and air-gapped systems by control, cost, updates and staff, and learn how to choose the right one for each workload.

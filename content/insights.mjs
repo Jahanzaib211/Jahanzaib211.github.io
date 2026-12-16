@@ -1,19 +1,20 @@
 // English articles. Body items are [h, text], [p, text] or [l, list]. sol lists related problems by position.
 export default [
-{ slug: 'what-a-company-pays-to-rent-software', date: '2026-12-15', sol: [4, 5, 11], title: "What a company really pays to rent its software", desc: "Software rent grows with every hire. See what a company of 10 to 250 people pays at list price, how to count it, and when owning makes sense.", body: [
-["p", "Most software is rented by the person, by the month. One seat looks small. Add a dozen tools, every person on the team and a price rise each year, and it becomes one of the largest bills a growing company pays. It also never becomes an asset."],
-["h", "What the everyday stack costs per person"],
-["p", "A modern team usually rents chat, booking, a knowledge base, file storage, project tracking, dashboards, video meetings, single sign-in and an AI assistant. At published list prices that comes to $108.81 per person a month, before any customer platform or help desk seat."],
-["h", "What it adds up to by company size"],
-["l", ["Ten people rent about $1,542 a month, $18,505 a year.", "Twenty-five people rent about $3,544 a month, $42,531 a year.", "Fifty people rent about $6,990 a month, $83,874 a year.", "A hundred people rent about $13,880 a month, $166,560 a year.", "Two hundred and fifty people rent about $34,552 a month, $414,618 a year."]],
-["p", "These figures use 13 tools at list price, customer platform and help desk seats for 20% of staff, and an online store and monitoring as fixed costs. If prices rise 10% a year, a team of twenty-five pays $259,656 over five years."],
-["h", "How to count your own number"],
-["l", ["List every tool you pay for, with its seats and plan.", "Take the price from your last invoice, not the website.", "Multiply by twelve, then add the growth in headcount you expect.", "Add a yearly price rise. Many vendors raise prices every year."]],
-["h", "When owning makes sense"],
-["p", "Owning does not mean building everything. It means owning the systems that hold your data, grow with your headcount or set you apart, and renting what is standard and easy to leave. Team conversations, knowledge, files, customer records and AI are used by everyone every day, so they are usually the first to move."],
-["p", "The test is simple. Break-even is the one-time build divided by what you stop paying each month, which is your rent minus the cost of running what you own. If the answer is short, own it. If it is long, keep renting and check again next year."],
-["h", "We run on what we build"],
-["p", "Our own company runs on systems we built and own. Renting the same software at list price would cost us $1,259 a month. We publish our method and every price we used, with its source and date, on our <a href=\"/open-numbers/\">open numbers page</a>."]
+{ slug: 'what-a-company-pays-to-rent-software', date: '2026-12-15', sol: [4, 5, 11], title: "What could your software cost over five years?", desc: "Compare the cost of renewing a subscription with the cost of switching. Start with the part of the bill you can actually cancel.", body: [
+["p", "A renewal notice lands in your inbox. Sales wants better reporting. Support needs a faster way to find a customer\u2019s last request. Finance wants to know whether you should sign for another year. Before you commission a replacement, find the part of the bill you can actually cancel."],
+["h", "Start with the seats that would disappear"],
+["p", "Consider a team of 25 people. In our example, the full set of 13 tools costs $42,531 in the first year. Only five people need a sales seat and five need a support seat. At $90 and $55 per seat each month, those two subscriptions cost $725 a month."],
+["p", "That smaller number is the starting budget for a replacement. If your contract bundles either tool with services you will keep, ask for a renewal quote without it. The difference may be zero."],
+["h", "Compare the next five renewals"],
+["p", "The full example comes to $259,656 over five years if prices rise 10% after each year and headcount stays fixed. That increase is a scenario. Run the same calculation with flat prices, then use the terms in your own contract."],
+["p", "The \u003ca href=\"/open-numbers/#calculator\"\u003esoftware cost calculator\u003c/a\u003e lets you select only the tools you would replace. Enter your cancellable monthly bill to override the example. You can see the starting assumptions and \u003ca href=\"/open-numbers/#sources\"\u003eprice references\u003c/a\u003e alongside it."],
+["h", "Charge the new system for the work it creates"],
+["l", ["Count setup, data cleanup, migration, training and the time both systems must run together.", "Budget for maintenance, support, hosting, backups, updates and any subscriptions you still need for that workflow.", "Subtract those running costs from the monthly bill you can cancel. Divide transition costs by a positive monthly difference to estimate the months to break even at flat prices."]],
+["p", "If the monthly cost stays the same or rises, a cost case alone cannot justify the move. Availability, control of records or a workflow that wins business may still warrant an investment. Give that benefit its own test."],
+["h", "Prove the handover before you cancel"],
+["p", "Ask a second operator to restore sample accounts, notes and attachments to a clean environment. Have sales and support check access and find a past conversation together. Keep the original service available until both teams can complete their work."],
+["h", "Bring one renewal to ALI LABS X"],
+["p", "We use a mix of internal software, open-source foundations and hosted services. For a free rent audit, \u003ca href=\"/open-numbers/#audit\"\u003etell us about one renewal\u003c/a\u003e. We will compare renewing, adapting an existing tool and building the part your team needs. Start with redacted totals and keep customer records private."]
 ] },
 { slug: 'custom-software-cost', date: '2026-11-24', sol: [8, 4, 7], title: 'What decides the cost of custom software', desc: 'Custom software cost depends on scope, integrations, data and risk. See what moves the price, how to set a budget and how to compare quotes fairly.', body: [
 ['p', 'Two companies can ask for the same system and receive quotes that differ several times over. Usually neither quote is wrong. They describe different amounts of work. Knowing what moves the number lets you compare them, and lets you lower the cost without lowering the quality.'],
