@@ -505,3 +505,30 @@ test('the rent calculator respects zero inputs, contract totals, migration costs
     assert.deepEqual(p.errors,[])
   } finally { await p.context().close() }
 })
+
+test('the guide directory links every article once and opens its worked example', async () => {
+  const p = await open('insights/', { w: 390 })
+  try {
+    const links = await p.locator('.subject li a').evaluateAll(nodes => nodes.map(n => n.pathname))
+    assert.equal(links.length, new Set(links).size)
+    assert.deepEqual(links.sort(), PAGES.filter(x => /^insights\/[^/]+\/index\.html$/.test(x)).map(x => '/' + x.replace('index.html','')).sort())
+    await p.locator('.worked').click()
+    await p.waitForSelector('#on-m')
+    assert.equal(await p.textContent('#on-m'), '$725')
+    assert.deepEqual(p.errors, [])
+  } finally { await p.context().close() }
+})
+
+test('phone menus reach the last infrastructure section and selected solution', async () => {
+  const p = await open('ai-infrastructure-intelligence/', { w: 390, reducedMotion:'reduce' })
+  try {
+    await p.selectOption('.ix-sub select', '#method')
+    await p.waitForURL('**/#method')
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    await p.goto(base + 'ar/solutions/#solutions')
+    const n = await p.locator('.solution-select option').count()
+    await p.selectOption('.solution-select', String(n - 1))
+    assert.equal(await p.getAttribute('#sol-read','href'), await p.locator('input[name=sol]').last().getAttribute('data-u'))
+    assert.deepEqual(p.errors, [])
+  } finally { await p.context().close() }
+})

@@ -98,5 +98,9 @@ form.addEventListener('input',draw)
 // The reset event fires before the form restores its defaults; a microtask can still see the old values.
 form.addEventListener('reset',()=>setTimeout(draw))
 form.addEventListener('submit',event=>event.preventDefault())
-draw()
+// Start a new visit from the guide with its two tools. Preserve restored form state on Back.
+if (new URLSearchParams(location.search).get('example') === 'renewal' &&
+    (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'navigate') {
+  choose(['crm','desk'])
+} else draw()
 export {}

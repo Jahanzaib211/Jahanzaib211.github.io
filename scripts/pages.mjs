@@ -1,3 +1,4 @@
+import { subjects, reading, demoAction } from '../content/reading.mjs'
 import paths from '../content/paths.mjs'
 // Builds every page in every language from content/*.mjs
 import { writeFileSync, mkdirSync, readFileSync } from 'node:fs'
@@ -102,10 +103,10 @@ ${noindex ? '' : `<aside aria-label="WhatsApp"><a class="wa" href="${WA(t)}" tar
 }
 const demo = (k, t) => {
   const j = t.js
-  if (k === 'nova-bots') return `<div id="bots-demo" class="demo"><p class="do">${j.send}</p><div class="opts">${j.jobs.map((x, i) => `<button type="button" data-job="${i}" aria-pressed="false">${x[0]}</button>`).join('')}</div><div class="squad" aria-hidden="true">${j.roles.map(x => `<span class="bot">${x}</span>`).join('')}</div><ol aria-live="polite"></ol></div>`
+  if (k === 'nova-bots') return `<div id="bots-demo" class="demo"><p class="do">${j.send}</p><div class="opts">${j.jobs.map((x, i) => `<button type="button" data-job="${i}" aria-pressed="${i === 0}">${x[0]}</button>`).join('')}</div><div class="squad" aria-hidden="true">${j.roles.map(x => `<span class="bot">${x}</span>`).join('')}</div><ol aria-live="polite">${j.jobs[0][1].map(step => `<li>${step}</li>`).join('')}</ol></div>`
   if (k === 'nova') return `<div id="nova-demo" class="demo"><p class="do">${j.inspect}</p><div role="tablist" aria-label="NOVA" class="tabs">${j.tabs.map((x, i) => `<button type="button" role="tab" id="t-${i}" aria-controls="nova-pane">${x}</button>`).join('')}</div><div role="tabpanel" id="nova-pane" tabindex="0"></div></div>`
   if (k === 'loco') return `<div id="loco-demo" class="demo"><label class="do" for="vram">${j.vram} <output dir="ltr">12 GB</output></label><input id="vram" type="range" min="6" max="24" step="2" value="12"><div class="meter"><div class="fill"></div></div><div class="opts">${j.models.map((x, i) => `<button type="button" data-i="${i}" data-gb="${[4.5, 9, 18, 1][i]}" aria-pressed="false">${x}<small dir="ltr">${[4.5, 9, 18, 1][i]} GB</small></button>`).join('')}</div><p class="say" aria-live="polite">${j.load}</p></div>`
-  if (j.px[k]) { const [ask, jobs, stages] = j.px[k]; return `<div id="${k}-demo" class="demo flow" data-flow="${k}" data-model="${FORM[k]}"><p class="do">${ask}</p><div class="opts">${jobs.map((x, i) => `<button type="button" data-job="${i}" aria-pressed="false">${x[0]}</button>`).join('')}</div><div class="squad" aria-hidden="true">${stages.map(x => `<span class="bot">${x}</span>`).join('')}</div><ol aria-live="polite"></ol></div>` }
+  if (j.px[k]) { const [ask, jobs, stages] = j.px[k]; return `<div id="${k}-demo" class="demo flow" data-flow="${k}" data-model="${FORM[k]}"><p class="do">${ask}</p><div class="opts">${jobs.map((x, i) => `<button type="button" data-job="${i}" aria-pressed="${i === 0}">${x[0]}</button>`).join('')}</div><div class="squad" aria-hidden="true">${stages.map(x => `<span class="bot">${x}</span>`).join('')}</div><ol aria-live="polite">${jobs[0][1].map(step => `<li>${step}</li>`).join('')}</ol></div>` }
   return `<div id="store-demo" class="demo"><p class="do">${j.shop}</p><div class="opts">${j.blocks.map((x, i) => `<button type="button" data-add="${i}">${x}</button>`).join('')}</div><div class="hues">${['#0268f4', '#0b7a5b', '#7a3ef0'].map((c, i) => `<button type="button" data-hue="${c}" aria-pressed="${!i}" aria-label="${j.hues[i]}" style="background:${c}"></button>`).join('')}</div><div class="shop"></div></div>`
 }
 const WA = t => `https://wa.me/923066422442?text=${encodeURIComponent(t.waHi)}`
@@ -131,7 +132,7 @@ for (const l of L) {
   m += `<section class="dark solid ways"><div class="wrap"><ul>${[['solutions', t.solP], ['services', t.two[1][1]], ['products', t.prP], ['approach', t.apH], ['company', fo.ch]].map(([k, d], i) => `<li><a href="${r}${k}/">${ic(IC.nav[i])}<b>${t.nav[['solutions', 'services', 'products', 'approach', 'company'].indexOf(k)]}</b><span>${d}</span>${ic(IC.arrow[0], 'go')}</a></li>`).join('')}</ul></div></section>\n`
   writeFileSync(dir + 'index.html', page(l, '', t.seo.ti[0], t.desc, open + m + close, { home: true, d3: true, img: `${l}-home.jpg` }))
   // Solutions
-  put('solutions', t.nav[0], t.seo.de[0], hero('onprem', t.solH, t.two[0][1], '#solutions', t.more) + scene('solutions', 'desk', 1.3, `<div class="panel wide"><h2>${t.solP}</h2><fieldset class="sols"><legend class="vh">${t.nav[0]}</legend>${t.sol.map((s, i) => `<label class="sol"${i ? '' : ' data-pin'}><input type="radio" name="sol" value="${i}" data-m="${mail(T.en.sol[i][1])}" data-u="${r}solutions/${SLUGS[i]}/"${i ? '' : ' checked'}><span><svg viewBox="0 0 32 32" aria-hidden="true">${ICON[i]}</svg><em>${s[0]}</em><b>${s[1]}</b></span></label>`).join('')}</fieldset><div class="sol-go"><a id="sol-read" class="link" href="${r}solutions/${SLUGS[0]}/">${UI[l].read}</a><a id="sol-ask" class="btn" data-lead="sol" href="${mail(T.en.sol[0][1])}">${t.solAsk}</a></div></div>`) + two)
+  put('solutions', t.nav[0], t.seo.de[0], hero('onprem', t.solH, t.two[0][1], '#solutions', t.more) + scene('solutions', 'desk', 1.3, `<div class="panel wide"><h2>${t.solP}</h2><select class="solution-select" aria-label="${t.nav[0]}">${t.sol.map(([name],i) => `<option value="${i}">${name}</option>`).join('')}</select><fieldset class="sols"><legend class="vh">${t.nav[0]}</legend>${t.sol.map((s, i) => `<label class="sol"${i ? '' : ' data-pin'}><input type="radio" name="sol" value="${i}" data-m="${mail(T.en.sol[i][1])}" data-u="${r}solutions/${SLUGS[i]}/"${i ? '' : ' checked'}><span><svg viewBox="0 0 32 32" aria-hidden="true">${ICON[i]}</svg><em>${s[0]}</em><b>${s[1]}</b></span></label>`).join('')}</fieldset><div class="sol-go"><a id="sol-read" class="link" href="${r}solutions/${SLUGS[0]}/">${UI[l].read}</a><a id="sol-ask" class="btn" data-lead="sol" href="${mail(T.en.sol[0][1])}">${t.solAsk}</a></div></div>`) + two)
   // Services
   put('services', t.nav[1], t.seo.de[1], hero('innovate', t.seo.sv, t.coP, '#services', t.more) + `<section id="services" class="dark solid"><div class="wrap"><h2 class="vh">${t.nav[1]}</h2><div class="services">${t.svc.map((x, i) => `<div>${ic(IC.svc[i])}<h3>${x[0]}</h3><p>${x[1]}</p></div>`).join('')}</div></div></section>\n` + two, t.svc.map(x => ({ '@type': 'Service', name: x[0], description: x[1], provider: { '@id': H + '/#org' } })))
   // Products
@@ -144,7 +145,7 @@ for (const l of L) {
     const s = t.st[k], nx = P[(i + 1) % P.length], title = t.pt.replace('{n}', N[k])
     writeFileSync(`${dir}products/${k}.html`, page(l, `products/${k}.html`, title, `${s[0]} ${t.p[k]}`, `<canvas id="world" aria-hidden="true"></canvas>
 <main id="main"><article class="wrap story-page" data-product="${FORM[k]}"><div class="story-col">
-<section class="story-top" data-form="${FORM[k]}" data-side="1"><img src="/brand/${k}-mark.svg" alt="" width="256" height="256"><h1 dir="ltr">${N[k]}</h1><p>${s[0]}</p></section>
+<section class="story-top" data-form="${FORM[k]}" data-side="1"><img src="/brand/${k}-mark.svg" alt="" width="256" height="256"><h1 dir="ltr">${N[k]}</h1><p>${s[0]}</p><a class="link try-product" href="${r}products/#${k}">${demoAction[l]} · <b dir="ltr">${N[k]}</b></a></section>
 ${[0, 1, 2].map(n => `<section class="chapter" data-ch="${n}"><h2>${t.ch[n]}</h2><p>${s[n + 1]}</p></section>`).join('\n')}
 <section class="chapter" data-ch="3"><h2>${t.ch[3]}</h2><ul>${s[4].map(x => `<li>${x}</li>`).join('')}</ul>${CODE[k] ? `<p><a class="link" href="${CODE[k]}">${t.src}</a></p>` : ''}</section>
 <div class="next"><a class="btn" href="${mail(N[k] + ' private demo request')}" data-lead="${N[k]} private demo">${t.demo}</a>${VISIT[k] ? `<a class="link" href="${VISIT[k]}" target="_blank" rel="noopener">${t.visit}</a>` : ''}<a class="link" href="${r}products/${nx}.html">${t.next.replace('{n}', N[nx])}</a></div></div></article></main>`, { d3: true, here: 'products', img: `${l}-${k}.jpg`, extra: CODE[k] ? [{ '@type': 'SoftwareSourceCode', name: N[k], description: t.p[k], codeRepository: CODE[k], author: { '@id': H + '/#org' } }] : [] }))
@@ -176,20 +177,32 @@ for (const l of ['ar', 'ur', 'zh']) for (const [k, [title, desc, html]] of Objec
   writeFileSync(`${l}/${path.endsWith('/') ? path + 'index.html' : path}`, page(l, path, title, desc, `<main id="main">${html}</main>`))
 }
 // Articles, English only
-const body = b => b.map(([k, v]) => k === 'l' ? `<ul>${v.map(x => `<li>${x}</li>`).join('')}</ul>` : k === 'h' ? `<h2>${v}</h2>` : `<p>${v}</p>`).join('\n'), E0 = T.en
+const body = (b, contents) => b.map(([k, v], i) => k === 'l' ? `<ul>${v.map(x => `<li>${x}</li>`).join('')}</ul>` : k === 'h' ? `<h2 id="part-${i}">${v}</h2>` : `<p>${v}</p>${i === 0 ? contents : ""}`).join('\n'), E0 = T.en
 const long = d => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 const WORK = { loco: ['LOCO', '/products/loco.html'], nova: ['NOVA', '/products/nova.html'], 'nova-bots': ['NOVA BOTS', '/products/nova-bots.html'] }
 const ask = `<section class="ask"><h2>Working on this now?</h2><p>Tell us what is happening. We read every brief ourselves and reply with questions or a first view.</p><div class="row"><a class="btn" href="${mail('Project enquiry')}" data-lead="Insight">${E0.lead.open}</a><a class="link" href="${WA(E0)}" target="_blank" rel="noopener">${E0.wa}</a></div></section>`
 mkdirSync('insights', { recursive: true })
-writeFileSync('insights/index.html', page('en', 'insights/', 'Insights on owning software and private AI, ALI LABS X', 'Practical guides on software cost, build or buy, private AI, security, hosting and ownership, written by the engineers at ALI LABS X.', `<main id="main"><div class="wrap insights"><h1>Insights</h1><p class="lead">Practical answers to the questions people ask before they commit to a system.</p><p><a class="link" href="/open-numbers/">Compare software costs and read our whitepaper</a></p><ul class="posts">${INS.map((a, i) => `<li><a href="/insights/${a.slug}/">${ic(IC.ins[i % IC.ins.length])}<h2>${a.title}</h2><p>${a.desc}</p>${ic(IC.arrow[0], 'go')}</a></li>`).join('')}</ul></div></main>`, { alt: false, here: 'insights' }))
-INS.forEach((a, i) => {
-  const path = `insights/${a.slug}/`, more = [1, 4, 7].map(n => INS[(i + n) % INS.length]), w = WORK[a.work]
+const guides = new Map(INS.map(a => [a.slug, a]))
+const planned = subjects.flatMap(([, , keys]) => keys)
+if (new Set(planned).size !== INS.length || planned.length !== INS.length || planned.some(k => !guides.has(k))) throw Error('Assign each guide to exactly one subject')
+const minutes = a => Math.max(1, Math.ceil(a.body.flatMap(([,v]) => v).join(' ').trim().split(/\s+/).length / 210))
+const index = subjects.map(([key, title, slugs]) => `<section class="subject" id="${key}"><h2>${title}</h2><ul>${slugs.map(slug => {
+  const a = guides.get(slug)
+  return `<li><a href="/insights/${slug}/"><div><h3>${a.title}</h3><p>${a.desc}</p></div><small>${minutes(a)} ${reading.readingTime}</small>${ic(IC.arrow[0], 'go')}</a></li>`
+}).join('')}</ul></section>`).join('')
+writeFileSync('insights/index.html', page('en', 'insights/', 'Insights on owning software and private AI, ALI LABS X', 'Practical guides on software cost, build or buy, private AI, security, hosting and ownership, written by the engineers at ALI LABS X.', `<main id="main"><div class="wrap insights"><div class="guide-intro"><div><h1>Insights</h1><p class="lead">Practical answers to the questions people ask before they commit to a system.</p><a class="link" href="/open-numbers/">Compare software costs and read our whitepaper</a></div>
+<a class="worked" href="/open-numbers/?example=renewal#calculator"><small>${reading.example}</small><strong>${reading.exampleText}</strong><div>${reading.calculation}</div><span>${reading.exampleLink} ${ic(IC.arrow[0], 'go')}</span></a></div>
+<nav class="topics" aria-label="${reading.topics}">${subjects.map(([key,title]) => `<a href="#${key}">${title}</a>`).join('')}</nav>${index}</div></main>`, { alt: false, here: 'insights' }))
+INS.forEach(a => {
+  const siblings = subjects.find(([, , keys]) => keys.includes(a.slug))[2]
+  const contents = `<nav class="guide-map" aria-label="${reading.contents}"><strong>${reading.contents}</strong>${a.body.map(([k,v],i) => k === 'h' ? `<a href="#part-${i}">${v}</a>` : '').join('')}</nav>`
+  const path = `insights/${a.slug}/`, more = siblings.filter(k => k !== a.slug).map(k => guides.get(k)), w = WORK[a.work]
   mkdirSync(path, { recursive: true })
-  writeFileSync(path + 'index.html', page('en', path, a.title, a.desc, `<main id="main"><article class="wrap post"><p class="back"><a href="/insights/">Insights</a></p><h1>${a.title}</h1><p class="by">ALI LABS X engineering, <time datetime="${a.date}">${long(a.date)}</time></p>
-${body(a.body)}
+  writeFileSync(path + 'index.html', page('en', path, a.title, a.desc, `<main id="main"><div class="wrap reader"><article class="post"><p class="back"><a href="/insights/">Insights</a></p><h1>${a.title}</h1><p class="by">ALI LABS X engineering, <time datetime="${a.date}">${long(a.date)}</time> · ${minutes(a)} ${reading.readingTime}</p>
+${body(a.body, contents)}
 ${w ? `<p class="from">This comes from our own work on <a href="${w[1]}">${w[0]}</a>.</p>` : ''}
 ${ask}
-<nav class="also" aria-label="Related"><h2>Related problems</h2><ul>${a.sol.map(n => `<li><a href="/solutions/${SLUGS[n]}/">${E0.sol[n][0]}</a></li>`).join('')}</ul><h2>Read next</h2><ul>${more.map(x => `<li><a href="/insights/${x.slug}/">${x.title}</a></li>`).join('')}</ul></nav></article></main>`, { alt: false, here: 'insights', img: `en-${a.slug}.jpg`, crumb: [['Insights', H + '/insights/']], extra: [{ '@type': 'BlogPosting', headline: a.title, description: a.desc, datePublished: a.date, dateModified: a.date, inLanguage: 'en', image: `${H}/og/en-${a.slug}.jpg`, author: { '@id': H + '/#org' }, publisher: { '@id': H + '/#org' }, mainEntityOfPage: H + '/' + path }] }))
+<nav class="also" aria-label="Related"><h2>Related problems</h2><ul>${a.sol.map(n => `<li><a href="/solutions/${SLUGS[n]}/">${E0.sol[n][0]}</a></li>`).join('')}</ul><h2>Read next</h2><ul>${more.map(x => `<li><a href="/insights/${x.slug}/">${x.title}</a></li>`).join('')}</ul></nav></article></div></main>`, { alt: false, here: 'insights', img: `en-${a.slug}.jpg`, crumb: [['Insights', H + '/insights/']], extra: [{ '@type': 'BlogPosting', headline: a.title, description: a.desc, datePublished: a.date, dateModified: a.date, inLanguage: 'en', image: `${H}/og/en-${a.slug}.jpg`, author: { '@id': H + '/#org' }, publisher: { '@id': H + '/#org' }, mainEntityOfPage: H + '/' + path }] }))
 })
 // AI infrastructure, English only. Facts come from content/infra-facts.json
 const INFRA = infraPages({ page, mail })
