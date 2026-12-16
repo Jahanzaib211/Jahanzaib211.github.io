@@ -34,16 +34,17 @@ function menu(l, r, here) {
   return group('ai', n.ai, here === 'infra', ai)
     + group('work', n.work, ['solutions', 'services', 'products'].includes(here), list([['solutions', t.nav[0], n.sol], ['services', t.nav[1], n.svc], ['products', t.nav[2], n.prod]]))
     + `<a href="/insights/"${en}${cur('insights')}>${UI[l].ins}</a>`
-    + group('firm', n.firm, ['approach', 'company'].includes(here), list([['approach', t.nav[3], n.appr], ['company', t.nav[4], n.comp]]))
+    + group('firm', n.firm, ['approach', 'company'].includes(here), list([['approach', t.nav[3], n.appr], ['company', t.nav[4], n.comp]]).replace('</ul>', `<li><a href="/team/"${en}${cur('team')}><b lang="en">Team sign-in</b><span lang="en">Staff tools and resources</span></a></li></ul>`))
 }
 function page(l, path, title, desc, main, { alt = true, extra = [], crumb = [], img = '', home = false, d3 = false, noindex = false, here = '', client = false } = {}) {
+  const team = here === 'team'
   const t = T[l], r = root(l), url = H + r + path, other = x => root(x) + (alt ? path : ''), en = l === 'en' ? '' : ' hreflang="en"'
   const html = `<!doctype html>
 <html lang="${l === 'zh' ? 'zh-Hans' : l}" dir="${t.dir}" data-theme="${THEME}"${client ? ' data-client' : ' data-public'}>
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="${client ? `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' ${API}; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'` : `default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.google-analytics.com https://www.googletagmanager.com; font-src 'self'; connect-src 'self' ${API} https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'`}">
-<meta name="referrer" content="${client ? 'strict-origin' : 'strict-origin-when-cross-origin'}">
+<meta http-equiv="Content-Security-Policy" content="${client ? `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' ${team ? 'https://crm.alilabsx.com' : API}; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'` : `default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.google-analytics.com https://www.googletagmanager.com; font-src 'self'; connect-src 'self' ${API} https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'`}">
+<meta name="referrer" content="${team ? 'no-referrer' : client ? 'strict-origin' : 'strict-origin-when-cross-origin'}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
@@ -67,7 +68,7 @@ ${alt && !noindex ? L.map(x => `<link rel="alternate" hreflang="${x === 'zh' ? '
 ${`<script type="application/json" id="lead-text">${JSON.stringify({ ...Object.fromEntries(Object.entries(t.lead).filter(([k, v]) => typeof v === 'string' || ['tips', 'more', 'nextP'].includes(k))), name: t.name }).replace(/</g, '\\u003c')}</script>\n`}${noindex ? '' : `<script type="application/ld+json">${graph(l, url, title, desc, [[ORGS[l], H + r], ...(path.startsWith('products/') && path !== 'products/' ? [[t.nav[2], H + r + 'products/']] : []), ...crumb, ...(path ? [[title, url]] : [])], extra)}</script>\n`}${client ? '' : `<script type="application/json" id="consent-text">${JSON.stringify(CO[l]).replace(/</g, '\\u003c')}</script>`}
 ${d3 ? `<script type="application/json" id="i18n">${JSON.stringify({ js: t.js, inf: t.inf, ask: t.solAsk }).replace(/</g, '\\u003c')}</script>\n` : ''}${[l === 'zh' ? 'alx-chinese' : 0, t.dir === 'rtl' ? 'alexandria-arabic' : 0, 'alexandria-latin'].filter(Boolean).map(f => `<link rel="preload" href="/assets/fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join('\n')}
 <link rel="stylesheet" href="/src/style.css">
-<script type="module" src="/src/${client ? 'shell' : 'main'}.ts"></script>${client ? '\n<script type="module" src="/src/client.ts"></script>' : ''}
+<script type="module" src="/src/${client ? 'shell' : 'main'}.ts"></script>${team ? '\n<script type="module" src="/src/team.ts"></script>' : client ? '\n<script type="module" src="/src/client.ts"></script>' : ''}
 </head>
 <body>
 <!--email_off-->
@@ -76,13 +77,13 @@ ${d3 ? `<script type="application/json" id="i18n">${JSON.stringify({ js: t.js, i
 <header><div class="wrap">
 <a class="logo" href="${r}"><img src="/brand/alx-mark.svg" alt="" width="62" height="28"><span dir="ltr">ALI LABS X<small>(PRIVATE) LIMITED</small></span></a>
 <button class="menu" aria-expanded="false" aria-controls="nav" data-open="${t.menu}" data-close="${t.close}">${t.menu}</button>
-<nav id="nav" aria-label="${t.menu}">${menu(l, r, here)}<a class="client-in" href="/client/"${l === 'en' ? '' : ' hreflang="en"'}${client ? ' aria-current="page"' : ''}>${t.client}</a><details class="lang"><summary aria-label="${t.lang}">${t.name}</summary><div>${L.map(x => `<a href="${other(x)}" lang="${x}" dir="${T[x].dir}"${x === l ? ' aria-current="true"' : ''}>${T[x].name}</a>`).join('')}</div></details><a class="btn" href="${mail('Project enquiry')}" data-lead="">${t.contact}</a></nav>
+<nav id="nav" aria-label="${t.menu}">${menu(l, r, here)}<a class="client-in" href="/client/"${l === 'en' ? '' : ' hreflang="en"'}${client && !team ? ' aria-current="page"' : ''}>${t.client}</a><details class="lang"><summary aria-label="${t.lang}">${t.name}</summary><div>${L.map(x => `<a href="${other(x)}" lang="${x}" dir="${T[x].dir}"${x === l ? ' aria-current="true"' : ''}>${T[x].name}</a>`).join('')}</div></details><a class="btn" href="${mail('Project enquiry')}" data-lead="">${t.contact}</a></nav>
 </div></header>
 ${main}
 <footer><div class="wrap f-top"><div class="f-brand"><a class="logo" href="${r}" aria-label="ALI LABS X"><img src="/brand/alx-mark.svg" alt="" width="74" height="34"><span dir="ltr">ALI LABS X<small>(PRIVATE) LIMITED</small></span></a><p>${t.desc}</p><a class="btn" href="${mail('Project enquiry')}" data-lead="">${t.start}</a><a class="f-mail" dir="ltr" href="mailto:Jahanzaib@alilabsx.com">Jahanzaib@alilabsx.com</a></div>
 <nav class="f-sol" aria-label="${t.nav[0]}"><b>${t.nav[0]}</b><div>${t.sol.map((x, i) => `<a href="${r}solutions/${SLUGS[i]}/">${x[1]}</a>`).join('')}</div></nav>
 <nav aria-label="${t.nav[2]}"><b>${t.nav[2]}</b><div>${P.map(k => `<a dir="ltr" href="${r}products/${k}.html">${N[k]}</a>`).join('')}</div></nav>
-<nav aria-label="${t.nav[4]}"><b>${t.nav[4]}</b><div><a href="${r}company/">${t.nav[4]}</a><a href="${r}services/">${t.nav[1]}</a><a href="${r}approach/">${t.nav[3]}</a><a href="/insights/"${en}>${UI[l].ins}</a><a href="/ai-infrastructure-intelligence/"${en}>${UI[l].ai}</a><a href="/investors/"${en}>${UI[l].inv}</a>${['enterprise', 'careers', 'contact'].map((k, i) => `<a href="${r}${k}/">${t.foot[i]}</a>`).join('')}<a href="/client/"${en}>${t.client}</a></div></nav>
+<nav aria-label="${t.nav[4]}"><b>${t.nav[4]}</b><div><a href="${r}company/">${t.nav[4]}</a><a href="${r}services/">${t.nav[1]}</a><a href="${r}approach/">${t.nav[3]}</a><a href="/insights/"${en}>${UI[l].ins}</a><a href="/ai-infrastructure-intelligence/"${en}>${UI[l].ai}</a><a href="/investors/"${en}>${UI[l].inv}</a>${['enterprise', 'careers', 'contact'].map((k, i) => `<a href="${r}${k}/">${t.foot[i]}</a>`).join('')}<a href="/client/"${en}>${t.client}</a><a href="/team/" lang="en">Team sign-in</a><a href="/open-numbers/" lang="en">Open numbers</a></div></nav>
 <nav aria-label="${t.foot[5]}"><b>${t.foot[5]}</b><div><a href="${r}privacy.html">${t.priv}</a><a href="${r}terms.html">${t.terms}</a><a href="${r}cookies/">${t.foot[4]}</a><a href="${r}security/">${t.foot[3]}</a>${client ? '' : `<button type="button" data-consent>${CO[l].open}</button>`}</div></nav></div>
 <div class="wrap f-base"><p><span dir="ltr">&copy; 2026 ALI LABS X (PRIVATE) LIMITED</span><span>${t.ft}</span></p><nav aria-label="${t.lang}">${L.map(x => `<a href="${other(x)}" lang="${x}"${x === l ? ' aria-current="true"' : ''}>${T[x].name}</a>`).join('')}</nav><nav aria-label="GitHub, LinkedIn"><a href="https://github.com/Ali-Labs-X">GitHub</a><a href="https://www.linkedin.com/in/jahanzaib-ali-labsx">LinkedIn</a></nav></div></footer>
 ${noindex ? '' : `<aside aria-label="WhatsApp"><a class="wa" href="${WA(t)}" target="_blank" rel="noopener" aria-label="${t.wa}">${WI}</a></aside>`}
@@ -159,6 +160,8 @@ ${[0, 1, 2].map(n => `<section class="chapter" data-ch="${n}"><h2>${t.ch[n]}</h2
 const INFO = { enterprise: ['Enterprise software partner, agreements and security, ALI LABS X', 'How ALI LABS X works with enterprise teams, including agreements, security review, deployment choices and supplier details.'], careers: ['Careers at ALI LABS X', 'Open roles at ALI LABS X and how to introduce yourself to the engineering team.'], contact: ['Contact ALI LABS X', 'Reach ALI LABS X by discovery form, WhatsApp or email to discuss software, private AI and infrastructure.'], security: ['Security at ALI LABS X', 'How this website and your enquiry are protected, and how to report a security concern to ALI LABS X.'], cookies: ['Cookies, ALI LABS X', 'The cookies this website uses, what analytics counts if you accept, and how to change your choice.'], investors: ['Investor overview, ALI LABS X', 'The ALI LABS X story for investors and programs. Sovereign software, private AI and infrastructure that organizations own, from a company registered in Pakistan.'] }
 for (const k in INFO) { mkdirSync(k, { recursive: true }); writeFileSync(`${k}/index.html`, page('en', `${k}/`, ...INFO[k], `<main id="main">${readFileSync(`content/${k}.part.html`, 'utf8')}</main>`, { alt: k !== 'investors' })) }
 // Client space, by invitation. Its words live in src/client.ts
+mkdirSync('team', { recursive: true })
+writeFileSync('team/index.html', page('en', 'team/', 'Team sign-in, ALI LABS X', 'Sign in to your ALI LABS X team workspace.', readFileSync('content/team.part.html', 'utf8'), { alt: false, noindex: true, client: true, here: 'team' }))
 mkdirSync('client', { recursive: true }); writeFileSync('client/index.html', page('en', 'client/', 'Client space, ALI LABS X', 'The private space for ALI LABS X clients.', `<main id="main"><div class="wrap client" id="client"><h1>Client space</h1><noscript><p>This space needs JavaScript.</p></noscript></div></main>`, { alt: false, noindex: true, client: true }))
 for (const l of ['ar', 'ur', 'zh']) for (const [k, [title, desc, html]] of Object.entries(PI[l])) {
   const path = k === 'privacy' || k === 'terms' ? `${k}.html` : `${k}/`; if (path.endsWith('/')) mkdirSync(`${l}/${path}`, { recursive: true })
@@ -170,7 +173,7 @@ const long = d => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 
 const WORK = { loco: ['LOCO', '/products/loco.html'], nova: ['NOVA', '/products/nova.html'], 'nova-bots': ['NOVA BOTS', '/products/nova-bots.html'] }
 const ask = `<section class="ask"><h2>Working on this now?</h2><p>Tell us what is happening. We read every brief ourselves and reply with questions or a first view.</p><div class="row"><a class="btn" href="${mail('Project enquiry')}" data-lead="Insight">${E0.lead.open}</a><a class="link" href="${WA(E0)}" target="_blank" rel="noopener">${E0.wa}</a></div></section>`
 mkdirSync('insights', { recursive: true })
-writeFileSync('insights/index.html', page('en', 'insights/', 'Insights on owning software and private AI, ALI LABS X', 'Practical guides on software cost, build or buy, private AI, security, hosting and ownership, written by the engineers at ALI LABS X.', `<main id="main"><div class="wrap insights"><h1>Insights</h1><p class="lead">Practical answers to the questions people ask before they commit to a system.</p><ul class="posts">${INS.map((a, i) => `<li><a href="/insights/${a.slug}/">${ic(IC.ins[i % IC.ins.length])}<h2>${a.title}</h2><p>${a.desc}</p>${ic(IC.arrow[0], 'go')}</a></li>`).join('')}</ul></div></main>`, { alt: false, here: 'insights' }))
+writeFileSync('insights/index.html', page('en', 'insights/', 'Insights on owning software and private AI, ALI LABS X', 'Practical guides on software cost, build or buy, private AI, security, hosting and ownership, written by the engineers at ALI LABS X.', `<main id="main"><div class="wrap insights"><h1>Insights</h1><p class="lead">Practical answers to the questions people ask before they commit to a system.</p><p><a class="link" href="/open-numbers/">Compare software costs and read our whitepaper</a></p><ul class="posts">${INS.map((a, i) => `<li><a href="/insights/${a.slug}/">${ic(IC.ins[i % IC.ins.length])}<h2>${a.title}</h2><p>${a.desc}</p>${ic(IC.arrow[0], 'go')}</a></li>`).join('')}</ul></div></main>`, { alt: false, here: 'insights' }))
 INS.forEach((a, i) => {
   const path = `insights/${a.slug}/`, more = [1, 4, 7].map(n => INS[(i + n) % INS.length]), w = WORK[a.work]
   mkdirSync(path, { recursive: true })
@@ -184,7 +187,7 @@ ${ask}
 const INFRA = infraPages({ page, mail })
 for (const [path, html] of INFRA) { mkdirSync(path, { recursive: true }); writeFileSync(path + 'index.html', html) }
 // Open numbers, English only. Text and figures come from content/open-numbers.mjs, generated from the ALX Atlas
-INFRA.push(['open-numbers/', page('en', 'open-numbers/', ON.TITLE, ON.DESC, `<main id="main" class="ix"><script type="application/json" id="on-data">${JSON.stringify(ON.DATA).replace(/</g, '\\u003c')}</script>${ON.HTML}</main>`, { alt: false })])
+INFRA.push(['open-numbers/', page('en', 'open-numbers/', ON.TITLE, ON.DESC, `<main id="main" class="ix"><script type="application/json" id="on-data">${JSON.stringify(ON.DATA).replace(/</g, '\\u003c')}</script>${ON.HTML}</main>`, { alt: false, img: 'en-open-numbers.jpg' })])
 mkdirSync('open-numbers', { recursive: true }); writeFileSync('open-numbers/index.html', INFRA.at(-1)[1])
 writeFileSync('public/feed.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>ALI LABS X Insights</title><link>${H}/insights/</link><description>Guides on owning software and private AI</description><language>en</language>${INS.map(a => `<item><title>${esc(a.title)}</title><link>${H}/insights/${a.slug}/</link><guid>${H}/insights/${a.slug}/</guid><pubDate>${new Date(a.date).toUTCString()}</pubDate><description>${esc(a.desc)}</description></item>`).join('')}</channel></rss>\n`)
 for (const [f, title] of [['privacy', 'Privacy policy'], ['terms', 'Terms of use'], ['404', 'Page not found']])
@@ -212,7 +215,7 @@ ${NAV.map((k, i) => `- [${E.nav[i]}](${H}/${k}/): ${[E.solP, E.two[1][1], E.prP,
 
 ## Open numbers
 
-- [Open numbers](${H}/open-numbers/): what a company of 10 to 250 people pays in software rent at sourced list prices, and the measured numbers behind our own stack
+- [Open numbers](${H}/open-numbers/): estimate software rental costs and break-even for 10 to 250 people. Includes the [public ownership whitepaper](${H}/open-numbers/ownership-guide.pdf)
 
 ## Products
 

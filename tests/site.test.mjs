@@ -440,3 +440,68 @@ test('a preview look follows links, and the chosen look is the one ALX Ops saved
 test('the data hall lights move, and are still when less motion is asked for', async () => {
   for (const [m, moves] of [['no-preference', true], ['reduce', false]]) { const p = await open('insights/?theme=datahall', { reducedMotion: m }); await p.locator('.bg.on').waitFor({ state: 'attached', timeout: 8000 }); await p.waitForTimeout(1500); const n = () => p.evaluate(() => Number(document.querySelector('.bg canvas').dataset.frames)), a = await n(); await p.waitForTimeout(1200); assert.equal(await n() > a, moves, m); assert.deepEqual(p.errors, []); await p.context().close() }
 }, true)
+
+test('the team directory stays private until the staff service returns an approved list', async () => {
+  const html = readFileSync(join(DIST,'team/index.html'),'utf8')
+  assert.match(html,/noindex, nofollow/)
+  assert.doesNotMatch(html,/googletagmanager|google-analytics|data-consent|127\.0\.0\.1/)
+  assert.ok(!readFileSync(join(DIST,'sitemap.xml'),'utf8').includes('/team/'))
+  for (const f of PAGES) assert.ok(readFileSync(join(DIST,f),'utf8').includes('href="/team/"'), f)
+  const c = await browser.newContext({viewport:{width:375,height:760}})
+  try {
+    const p = await c.newPage()
+    let payload = {state:'signed-out'}
+    await c.route(u=>u.hostname!=='127.0.0.1', r=>{
+      if (!r.request().url().endsWith('alx_crm.team_resources.directory')) return r.abort()
+      return r.fulfill({json:{message:payload},headers:{'Access-Control-Allow-Origin':new URL(base).origin,'Access-Control-Allow-Credentials':'true'}})
+    })
+    await p.goto(base+'team/')
+    await p.locator('#team-message').filter({hasText:'Sign in to see'}).waitFor()
+    assert.equal(await p.locator('#team-items a').count(),0)
+    const item = {name:'Example',group:'Resources',text:'Sample entry',vector:'M3 3H25V25H3Z',url:'https://alilabsx.com/'}
+    payload={state:'active',items:[item,{...item,name:'Sample',url:'https://alilabsx.com/insights/'}]}
+    await p.reload()
+    await p.locator('#team-directory').waitFor()
+    assert.equal(await p.locator('#team-items a svg').count(),2)
+    await p.fill('#team-find','Example')
+    assert.equal(await p.locator('#team-items a').count(),1)
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
+    payload={state:'active',items:[{...item,url:'https://example.org/'}]}
+    await p.reload()
+    await p.locator('#team-retry').waitFor()
+    assert.equal(await p.locator('#team-items a').count(),0)
+    payload={state:'restricted'}
+    await p.click('#team-retry')
+    await p.locator('#team-switch').waitFor()
+    assert.equal(await p.locator('#team-items a').count(),0)
+  } finally {await c.close()}
+})
+test('the rent calculator respects zero inputs, contract totals, migration costs and the two-tool example', async () => {
+  const p = await open('open-numbers/',{w:390,h:850})
+  try {
+    await p.locator('#on-year').waitFor()
+    assert.equal(await p.textContent('#on-year'),'$42,531')
+    await p.click('#on-example')
+    assert.equal(await p.textContent('#on-m'),'$725')
+    await p.fill('[name=share]','0')
+    assert.equal(await p.textContent('#on-m'),'$0')
+    await p.fill('[name=share]','20')
+    await p.fill('[name=people]','1')
+    assert.equal(await p.textContent('#on-m'),'$145')
+    await p.fill('[name=actual]','0')
+    assert.equal(await p.textContent('#on-m'),'$0')
+    await p.fill('[name=actual]','725')
+    await p.fill('[name=setup]','5000')
+    await p.fill('[name=ongoing]','225')
+    assert.match(await p.textContent('#on-decision'),/\$13,000 less.*10 months/)
+    await p.fill('[name=ongoing]','800')
+    assert.match(await p.textContent('#on-decision'),/\$7,700 more/)
+    await p.fill('[name=actual]','-1')
+    assert.equal(await p.locator('#on-net').count(),0)
+    await p.click('#on-calc [type=reset]')
+    await p.locator('#on-year').waitFor()
+    assert.equal(await p.textContent('#on-year'),'$42,531')
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
+    assert.deepEqual(p.errors,[])
+  } finally { await p.context().close() }
+})
