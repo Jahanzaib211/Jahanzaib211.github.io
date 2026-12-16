@@ -257,10 +257,26 @@ function vault(): Model {
   m.act = v => { on = Number(v) }; return m
 }
 // ALPHA: the assistant's own mark, in the client's colours, with the devices that share it and the chats between them
+// Same coordinates as alpha-mark.svg, shared by the gallery and the device scene.
+function alphaGlyph(material: Material) {
+  const point = (x: number, y: number, z = 0) => new Vector3((x-128)/144, (128-y)/144, z)
+  const outline = new Shape()
+  ;[[16,222],[116,30],[140,30],[240,222],[206,222],[128,72],[50,222]].forEach(([x,y], i) => {
+    const v = point(x,y)
+    if (i) outline.lineTo(v.x,v.y)
+    else outline.moveTo(v.x,v.y)
+  })
+  outline.closePath()
+  const body = new Mesh(new ExtrudeGeometry(outline, { depth:.13, bevelThickness:.016, bevelSize:.012, bevelSegments:2 }), material)
+  const sweep = new CatmullRomCurve3([point(54,189,.17),point(118,177,.17),point(180,140,.17)])
+  const node = new Mesh(new SphereGeometry(.145,24,16),M.cyan)
+  node.position.copy(point(180,140,.19))
+  return grp(body,new Mesh(new TubeGeometry(sweep,24,.049,10),M.cyan),node)
+}
 function alpha(): Model {
-  const tile = std(0x5b3df0, { metalness: 0.25, roughness: 0.3, emissive: 0x2a1890, emissiveIntensity: 0.35 }), TONES = [0x5b3df0, 0x0268f4, 0x0b7a5b, 0x7a3ef0]
-  const leg = (s: number) => { const c = new Mesh(new CapsuleGeometry(0.11, 0.95, 8, 16), M.white); c.rotation.z = s * 0.38; return at(c, s * 0.22, 0, 0.2) }
-  const mark = grp(rb(1.6, 1.6, 0.3, tile, 0.34), leg(-1), leg(1), at(new Mesh(new SphereGeometry(0.13, 24, 24), M.amber), 0, -0.18, 0.26))
+  const tile = std(0x0268f4, { metalness: 0.25, roughness: 0.3, emissive: 0x0254ff, emissiveIntensity: 0.38 })
+  const tones = [0x0268f4, 0x04d8fa, 0x22c98f, 0x6f6bff].map(c => new Color(c))
+  const mark = alphaGlyph(tile)
   const screen = (w: number, h: number) => grp(rb(w, h, 0.06, M.dark, 0.05), at(bx(w * 0.86, h * 0.8, 0.01, M.window), 0, 0, 0.035))
   const laptop = grp(at(screen(1, 0.66), 0, 0.33, 0), at(rb(1.05, 0.05, 0.7, M.steel, 0.02), 0, 0, 0.35)), phone = screen(0.36, 0.7), pad = screen(0.75, 0.56)
   laptop.children[0].rotation.x = -0.15
@@ -268,7 +284,7 @@ function alpha(): Model {
   const linkM = new MeshBasicMaterial({ color: 0x1b3566 }), links = D.map(d => new Mesh(new TubeGeometry(new CatmullRomCurve3([new Vector3(0, -0.3, 0), new Vector3(d[0] * 0.5, d[1] * 0.3 - 0.5, d[2] * 0.6), new Vector3(d[0], d[1] + 0.35, d[2])]), 30, 0.016, 8), linkM))
   const bubbles = [0, 1, 2, 3].map(i => { const b = grp(rb(0.5, 0.28, 0.06, i % 2 ? M.white : std(0x8b6bff), 0.12), at(bx(0.26, 0.03, 0.01, i % 2 ? M.pale : M.white), 0, 0.04, 0.035), at(bx(0.18, 0.03, 0.01, i % 2 ? M.pale : M.white), -0.04, -0.04, 0.035)); return b })
   let on = -1; const parts = [at(mark, 0, 0.55, 0), ...devs, ...links, ...bubbles.map(b => at(b, 0, 0, 0)), at(rb(4.4, 0.06, 2.2, M.floor), 0, -1.55, 0.3)], m = model(parts, 0.12, -0.2, 0.92)
-  m.tick = t => { mark.rotation.y = Math.sin(t * 0.6) * 0.3 + (on === 0 ? Math.sin(t * 3) * 0.15 : 0); mark.position.y = 0.55 + Math.sin(t * 1.2) * 0.05; tile.color.lerp(new Color(TONES[Math.max(0, on)] ?? TONES[0]), 0.06); linkM.color.setHex(on === 2 || on === 3 || on < 0 ? 0x04d8fa : 0x1b3566); bubbles.forEach((b, i) => { const a = t * 0.5 + i * Math.PI / 2, k = on === 3 || on < 0 ? 1 : 0.0001; b.position.set(Math.cos(a) * 1.55, 0.6 + Math.sin(a) * 0.85, -0.2); const s = b.scale.x + (k - b.scale.x) * 0.08; if (b.userData.in) b.scale.setScalar(Math.max(0.001, s)); }) }
+  m.tick = t => { mark.rotation.y = Math.sin(t * 0.6) * 0.3 + (on === 0 ? Math.sin(t * 3) * 0.15 : 0); mark.position.y = 0.55 + Math.sin(t * 1.2) * 0.05; tile.color.lerp(tones[on] ?? tones[0], 0.06); linkM.color.setHex(on === 2 || on === 3 || on < 0 ? 0x04d8fa : 0x1b3566); bubbles.forEach((b, i) => { const a = t * 0.5 + i * Math.PI / 2, k = on === 3 || on < 0 ? 1 : 0.0001; b.position.set(Math.cos(a) * 1.55, 0.6 + Math.sin(a) * 0.85, -0.2); const s = b.scale.x + (k - b.scale.x) * 0.08; if (b.userData.in) b.scale.setScalar(Math.max(0.001, s)); }) }
   m.act = v => { on = Number(v) }; return m
 }
 // AD STUDIO: a film camera on its tripod, its reels turning, beside the storyboard it shoots
@@ -321,7 +337,7 @@ function marks(): Model {
   const database = grp(...[-1,0,1].map(i => at(cy(.59,.29,i ? blue : cyan),0,i*.39,0)))
   database.rotation.x = .32
   const safe = grp(rb(1.28,1.28,.24,blue,.12),at(ring(.39),0,0,.15),at(bx(.6,.1,.15,M.white),0,0,.22))
-  const letter = grp(ex(path([[-.74,-.6],[0,.75],[.74,-.6],[.43,-.6],[0,.2],[-.43,-.6]]),blue),at(bx(.65,.12,.2,cyan),0,-.3,0))
+  const letter = alphaGlyph(blue)
   const play = grp(ring(.66),ex(path([[-.2,.35],[.38,0],[-.2,-.35]]),blue))
   const terminal = grp(rb(1.55,1.1,.2,blue),at(bx(.5,.1,.12,cyan),.27,-.23,.12))
   for (const i of [-1,1]) { const bar = at(bx(.42,.1,.12,M.white),-.32,i*.14,.12); bar.rotation.z = -i*.75; terminal.add(bar) }
