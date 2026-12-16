@@ -1,0 +1,29 @@
+{
+  "sceneRegistry": true,
+  "dist": "dist",
+  "site": "https://alilabsx.com",
+  "locales": { "en": "", "ar": "ar/", "ur": "ur/", "zh": "zh/" },
+  "defaultLocale": "en",
+  "rtl": ["ar", "ur"],
+  "ignorePages": ["googlebbead0c0cfb7d8bc.html", "404.html"],
+  "singleLocale": ["insights/**", "open-numbers/**", "client/**", "careers/**", "investors/**", "security/**", "enterprise/**", "contact/**", "ai-infrastructure-*/**"],
+  "navExempt": ["client/**"],
+  "sourceCss": ["src/*.css"],
+  "keep": ["CNAME", "*.txt", "assets/fonts/*", "og/**", "brand/**"],
+  "budgets": { "jsKB": 900, "rawColours": 400 },
+  "collections": [{
+    "name": "products",
+    "items": ["nova-bots", "nova", "loco", "storeloom", "crm", "db-studio", "vault", "alpha", "ad-studio", "alx-console"],
+    "surfaces": [
+      { "name": "products page", "pages": "**products/index.html", "link": "products/{k}.html" },
+      { "name": "company page", "pages": "**company/index.html", "link": "products/{k}.html" },
+      { "name": "footer", "pages": "**.html", "within": "footer", "link": "products/{k}.html" }
+    ],
+    "countWords": { "en": { "nouns": ["products"], "numbers": { "Two": 2, "Three": 3, "Four": 4, "Five": 5, "Six": 6, "Seven": 7, "Eight": 8, "Nine": 9, "Ten": 10 } }, "zh": { "nouns": ["个产品", "款产品"], "numbers": { "四": 4, "五": 5, "六": 6, "十": 10 } } }
+  }],
+  "copyRules": [
+    { "id": "no-pipes", "pattern": "\\s\\|\\s", "severity": "medium", "message": "Pipe in visible copy" },
+    { "id": "no-hype", "pattern": "\\b(revolutionary|cutting-edge|game-changing|seamless|world-class|next-gen|unleash|supercharge|best-in-class)\\b", "flags": "gi", "severity": "medium", "message": "Hype word in visible copy" },
+    { "id": "not-live", "pattern": "\\b(now live|live now|available now)\\b", "flags": "gi", "severity": "high", "message": "Product advertised as live" }
+  ]
+}

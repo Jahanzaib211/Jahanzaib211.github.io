@@ -108,8 +108,23 @@ function founder() {
     cur = n; act('marks', n); el.forEach(e => e.classList.toggle('on', +e.dataset.mark! === n))
   }
   addEventListener('scroll', () => { if (!wait) { wait = true; requestAnimationFrame(pick) } }, { passive: true })
-  el.slice(0, 4).forEach(e => { const go = () => act('marks', +e.dataset.mark!), back = () => { cur = -2; pick() }; e.addEventListener('pointerenter', go); e.addEventListener('pointerleave', back); e.addEventListener('focusin', go); e.addEventListener('focusout', back) })
+  el.slice(0, -1).forEach(e => { const go = () => act('marks', +e.dataset.mark!), back = () => { cur = -2; pick() }; e.addEventListener('pointerenter', go); e.addEventListener('pointerleave', back); e.addEventListener('focusin', go); e.addEventListener('focusout', back) })
   addEventListener('world-ready', () => { cur = -2; pick() }); pick()
+}
+// The six later products: choose a task, and the four stages light up one after another
+function flow(box: HTMLElement) {
+  const k = box.dataset.flow!, form = box.dataset.model!, log = $('ol', box), nodes = $$('.bot', box), jobs: [string, string[]][] = J.px[k][1]
+  let token = 0
+  $$<HTMLButtonElement>('[data-job]', box).forEach(b => b.addEventListener('click', async () => {
+    const id = ++token; log.innerHTML = ''; $$('[data-job]', box).forEach(x => x.setAttribute('aria-pressed', String(x === b)))
+    const steps = jobs[+b.dataset.job!][1]
+    for (let i = 0; i < steps.length; i++) {
+      if (id !== token) return
+      nodes.forEach((n, q) => n.classList.toggle('on', q === i)); act(form, i); world?.pulse()
+      const li = document.createElement('li'); li.textContent = steps[i]; log.append(li); await wait(1000)
+    }
+    if (id === token) { nodes.forEach(n => n.classList.remove('on')); act(form, -1) }
+  }))
 }
 export function startDemos() {
   const has = (id: string) => !!document.getElementById(id)
@@ -120,6 +135,7 @@ export function startDemos() {
   if (has('nova-demo')) nova()
   if (has('loco-demo')) loco()
   if (has('store-demo')) store()
+  $$<HTMLElement>('.demo.flow').forEach(flow)
   startStory()
 }
 // Product pages: the model answers each chapter as it is read
@@ -127,6 +143,7 @@ function startStory() {
   const page = $<HTMLElement>('[data-product]'); if (!page) return
   const form = page.dataset.product!, ch = $$<HTMLElement>('[data-ch]', page)
   const say: Record<string, (string | number)[]> = { bots: [0, 1, 2, 3, -1], nova: [0, 1, 3, 5, 0], loco: [0.15, 0.4, 0.75, 1, 0], desk: Array(5).fill(Number(page.dataset.screen ?? 0)), storeloom: ['#0b7a5b', '#7a3ef0', '#0268f4', '#04a9d6', '#0268f4'] }
+  for (const f of ['crm', 'dbstudio', 'vault', 'alpha', 'adstudio', 'console']) say[f] = [0, 1, 2, 3, -1]
   let cur = -2, wait = false
   const pick = () => { wait = false; let n = -1; ch.forEach((e, i) => { if (e.getBoundingClientRect().top < innerHeight * 0.6) n = i }); if (n === cur) return; cur = n; act(form, say[form][n < 0 ? 4 : n]) }
   addEventListener('scroll', () => { if (!wait) { wait = true; requestAnimationFrame(pick) } }, { passive: true }); addEventListener('world-ready', () => { cur = -2; pick() })

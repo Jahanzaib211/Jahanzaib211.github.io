@@ -10,14 +10,14 @@ interface Stop { el: HTMLElement; text: HTMLElement; form: string; side: number 
 export function createWorld(canvas: HTMLCanvasElement, reduced: boolean): World {
   const small = innerWidth < 900
   const r = new WebGLRenderer({ canvas, antialias: !small, alpha: true, powerPreference: 'high-performance' })
-  r.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 1.75))
+
   r.toneMapping = NoToneMapping; r.outputColorSpace = SRGBColorSpace
   const scene = new Scene(); const lightLook = document.documentElement.dataset.theme === 'light'; scene.fog = new Fog(new Color(getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#050a16'), lightLook ? 12 : 8, lightLook ? 26 : 16)
   const light = () => { const pm = new PMREMGenerator(r); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.12; pm.dispose() }; light()
   const cam = new PerspectiveCamera(36, 1, 0.1, 40); cam.position.z = 10
   scene.add(new HemisphereLight(0xb8dcff, 0x0a1c50, 1.5))
   const key = new DirectionalLight(0xffffff, 1.7); key.position.set(3, 5, 6); scene.add(key)
-  const rim = new PointLight(0x04d8fa, 34, 14); rim.position.set(-4, 1, -3); scene.add(rim)
+  const rim = new PointLight(0x04d8fa, 44, 14); rim.position.set(-4, 1, -3); scene.add(rim)
   const spark = new PointLight(0x0268f4, 0, 9); spark.position.set(0, 0, 2); scene.add(spark)
   const root = new Group(); scene.add(root)
 
@@ -58,6 +58,9 @@ export function createWorld(canvas: HTMLCanvasElement, reduced: boolean): World 
     target = override || (cur.el.dataset.active ?? cur.form); canvas.dataset.form = target; dirty = true
   }
   const size = () => {
+    // Bound fill rate on large HiDPI displays and recalculate on rotation.
+    const ratio = Math.min(devicePixelRatio, innerWidth < 900 ? 1.5 : 1.75, Math.sqrt(4_000_000 / (innerWidth * innerHeight)))
+    if (r.getPixelRatio() !== ratio) r.setPixelRatio(ratio)
     r.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight
     cam.position.z = cam.aspect < 0.8 ? 14.5 : cam.aspect < 1.2 ? 12.5 : 10.5; (scene.fog as Fog).near = cam.position.z - 1; (scene.fog as Fog).far = cam.position.z + 6; cam.updateProjectionMatrix(); locate()
   }
@@ -122,8 +125,8 @@ export function createWorld(canvas: HTMLCanvasElement, reduced: boolean): World 
     r.render(scene, cam); dirty = false
   }
   size(); raf = requestAnimationFrame(frame)
-  // Build the remaining models while the visitor reads, one per idle moment
-  const queue = [...new Set(sections.map(s => s.form))].concat(home ? ['cloud', 'airgap'] : []).filter(n => n !== 'logo')
+  // Warm the first few models only. Later sections load as they approach the viewport.
+  const queue = [...new Set(sections.map(s => s.form))].concat(home ? ['cloud', 'airgap'] : []).filter(n => n !== 'logo').slice(0, small ? 2 : 4)
   const later = (f: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 2500 }) : setTimeout(f, 400))
   const prepare = () => { const n = queue.shift(); if (!n) return; const e = get(n); if (e) r.compile(e.m.root, cam, scene); later(prepare) }
   setTimeout(() => later(prepare), reduced ? 300 : 2400)
