@@ -12,7 +12,7 @@ import { execSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { infraPages } from './infra-pages.mjs'
 import * as ON from '../content/open-numbers.mjs'
-import { NAV as MENU, AI_LINKS, THEMES } from '../content/nav.mjs'
+import { NAV as MENU, SHORTCUTS, AI_LINKS, THEMES } from '../content/nav.mjs'
 import MX, { MORE, NAMES, FORMS } from '../content/products-more.mjs'
 // The site's look, chosen in ALX Ops. An unknown value falls back to the classic look
 const THEME = (() => { try { const v = JSON.parse(readFileSync('content/theme.json', 'utf8')).theme; return THEMES.includes(v) ? v : 'classic' } catch { return 'classic' } })()
@@ -37,10 +37,17 @@ function menu(l, r, here) {
   const group = (id, label, on, body) => `<div class="dd dd-${id}"><button type="button" class="dd-b" aria-expanded="false" aria-controls="dd-${id}"${on ? ' data-here' : ''}>${label}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button><div class="dd-p" id="dd-${id}">${body}</div></div>`
   const list = items => `<ul class="dd-list">${items.map(([k, label, note]) => `<li><a href="${r}${k}/"${cur(k)}><b>${label}</b><span>${note}</span></a></li>`).join('')}</ul>`
   const ai = `<div class="mega">${AI_LINKS.map(([h, links]) => `<div class="mega-col"><p class="mega-h">${n[h]}</p><ul>${links.map(([k, href]) => `<li><a href="${href}"${en}>${n[k]}</a></li>`).join('')}</ul></div>`).join('')}<div class="mega-cta"><b>${n.start}</b><p>${n.startP}</p><a class="mega-go" href="/ai-infrastructure-sourcing/#fit"${en}>${n.startB}</a></div></div>`
-  return group('ai', n.ai, here === 'infra', ai)
-    + group('work', n.work, ['solutions', 'services', 'products'].includes(here), list([['solutions', t.nav[0], n.sol], ['services', t.nav[1], n.svc], ['products', t.nav[2], n.prod]]))
+  const [demo,cost,contact,all] = SHORTCUTS[l]
+  const work = `<div class="work-map"><div>
+    ${list([['solutions', t.nav[0], n.sol], ['services', t.nav[1], n.svc], ['products', t.nav[2], n.prod]])}
+    <a class="work-cost" href="/open-numbers/#calculator"${en}>${cost}</a>
+    </div><div class="work-products"><a href="${r}products/#directory"><b>${demo}</b></a>
+    <ul>${P.map(k=>`<li><a href="${r}products/#${k}"><img src="/brand/${k}-mark.svg" alt="" width="28" height="28"><span dir="ltr">${N[k]}</span></a></li>`).join('')}</ul>
+    <a class="all-products" href="${r}products/">${all}</a></div></div>`
+  return group('work', n.work, ['solutions', 'services', 'products'].includes(here), work)
+    + group('ai', n.ai, here === 'infra', ai)
     + `<a href="/insights/"${en}${cur('insights')}>${UI[l].ins}</a>`
-    + group('firm', n.firm, ['approach', 'company'].includes(here), list([['approach', t.nav[3], n.appr], ['company', t.nav[4], n.comp]]).replace('</ul>', `<li><a href="/team/"${en}${cur('team')}><b lang="en">Team sign-in</b><span lang="en">Staff tools and resources</span></a></li></ul>`))
+    + group('firm', n.firm, ['approach', 'company'].includes(here), list([['approach', t.nav[3], n.appr], ['company', t.nav[4], n.comp]]).replace('</ul>', `<li><a href="${r}contact/"><b>${t.contact}</b><span>${contact}</span></a></li><li><a class="firm-client" href="/client/"${en}><b>${t.client}</b></a></li><li><a href="/team/"${en}${cur('team')}><b lang="en">Team sign-in</b><span lang="en">Staff tools and resources</span></a></li></ul>`))
 }
 function page(l, path, title, desc, main, { alt = true, extra = [], crumb = [], img = '', home = false, d3 = false, noindex = false, here = '', client = false } = {}) {
   const team = here === 'team'

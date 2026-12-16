@@ -261,7 +261,7 @@ test('every internal link and file exists, and the Chinese fonts still cover the
   assert.ok(n > 5000); assert.deepEqual([...bad], [])
   // The same text the subset script builds, so the same characters must be covered
   const zh = (await import('../content/pages-i18n.mjs')).default.zh
-  const corpus = [...new Set((readFileSync('content/zh.mjs', 'utf8') + readFileSync('content/solutions.mjs', 'utf8') + readFileSync('src/form.json', 'utf8') + readFileSync('content/consent.mjs', 'utf8') + readFileSync('content/nav.mjs', 'utf8') + readFileSync('content/privacy.part.html', 'utf8') + readFileSync('content/cookies.part.html', 'utf8') + JSON.stringify(zh) + JSON.stringify((await import('../content/products-more.mjs')).default.zh) + JSON.stringify((await import('../content/paths.mjs')).default.zh) + '中文，。？！、').split(''))].filter(c => /[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]/.test(c))
+  const corpus = [...new Set((readFileSync('content/zh.mjs', 'utf8') + readFileSync('content/solutions.mjs', 'utf8') + readFileSync('src/form.json', 'utf8') + readFileSync('content/consent.mjs', 'utf8') + readFileSync('content/nav.mjs', 'utf8') + readFileSync('content/privacy.part.html', 'utf8') + readFileSync('content/cookies.part.html', 'utf8') + JSON.stringify(zh) + JSON.stringify((await import('../content/products-more.mjs')).default.zh) + JSON.stringify((await import('../content/paths.mjs')).default.zh) + JSON.stringify(JSON.parse(readFileSync('content/astra.json', 'utf8')).zh) + '中文，。？！、').split(''))].filter(c => /[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]/.test(c))
   const main = await fontHolds('alx-chinese.woff2'), more = []
   for (const f of ['alx-chinese-more-400.woff2', 'alx-chinese-more-700.woff2']) more.push({ file: f, range: fontRange(f), holds: await fontHolds(f) })
   const missing = []
@@ -275,7 +275,7 @@ test('the client space is linked everywhere, private, and never counts a visit',
   // The client space is private. It carries no consent copy and no analytics
   assert.ok(!h.includes('consent-text'), 'the consent copy'); assert.ok(!h.includes('data-consent'), 'the consent button')
   assert.ok(!/G-[A-Z0-9]{8,}/.test(h), 'the analytics id'); assert.ok(!h.includes('googletagmanager'), 'the analytics loader')
-  for (const f of PAGES) assert.equal((readFileSync(join(DIST, f), 'utf8').match(/href="\/client\/"/g) ?? []).length, 2, f)
+  for (const f of PAGES) assert.equal((readFileSync(join(DIST, f), 'utf8').match(/(?<!firm-client" )href="\/client\/"/g) ?? []).length, 2, f)
   const c = await browser.newContext(), p = await c.newPage(), calls = [], errors = [], files = new Set(); p.on('pageerror', e => errors.push(e.message)); p.on('request', r => { const u = new URL(r.url()); if (u.pathname.endsWith('.js')) files.add(u.pathname) })
   await c.addCookies([{ name: 'alx_consent', value: '2.yes', url: base }])
   await c.route(u => u.hostname !== '127.0.0.1', r => { calls.push(r.request().method() + ' ' + new URL(r.request().url()).pathname); const o = { 'access-control-allow-origin': base.replace(/\/$/, ''), 'access-control-allow-credentials': 'true', 'access-control-allow-headers': 'content-type, x-csrf' }; return r.request().method() === 'OPTIONS' ? r.fulfill({ status: 204, headers: o }) : r.fulfill({ status: 401, headers: o, contentType: 'application/json', body: '{"code":"signed_out","message":"Please sign in."}' }) })
@@ -407,7 +407,7 @@ test('the header groups open one at a time, close on Escape and outside, and lea
   await ai.click(); assert.equal(await ai.getAttribute('aria-expanded'), 'true'); assert.ok(await p.locator('#dd-ai a[href="/ai-infrastructure-sourcing/#fit"]').first().isVisible())
   await work.click(); assert.equal(await ai.getAttribute('aria-expanded'), 'false'); assert.ok(await p.locator('#dd-work a[href="/solutions/"]').isVisible())
   await p.keyboard.press('Escape'); assert.equal(await work.getAttribute('aria-expanded'), 'false'); assert.ok(await work.evaluate(e => e === document.activeElement))
-  await work.click(); await p.locator('main').click({ position: { x: 5, y: 300 } }); assert.equal(await work.getAttribute('aria-expanded'), 'false')
+  await work.click(); const box = await p.locator('#dd-work').boundingBox(); await p.mouse.click(5, box.y + box.height + 12); assert.equal(await work.getAttribute('aria-expanded'), 'false')
   await via(p, '/ai-infrastructure-sourcing/#fit'); await p.waitForURL('**/ai-infrastructure-sourcing/#fit'); assert.equal(await p.locator('.dd-ai .dd-b').getAttribute('data-here'), '')
   for (const l of LANGS) { const h = readFileSync(join(DIST, l + 'index.html'), 'utf8').match(/<nav id="nav"[\s\S]*?<\/nav>/)[0]
     for (const x of ['/ai-infrastructure-intelligence/#checker', '/ai-infrastructure-sourcing/#fit', '/insights/']) assert.ok(h.includes(`href="${x}"`), `${l} ${x}`)
@@ -415,16 +415,17 @@ test('the header groups open one at a time, close on Escape and outside, and lea
   assert.deepEqual(p.errors, []); await p.context().close()
 })
 
-const LOOKS = ['classic', 'datahall', 'blueprint', 'light']
+// Blueprint and Light draw no 3D. Astra draws its own orbit on the home page and a glow on every other page
+const LOOKS = ['classic', 'datahall', 'blueprint', 'light', 'astra']
 const lum = c => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 }); return 0.2126 * r + 0.7152 * g + 0.0722 * b }
 test('every look reads clearly, fits every screen and shows its own background', async () => {
   const bad = []
   for (const look of LOOKS) for (const [x, w] of [['', 1440], ['ai-infrastructure-intelligence/', 1440], ['ar/services/', 390], ['zh/contact/', 1024], ['insights/', 390]]) {
     const p = await open(`${x}?theme=${look}`, { w, h: 860 }); await p.waitForTimeout(400)
     const r = await p.evaluate(() => { const css = getComputedStyle(document.documentElement), body = getComputedStyle(document.body), bg = css.getPropertyValue('--ink').trim(), cv = document.createElement('canvas').getContext('2d'); cv.fillStyle = bg; cv.fillRect(0, 0, 1, 1); const d = cv.getImageData(0, 0, 1, 1).data
-      return { theme: document.documentElement.dataset.theme, text: body.color, ink: `rgb(${d[0]},${d[1]},${d[2]})`, over: document.documentElement.scrollWidth - innerWidth, canvas: getComputedStyle(document.querySelector('.bg canvas')).display } })
+      return { theme: document.documentElement.dataset.theme, text: body.color, ink: `rgb(${d[0]},${d[1]},${d[2]})`, over: document.documentElement.scrollWidth - innerWidth, canvas: getComputedStyle(document.querySelector('.bg canvas')).display, glow: getComputedStyle(document.querySelector('.bg')).backgroundImage, orbit: !!document.querySelector('.a-silk') } })
     const [a, b] = [lum(r.text), lum(r.ink)], ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
-    if (r.theme !== look || ratio < 7 || r.over > 0 || (look === 'blueprint' || look === 'light') !== (r.canvas === 'none') || p.errors.length) bad.push([look, x, w, r, ratio.toFixed(1), p.errors])
+    if (r.theme !== look || ratio < 7 || r.over > 0 || ['blueprint', 'light', 'astra'].includes(look) !== (r.canvas === 'none') || (look === 'astra' && (!r.glow.includes('gradient') || (x === '') !== r.orbit)) || p.errors.length) bad.push([look, x, w, r, ratio.toFixed(1), p.errors])
     await p.context().close()
   }
   assert.deepEqual(bad, [])
