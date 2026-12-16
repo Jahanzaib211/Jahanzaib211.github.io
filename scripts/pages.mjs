@@ -73,7 +73,7 @@ ${alt && !noindex ? L.map(x => `<link rel="alternate" hreflang="${x === 'zh' ? '
 <meta name="twitter:card" content="summary_large_image">
 ${`<script type="application/json" id="lead-text">${JSON.stringify({ ...Object.fromEntries(Object.entries(t.lead).filter(([k, v]) => typeof v === 'string' || ['tips', 'more', 'nextP'].includes(k))), name: t.name }).replace(/</g, '\\u003c')}</script>\n`}${noindex ? '' : `<script type="application/ld+json">${graph(l, url, title, desc, [[ORGS[l], H + r], ...(path.startsWith('products/') && path !== 'products/' ? [[t.nav[2], H + r + 'products/']] : []), ...crumb, ...(path ? [[title, url]] : [])], extra)}</script>\n`}${client ? '' : `<script type="application/json" id="consent-text">${JSON.stringify(CO[l]).replace(/</g, '\\u003c')}</script>`}
 ${d3 ? `<script type="application/json" id="i18n">${JSON.stringify({ js: t.js, inf: t.inf, ask: t.solAsk }).replace(/</g, '\\u003c')}</script>\n` : ''}${[l === 'zh' ? 'alx-chinese' : 0, t.dir === 'rtl' ? 'alexandria-arabic' : 0, 'alexandria-latin'].filter(Boolean).map(f => `<link rel="preload" href="/assets/fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join('\n')}
-<link rel="stylesheet" href="/src/style.css">
+${d3 && main.includes('class="wrap story-page"') ? '<script src="/story-layout.js"></script>' : ''}<link rel="stylesheet" href="/src/style.css">
 <script type="module" src="/src/${client ? 'shell' : 'main'}.ts"></script>${team ? '\n<script type="module" src="/src/team.ts"></script>' : client ? '\n<script type="module" src="/src/client.ts"></script>' : ''}
 </head>
 <body>
