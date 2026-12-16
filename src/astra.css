@@ -3,7 +3,7 @@ html[data-theme=astra]{
  --ink:#06091b;--head:#090d23;--foot:#040718;--foot-2:#0a1029;
  --panel:#111934;--panel-2:#17234b;--panel-3:#132956;--well:#070d24;--glass:#0f1735;
  --soft:#e0eaff;--muted:#b8c9ee;--line:#253557;--edge:#384e7e;--edge-2:#304168;
- --link:#77eaff;--icon:#72ceff;--cyan:#57f3ff;--veil:#06091b;--blue:#075bea;
+ --link:#77eaff;--icon:#72ceff;--cyan:#57f3ff;--veil:var(--ink);--blue:#075bea;
  --a-paper:#f2f6ff;--a-night:#0a1230;--a-sun:#ffbc8a;--a-violet:#ac95ff;--a-pink:#ff94cb;
  --a-spectrum:linear-gradient(105deg,#0268f4,#04d8fa 38%,#867aff 66%,#ff94cb 85%,#ffbc8a);
 }
