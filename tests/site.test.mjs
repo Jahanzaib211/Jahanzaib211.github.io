@@ -1,5 +1,5 @@
 // Browser checks on the built site. Run "npm run build" first. Other hosts are blocked and nothing is sent.
-import { test as run, before, after } from 'node:test'
+import { test as run, before, after, afterEach } from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { existsSync, readFileSync, statSync, globSync, mkdtempSync, writeFileSync } from 'node:fs'
@@ -34,6 +34,8 @@ before(async () => {
 })
 const via = async (p, href) => { const a = p.locator(`header nav a[href="${href}"]`).first(); if (!(await a.isVisible())) await p.locator('header .dd', { has: p.locator(`a[href="${href}"]`) }).locator('.dd-b').click(); await a.click() }
 const answer = async (p, v) => { await p.locator(`.consent [data-v=${v}]`).click() }
+// A failed check must not leave its pages running: they slow the next checks and use up the graphics contexts
+afterEach(async () => { for (const c of browser?.contexts() ?? []) await c.close().catch(() => {}) })
 after(async () => { await browser?.close(); server?.closeAllConnections(); server?.close() })
 async function open(path, { w = 1440, h = 900, ...o } = {}) {
   const { ask, ...rest } = o, c = await browser.newContext({ viewport: { width: w, height: h }, ...rest })
@@ -87,7 +89,8 @@ test('the model returns after the browser takes the graphics away, also through 
 test('without graphics every main page still shows the mark and no empty band', async () => {
   for (const x of ['', 'products/', 'services/', 'company/']) {
     const p = await open(x, { w: 390, h: 844 }); await ready(p); await p.evaluate(() => document.getElementById('world').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()); await p.waitForTimeout(300)
-    assert.ok(await p.locator('.flat').isVisible(), x); const top = await p.evaluate(() => document.querySelector('.flat').getBoundingClientRect().top - document.querySelector('header').getBoundingClientRect().bottom); assert.ok(top < 140, `${x} ${top}`); await p.context().close()
+    // Astra draws its own picture without the graphics card and holds the mark at its centre, so the band is measured to the picture
+    const mark = '.flat, .a-sign'; assert.ok(await p.locator(mark).first().isVisible(), x); const top = await p.evaluate(() => (document.querySelector('.flat') ?? document.querySelector('.a-orb')).getBoundingClientRect().top - document.querySelector('header').getBoundingClientRect().bottom); assert.ok(top < 140, `${x} ${top}`); await p.context().close()
   }
 }, true)
 const pick = async (p, q) => { const i = p.locator(q).first(); await i.locator('xpath=..').locator('span').evaluate(e => e.scrollIntoView({ block: 'center', behavior: 'instant' })); await i.locator('xpath=..').locator('span').click(); assert.ok(await i.isChecked(), q) }
@@ -246,11 +249,12 @@ test('another site cannot show the page in a frame', async () => {
   const p = await c.newPage(); await p.goto(base.replace('127.0.0.1', 'localhost') + 'frame'); let f; for (let i = 0; i < 40 && !f; i++) { f = p.frames().find(x => x.url().startsWith(base)); if (!f) await p.waitForTimeout(100) } assert.ok(f, p.frames().map(x => x.url()).join()); await f.waitForFunction(() => document.documentElement.classList.contains('framed'), null, { timeout: 8000 }); assert.equal(await f.evaluate(() => getComputedStyle(document.body).display), 'none'); await c.close()
 })
 test('without 3D the main button is free and the mark sits beside the words', async () => {
+  // In the Astra look the mark is held at the centre of its own picture, so the picture is what must sit beside the words
   const bad = []
   for (const [w, h] of [[1440, 900], [1280, 720], [1024, 768]]) for (const x of ['', 'services/', 'ar/', 'ur/company/', 'zh/']) {
     const c = await browser.newContext({ viewport: { width: w, height: h } }); await c.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, ...a) { return /webgl/.test(k) ? null : g.call(this, k, ...a) } }); await c.route(u => u.hostname !== '127.0.0.1', r => r.abort())
     const p = await c.newPage(); await p.goto(base + x); await p.waitForFunction(() => document.documentElement.classList.contains('no3d')); await p.locator('.consent').waitFor()
-    const r = await p.evaluate(() => { const b = e => document.querySelector(e).getBoundingClientRect(), f = b('.flat'), h = b('h1'), t = document.createRange(); t.selectNodeContents(document.querySelector('h1')); const q = t.getBoundingClientRect(); return { free: b('.hero .btn').bottom <= b('.consent').top, apart: f.left >= q.right - 1 || f.right <= q.left + 1, seen: f.width > 100 } })
+    const r = await p.evaluate(() => { const b = e => document.querySelector(e).getBoundingClientRect(), f = (document.querySelector('.flat') ?? document.querySelector('.a-orb')).getBoundingClientRect(), t = document.createRange(); t.selectNodeContents(document.querySelector('h1')); const q = t.getBoundingClientRect(); return { free: b('.hero .btn').bottom <= b('.consent').top, apart: f.left >= q.right - 1 || f.right <= q.left + 1, seen: f.width > 100 } })
     if (!r.free || !r.apart || !r.seen) bad.push([w, x, r]); await c.close()
   }
   assert.deepEqual(bad, [])
