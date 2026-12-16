@@ -316,11 +316,23 @@ function marks(): Model {
   const novaM = grp(at(ex(star(0.68), blue), -0.08, -0.06, 0), at(ex(star(0.24), cyan), 0.52, 0.48, 0))
   const hs = path(hexa(0.76)); hs.holes.push(path([...hexa(0.64)].reverse())); const loco = grp(ex(hs, blue), new Mesh(new TorusGeometry(0.31, 0.05, 14, 48), cyan), at(bx(0.56, 0.07, 0.07, M.white), 0, 0, 0), at(new Mesh(new SphereGeometry(0.13, 24, 24), green), 0.3, 0, 0))
   const bag = path([[-0.62, 0.34], [0.62, 0.34], [0.5, -0.7], [-0.5, -0.7]]); bag.holes.push(path([[-0.51, 0.24], [-0.42, -0.6], [0.42, -0.6], [0.51, 0.24]])); const handle = at(new Mesh(new TorusGeometry(0.28, 0.05, 12, 40, Math.PI), cyan), 0, 0.36, 0), cells = [[-0.2, 0.06], [0.14, 0.06], [-0.03, -0.17], [0.28, -0.17], [-0.19, -0.4], [0.12, -0.4]].map(([x, y]) => at(rb(0.15, 0.17, 0.12, cyan, 0.02), x, y, 0)), store = grp(ex(bag, blue), handle, ...cells)
-  const icons = [bots, novaM, loco, store], P = [[-1.12, 1.02], [1.12, 1.02], [-1.12, -1.02], [1.12, -1.02]], ax = new Group(), tone = [blue, fine(0x0252d8), fine(0x0266e8), fine(0x0298ff), cyan]
+  const ring = (r: number) => new Mesh(new TorusGeometry(r, .075, 10, 36), cyan)
+  const pipeline = grp(...[-1,0,1].map(i => at(rb(.32,1.05-i*.2,.18,i ? blue : cyan),i*.45,i*.1,0)))
+  const database = grp(...[-1,0,1].map(i => at(cy(.59,.29,i ? blue : cyan),0,i*.39,0)))
+  database.rotation.x = .32
+  const safe = grp(rb(1.28,1.28,.24,blue,.12),at(ring(.39),0,0,.15),at(bx(.6,.1,.15,M.white),0,0,.22))
+  const letter = grp(ex(path([[-.74,-.6],[0,.75],[.74,-.6],[.43,-.6],[0,.2],[-.43,-.6]]),blue),at(bx(.65,.12,.2,cyan),0,-.3,0))
+  const play = grp(ring(.66),ex(path([[-.2,.35],[.38,0],[-.2,-.35]]),blue))
+  const terminal = grp(rb(1.55,1.1,.2,blue),at(bx(.5,.1,.12,cyan),.27,-.23,.12))
+  for (const i of [-1,1]) { const bar = at(bx(.42,.1,.12,M.white),-.32,i*.14,.12); bar.rotation.z = -i*.75; terminal.add(bar) }
+  const icons = [bots,novaM,loco,store,pipeline,database,safe,letter,play,terminal]
+  const P = icons.map((_,i) => [1.68*Math.sin(i*Math.PI/5),1.68*Math.cos(i*Math.PI/5)])
+  const ax = new Group(), tone = [blue, fine(0x0252d8), fine(0x0266e8), fine(0x0298ff), cyan]
   POLYS.forEach((p, i) => ax.add(ex(path(p.map(([x, y]) => [(x - 726) / 700, (332 - y) / 700])), tone[i], 0.14))); ax.scale.setScalar(0.001)
   let on = -1, spread = 1, mid = 0
+  icons.forEach(g => g.scale.setScalar(.52))
   const m = model([...icons.map((g, i) => at(g, P[i][0], P[i][1], 0)), ax], 0.02, -0.22, 1)
-  m.tick = t => { const all = on === 4; spread += ((all ? 1.22 : 1) - spread) * 0.05; mid += ((all ? 1 : 0) - mid) * 0.06; ax.scale.setScalar(Math.max(0.001, mid * 0.95)); icons.forEach((g, i) => { if (!g.userData.in) return; const hit = on === i, q = g.userData.k ?? 1, k = q + ((hit ? 1.28 : all || on < 0 ? 1 : 0.74) - q) * 0.08; g.userData.k = k; g.scale.setScalar(k * (all ? 0.86 : 1)); g.position.set(P[i][0] * spread, P[i][1] * spread + Math.sin(t * 1.1 + i * 1.5) * 0.04, hit ? 0.35 : 0); g.rotation.y = Math.sin(t * 0.8 + i) * 0.18 }) }
+  m.tick = t => { const all = on === icons.length; spread += ((all ? 1.22 : 1) - spread) * 0.05; mid += ((all ? 1 : 0) - mid) * 0.06; ax.scale.setScalar(Math.max(0.001, mid * 0.95)); icons.forEach((g, i) => { if (!g.userData.in) return; const hit = on === i, q = g.userData.k ?? 1, k = q + ((hit ? 1.28 : all || on < 0 ? 1 : 0.74) - q) * 0.08; g.userData.k = k; g.scale.setScalar(k * (hit ? .68 : .52)); g.position.set(P[i][0] * spread, P[i][1] * spread + Math.sin(t * 1.1 + i * 1.5) * 0.04, hit ? 0.35 : 0); g.rotation.y = Math.sin(t * 0.8 + i) * 0.18 }) }
   m.act = v => { on = Number(v) }; return m
 }
 export const makers: Record<string, () => Model> = { build, own, innovate: chip, onprem, cloud, airgap, bots, nova, loco: gpu, storeloom: shop, crm, dbstudio, vault, alpha, adstudio, console: console_, desk, marks }

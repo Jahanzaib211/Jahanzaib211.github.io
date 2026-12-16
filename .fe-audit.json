@@ -1,4 +1,5 @@
 {
+  "sceneRegistry": true,
   "dist": "dist",
   "site": "https://alilabsx.com",
   "locales": { "en": "", "ar": "ar/", "ur": "ur/", "zh": "zh/" },

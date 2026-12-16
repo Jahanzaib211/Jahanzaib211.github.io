@@ -43,6 +43,11 @@ function show(focus: boolean) {
   })
   // Right after the skip link, so the keyboard reaches the choice before the page
   const skip = document.querySelector('.skip'); if (skip) skip.after(box); else document.body.prepend(box); document.documentElement.classList.add('asking'); if (focus) box.querySelector<HTMLElement>('h2')!.focus()
+  const panel = box
+  const measure = () => document.documentElement.style.setProperty("--consent-height", Math.ceil(panel.getBoundingClientRect().height) + "px")
+  measure()
+  const observer = new ResizeObserver(() => panel.isConnected ? measure() : observer.disconnect())
+  observer.observe(panel)
 }
 export function startConsent() {
   if (!counted()) return

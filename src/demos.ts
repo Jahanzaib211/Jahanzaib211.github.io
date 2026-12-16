@@ -108,12 +108,12 @@ function founder() {
     cur = n; act('marks', n); el.forEach(e => e.classList.toggle('on', +e.dataset.mark! === n))
   }
   addEventListener('scroll', () => { if (!wait) { wait = true; requestAnimationFrame(pick) } }, { passive: true })
-  el.slice(0, 4).forEach(e => { const go = () => act('marks', +e.dataset.mark!), back = () => { cur = -2; pick() }; e.addEventListener('pointerenter', go); e.addEventListener('pointerleave', back); e.addEventListener('focusin', go); e.addEventListener('focusout', back) })
+  el.slice(0, -1).forEach(e => { const go = () => act('marks', +e.dataset.mark!), back = () => { cur = -2; pick() }; e.addEventListener('pointerenter', go); e.addEventListener('pointerleave', back); e.addEventListener('focusin', go); e.addEventListener('focusout', back) })
   addEventListener('world-ready', () => { cur = -2; pick() }); pick()
 }
 // The six later products: choose a task, and the four stages light up one after another
 function flow(box: HTMLElement) {
-  const k = box.dataset.flow!, form = box.dataset.form!, log = $('ol', box), nodes = $$('.bot', box), jobs: [string, string[]][] = J.px[k][1]
+  const k = box.dataset.flow!, form = box.dataset.model!, log = $('ol', box), nodes = $$('.bot', box), jobs: [string, string[]][] = J.px[k][1]
   let token = 0
   $$<HTMLButtonElement>('[data-job]', box).forEach(b => b.addEventListener('click', async () => {
     const id = ++token; log.innerHTML = ''; $$('[data-job]', box).forEach(x => x.setAttribute('aria-pressed', String(x === b)))
