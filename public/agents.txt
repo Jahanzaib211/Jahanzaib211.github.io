@@ -29,6 +29,12 @@ Demonstrations are private and by request.
 - [NOVA](https://alilabsx.com/products/nova.html): Watch an AI agent work through its own computer, with sub-agents, memory and a sandbox for each conversation.
 - [LOCO](https://alilabsx.com/products/loco.html): An open-source local inference lab. It checks that a model fits in GPU memory before loading it.
 - [STORELOOM](https://alilabsx.com/products/storeloom.html): Storefronts, product catalogs and order management in one platform for growing brands.
+- [ALX CRM](https://alilabsx.com/products/crm.html): Track every lead from first contact to a meeting, with one person on each lead and every change on record.
+- [DB STUDIO](https://alilabsx.com/products/db-studio.html): One studio for all your databases. See every database on a server, its tables and sizes, and query it without risk.
+- [VAULT](https://alilabsx.com/products/vault.html): Shared passwords and keys in a vault on your own server, where each person signs in on their own.
+- [ALPHA](https://alilabsx.com/products/alpha.html): An AI assistant built and branded as your own, running on your server, with shared chats, files and connected apps.
+- [AD STUDIO](https://alilabsx.com/products/ad-studio.html): Video and still ads made on your own machine, from a brief to a storyboard to a finished film, with a person approving each step.
+- [ALX CONSOLE](https://alilabsx.com/products/alx-console.html): One console for the work behind a company, from website enquiries to client projects, documents and milestones.
 
 ## Services
 

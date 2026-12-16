@@ -1,4 +1,5 @@
 // Share images for each page. Usage: node scripts/share-images.mjs CHROME (needs the preview on port 4987)
+import MX, { MORE } from '../content/products-more.mjs'
 import { chromium } from 'playwright-core'; import { mkdirSync } from 'node:fs'
 import SOL, { SLUGS } from '../content/solutions.mjs'; import INS from '../content/insights.mjs'
 mkdirSync('public/og', { recursive: true })
@@ -10,7 +11,7 @@ const shot = async (name, l, dir, text) => { if (filter.size && !filter.has(name
 for (const l of ['en', 'ar', 'ur', 'zh']) {
   const t = (await import(`../content/${l}.mjs`)).default, lg = l === 'zh' ? 'zh-Hans' : l
   for (const [k, x] of [['home', t.h1], ['solutions', t.solH], ['services', t.seo.sv], ['products', t.prH], ['approach', t.apH], ['company', t.coH]]) await shot(`${l}-${k}`, lg, t.dir, x)
-  for (const k of ['nova-bots', 'nova', 'loco', 'storeloom']) await shot(`${l}-${k}`, lg, t.dir, t.st[k][0])
+  for (const k of ['nova-bots', 'nova', 'loco', 'storeloom', ...MORE]) await shot(`${l}-${k}`, lg, t.dir, (t.st[k] ?? MX[l].st[k])[0])
   for (const [i, k] of SLUGS.entries()) await shot(`${l}-${k}`, lg, t.dir, SOL[l][i][0])
 }
 for (const a of INS) await shot(`en-${a.slug}`, 'en', 'ltr', a.title)

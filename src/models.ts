@@ -218,6 +218,92 @@ function shop(): Model {
   const parts = [at(rb(4.2, 0.1, 2.6, M.floor), 0, -1.6, 0.1), at(bx(3.5, 2.9, 0.1, wall), 0, -0.1, -0.7), at(bx(0.1, 2.9, 1.3, wall), -1.72, -0.1, -0.1), at(bx(0.1, 2.9, 1.3, wall), 1.72, -0.1, -0.1), at(bx(3.6, 0.12, 1.6, M.steel), 0, 1.4, -0.05), goods, at(bx(2, 1.5, 0.03, M.glass), -0.62, -0.6, 0.66), at(bx(2.1, 0.3, 0.2, wall), -0.62, -1.42, 0.6), at(door, 1.05, -0.78, 0.6), at(awn, 0, 0.45, 1), at(grp(rb(2.6, 0.48, 0.1, M.steel, 0.04), at(new Mesh(new PlaneGeometry(2.5, 0.43), new MeshBasicMaterial({ map: sign.t })), 0, 0, 0.056)), 0, 1, 0.66), bulbs, at(plant(), -1.85, -1.4, 1.05), at(plant(), 1.85, -1.4, 1.05)]
   const m = model(parts, 0.14, -0.42, 0.92); m.act = v => { if (typeof v === 'string') accent.color.set(v as unknown as Color) }; return m
 }
+// The six products added later, one model each. Every act takes the stage of the card demo, from 0 to 3, or -1 when idle
+// ALX CRM: a pipeline of four stage columns, with one lead card moving to the stage it has reached
+function crm(): Model {
+  const X = [-1.65, -0.55, 0.55, 1.65], tops = X.map(() => std(0x1a407f, { emissive: 0x0b2a66, emissiveIntensity: 0.4 })), cards: Object3D[] = []
+  const col = (x: number, i: number) => { const g = grp(at(rb(0.92, 0.08, 1.1, M.dark, 0.03), 0, -1.3, 0), at(rb(0.92, 0.1, 0.06, tops[i], 0.03), 0, 1.05, -0.5), at(bx(0.04, 2.3, 0.04, M.steel), -0.44, -0.12, -0.52), at(bx(0.04, 2.3, 0.04, M.steel), 0.44, -0.12, -0.52)); for (let k = 0; k < 4 - i; k++) { const c = grp(rb(0.78, 0.36, 0.06, M.white, 0.04), at(cy(0.07, 0.02, [M.blue, M.pale, M.steel][k % 3], 20), -0.26, 0.02, 0.035), at(bx(0.36, 0.04, 0.01, M.pale), 0.08, 0.06, 0.035), at(bx(0.24, 0.04, 0.01, M.pale), 0.02, -0.06, 0.035)); c.children[1].rotation.x = Math.PI / 2; cards.push(c); g.add(at(c, 0, 0.6 - k * 0.45, -0.45)) } return at(g, x, 0, 0) }
+  const lead = grp(rb(0.84, 0.4, 0.08, M.amber, 0.05), at(new Mesh(new SphereGeometry(0.08, 16, 16), M.white), -0.28, 0.03, 0.05)), arrows = X.slice(0, 3).map(x => at(cy(0.03, 0.22, M.cyan, 12), x + 0.55, 0.6, -0.45))
+  arrows.forEach(a => { a.rotation.z = Math.PI / 2 })
+  let on = -1; const parts = [...X.map(col), ...arrows, lead, at(rb(4.4, 0.06, 1.6, M.floor), 0, -1.38, 0.1)], m = model(parts, 0.12, -0.3, 0.95)
+  m.tick = t => { const i = on < 0 ? Math.floor(t * 0.5) % 4 : on; lead.position.x += (X[i] - lead.position.x) * 0.07; lead.position.y = -0.95 + Math.sin(t * 2) * 0.03; lead.position.z = 0.25; tops.forEach((m2, k) => { m2.emissive.setHex(k === i ? 0x04d8fa : 0x0b2a66) }) }
+  m.act = v => { on = Number(v) }; return m
+}
+// DB STUDIO: databases of every size on one floor, a lens that reads them and a result table that rises from the one it reads
+function dbstudio(): Model {
+  const P = [[-1.5, 0.3], [-0.6, -0.4], [0.4, 0.1], [1.4, -0.35], [0.2, 0.9]], H = [3, 2, 4, 2, 3], ring: MeshBasicMaterial[] = []
+  const db = (n: number) => { const g = new Group(), r = new MeshBasicMaterial({ color: 0x1b3566 }); ring.push(r); for (let i = 0; i < n; i++) { g.add(at(cy(0.36, 0.24, std(0x2a5bc4, { metalness: 0.3, roughness: 0.35 }), 40), 0, i * 0.3, 0)); const t = new Mesh(new TorusGeometry(0.365, 0.014, 8, 48), r); t.rotation.x = Math.PI / 2; g.add(at(t, 0, i * 0.3 + 0.13, 0)) } g.add(at(cy(0.37, 0.04, M.pale, 40), 0, n * 0.3 - 0.13, 0)); return g }
+  const dbs = P.map((p, i) => at(db(H[i]), p[0], -1.3, p[1])), lens = grp(new Mesh(new TorusGeometry(0.32, 0.05, 14, 48), M.steel), new Mesh(new CylinderGeometry(0.3, 0.3, 0.02, 40), M.glass), at(cy(0.05, 0.5, M.dark, 16), 0.32, -0.32, 0))
+  lens.children[1].rotation.x = Math.PI / 2; lens.children[2].rotation.z = Math.PI / 4
+  const cells: [number, number, number, number, number, number][] = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) cells.push([-0.42 + c * 0.28, -0.3 + r * 0.2, 0.03, 0.25, 0.16, 0.02])
+  const table = grp(rb(1.24, 0.92, 0.04, M.dark, 0.03), inst(unit, M.pale, cells), at(bx(1.12, 0.14, 0.03, M.blue), 0, 0.34, 0.035)), shield = at(new Mesh(new TorusGeometry(0.2, 0.035, 10, 40), M.ok), 0, 0, 0.06); table.add(shield)
+  let on = -1; const parts = [...dbs, lens, table, at(rb(4.4, 0.06, 2.6, M.floor), 0, -1.48, 0.2)], m = model(parts, 0.2, -0.35, 0.95)
+  m.tick = t => { const i = on < 0 ? Math.floor(t * 0.4) % 5 : [0, 2, 2, 3][on] ?? 0, p = P[i], top = -1.3 + H[i] * 0.3 + 0.35; lens.position.x += (p[0] - lens.position.x) * 0.06; lens.position.z += (p[1] + 0.4 - lens.position.z) * 0.06; lens.position.y += (top + 0.25 + Math.sin(t * 2) * 0.05 - lens.position.y) * 0.06; ring.forEach((r, k) => r.color.setHex(k === i ? 0x04d8fa : 0x1b3566)); const up = on === 2 || on === 3 || on < 0; table.position.x += (p[0] * 0.6 - table.position.x) * 0.05; table.position.y += ((up ? 1.15 : 0.6) - table.position.y) * 0.05; table.position.z = -0.2; shield.material = on === 1 ? M.amber : M.ok; shield.visible = on === 1 || on === 3 }
+  m.act = v => { on = Number(v) }; return m
+}
+// VAULT: a vault door with a dial and bolts that lock, and the key cards it keeps
+function vault(): Model {
+  const body = std(0x23457f, { metalness: 0.6, roughness: 0.3 }), door = new Group(), bolts: Mesh[] = [], dial = new Group()
+  door.add(at(cy(0.95, 0.22, std(0x3d6fc4, { metalness: 0.7, roughness: 0.25 }), 64), 0.95, 0, 0), at(new Mesh(new TorusGeometry(0.95, 0.05, 12, 64), M.pale), 0.95, 0.12, 0))
+  door.children[0].rotation.x = Math.PI / 2; door.children[0].position.set(0.95, 0, 0); door.children[1].position.set(0.95, 0, 0.12)
+  dial.add(cy(0.22, 0.1, M.dark, 40), new Mesh(new TorusGeometry(0.2, 0.025, 8, 40), M.cyan)); dial.children[0].rotation.x = Math.PI / 2; dial.children[1].position.z = 0.06
+  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2, s = cy(0.035, 0.5, M.steel, 12); s.rotation.z = a; s.position.set(Math.cos(a + Math.PI / 2) * 0.25, Math.sin(a + Math.PI / 2) * 0.25, 0.08); dial.add(s, at(new Mesh(new SphereGeometry(0.06, 12, 12), M.pale), Math.cos(a + Math.PI / 2) * 0.5, Math.sin(a + Math.PI / 2) * 0.5, 0.08)) }
+  door.add(at(dial, 0.95, 0, 0.2)); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3, b = cy(0.07, 0.4, M.gold, 16); b.rotation.z = a + Math.PI / 2; b.userData.a = a; bolts.push(b); door.add(at(b, 0.95 + Math.cos(a) * 0.8, Math.sin(a) * 0.8, 0)) }
+  const frame = grp(rb(2.7, 2.7, 0.9, body, 0.12), at(new Mesh(new TorusGeometry(1.02, 0.08, 14, 64), M.dark), 0, 0, 0.46), at(cy(0.98, 0.2, std(0x0d2553), 64), 0, 0, 0.36)); frame.children[2].rotation.x = Math.PI / 2
+  const keys = [0, 1, 2].map(i => grp(rb(0.6, 0.38, 0.04, [M.blue, std(0x8b6bff), std(0x2bbf8a)][i], 0.04), at(bx(0.3, 0.05, 0.01, M.white), -0.05, 0.08, 0.025), at(cy(0.05, 0.02, M.amber, 16), 0.18, -0.08, 0.025)))
+  keys.forEach(k => { k.children[2].rotation.x = Math.PI / 2 })
+  let on = -1, open = 0, push = 0; const doorAt = at(door, -0.95, 0, 0.5), parts = [frame, doorAt, ...keys.map((k, i) => at(k, 1.85, 0.8 - i * 0.6, 0.6)), at(rb(4, 0.06, 1.8, M.floor), 0, -1.45, 0.3)], m = model(parts, 0.14, -0.45, 0.95)
+  m.tick = t => { const locked = on === 1 || on === 2 || on < 0, wo = on === 3 ? 1.2 : 0; open += (wo - open) * 0.05; push += ((locked ? 1 : 0) - push) * 0.08; door.rotation.y = -open; dial.rotation.z = t * (on === 1 ? 2.4 : 0.3); bolts.forEach(b => { const r = 0.8 + push * 0.22; b.position.set(0.95 + Math.cos(b.userData.a) * r, Math.sin(b.userData.a) * r, 0) }); keys.forEach((k, i) => { const go = on === 0 && i === 0 ? 1 : on === 2 && i === 1 ? 1 : 0; k.position.x += (1.85 - go * 0.6 - k.position.x) * 0.06; k.position.y = 0.8 - i * 0.6 + Math.sin(t * 1.4 + i) * 0.04; k.rotation.y = Math.sin(t * 0.7 + i) * 0.25 }) }
+  m.act = v => { on = Number(v) }; return m
+}
+// ALPHA: the assistant's own mark, in the client's colours, with the devices that share it and the chats between them
+function alpha(): Model {
+  const tile = std(0x5b3df0, { metalness: 0.25, roughness: 0.3, emissive: 0x2a1890, emissiveIntensity: 0.35 }), TONES = [0x5b3df0, 0x0268f4, 0x0b7a5b, 0x7a3ef0]
+  const leg = (s: number) => { const c = new Mesh(new CapsuleGeometry(0.11, 0.95, 8, 16), M.white); c.rotation.z = s * 0.38; return at(c, s * 0.22, 0, 0.2) }
+  const mark = grp(rb(1.6, 1.6, 0.3, tile, 0.34), leg(-1), leg(1), at(new Mesh(new SphereGeometry(0.13, 24, 24), M.amber), 0, -0.18, 0.26))
+  const screen = (w: number, h: number) => grp(rb(w, h, 0.06, M.dark, 0.05), at(bx(w * 0.86, h * 0.8, 0.01, M.window), 0, 0, 0.035))
+  const laptop = grp(at(screen(1, 0.66), 0, 0.33, 0), at(rb(1.05, 0.05, 0.7, M.steel, 0.02), 0, 0, 0.35)), phone = screen(0.36, 0.7), pad = screen(0.75, 0.56)
+  laptop.children[0].rotation.x = -0.15
+  const D = [[-1.85, -0.85, 0.4], [1.85, -0.6, 0.5], [0, -1.35, 1.1]], devs = [laptop, phone, pad].map((d, i) => at(d, D[i][0], D[i][1], D[i][2]))
+  const linkM = new MeshBasicMaterial({ color: 0x1b3566 }), links = D.map(d => new Mesh(new TubeGeometry(new CatmullRomCurve3([new Vector3(0, -0.3, 0), new Vector3(d[0] * 0.5, d[1] * 0.3 - 0.5, d[2] * 0.6), new Vector3(d[0], d[1] + 0.35, d[2])]), 30, 0.016, 8), linkM))
+  const bubbles = [0, 1, 2, 3].map(i => { const b = grp(rb(0.5, 0.28, 0.06, i % 2 ? M.white : std(0x8b6bff), 0.12), at(bx(0.26, 0.03, 0.01, i % 2 ? M.pale : M.white), 0, 0.04, 0.035), at(bx(0.18, 0.03, 0.01, i % 2 ? M.pale : M.white), -0.04, -0.04, 0.035)); return b })
+  let on = -1; const parts = [at(mark, 0, 0.55, 0), ...devs, ...links, ...bubbles.map(b => at(b, 0, 0, 0)), at(rb(4.4, 0.06, 2.2, M.floor), 0, -1.55, 0.3)], m = model(parts, 0.12, -0.2, 0.92)
+  m.tick = t => { mark.rotation.y = Math.sin(t * 0.6) * 0.3 + (on === 0 ? Math.sin(t * 3) * 0.15 : 0); mark.position.y = 0.55 + Math.sin(t * 1.2) * 0.05; tile.color.lerp(new Color(TONES[Math.max(0, on)] ?? TONES[0]), 0.06); linkM.color.setHex(on === 2 || on === 3 || on < 0 ? 0x04d8fa : 0x1b3566); bubbles.forEach((b, i) => { const a = t * 0.5 + i * Math.PI / 2, k = on === 3 || on < 0 ? 1 : 0.0001; b.position.set(Math.cos(a) * 1.55, 0.6 + Math.sin(a) * 0.85, -0.2); const s = b.scale.x + (k - b.scale.x) * 0.08; if (b.userData.in) b.scale.setScalar(Math.max(0.001, s)); }) }
+  m.act = v => { on = Number(v) }; return m
+}
+// AD STUDIO: a film camera on its tripod, its reels turning, beside the storyboard it shoots
+const BOARD: ((c: Ctx, w: number, h: number) => void)[] = [
+  (c, w, h) => { rr(c, 20, 20, w - 40, h - 40, '#12305f', 12); bars(c, 44, 52, 5, w - 110, UI.dim, 34) },
+  (c, w, h) => { for (let i = 0; i < 4; i++) rr(c, 20 + (i % 2) * (w / 2 - 10), 20 + (i >> 1) * (h / 2 - 10), w / 2 - 30, h / 2 - 30, ['#1a407f', UI.b, UI.c, '#8b6bff'][i], 10) },
+  (c, w, h) => { const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#0268f4'); g.addColorStop(1, '#04d8fa'); c.fillStyle = g; c.fillRect(20, 20, w - 40, h - 40); c.fillStyle = '#e9f1ff'; c.beginPath(); c.moveTo(w / 2 - 30, h / 2 - 40); c.lineTo(w / 2 + 40, h / 2); c.lineTo(w / 2 - 30, h / 2 + 40); c.fill() },
+  (c, w, h) => { [[w * 0.5, h * 0.8], [w * 0.26, h * 0.8], [w * 0.4, h * 0.4]].forEach(([W, H], i) => rr(c, 24 + i * (w * 0.3), h - 24 - H, W * 0.5, H, [UI.b, UI.c, UI.g][i], 10)) },
+]
+function adstudio(): Model {
+  const reels: Group[] = [], reel = (x: number) => { const r = grp(cy(0.42, 0.12, M.steel, 48), ...[0, 1, 2].map(i => { const h = cy(0.1, 0.13, M.dark, 20); h.position.set(Math.cos(i * 2.1) * 0.22, 0, Math.sin(i * 2.1) * 0.22); return h }), cy(0.07, 0.14, M.cyan, 16)); r.rotation.x = Math.PI / 2; const g = grp(r); reels.push(g); return at(g, x, 0.72, 0) }
+  const lens = grp(cy(0.24, 0.5, M.dark, 40), at(new Mesh(new TorusGeometry(0.24, 0.03, 10, 40), M.pale), 0, 0.25, 0), at(cy(0.2, 0.02, M.window, 40), 0, 0.26, 0)); lens.rotation.z = -Math.PI / 2
+  const cam = grp(rb(1.3, 0.72, 0.6, std(0x1a2c57, { metalness: 0.5, roughness: 0.35 }), 0.08), reel(-0.36), reel(0.4), at(lens, 0.9, 0, 0), at(new Mesh(new SphereGeometry(0.05, 12, 12), M.bad), -0.5, 0.2, 0.31))
+  const legs = [0, 1, 2].map(i => { const l = cy(0.035, 1.6, M.steel, 12), a = i * 2.1; l.position.set(Math.cos(a) * 0.32, -0.75, Math.sin(a) * 0.32); l.rotation.set(Math.sin(a) * 0.22, 0, -Math.cos(a) * 0.22); return l })
+  const rig = grp(at(cam, 0, 0.35, 0), at(cy(0.12, 0.2, M.dark), 0, -0.1, 0), ...legs)
+  const frames = BOARD.map(f => { const t = canvas(320, 220, c => { rr(c, 0, 0, 320, 220, UI.bg, 10); f(c, 320, 220) }), g = grp(rb(0.86, 0.62, 0.04, M.white, 0.03), at(new Mesh(new PlaneGeometry(0.8, 0.56), new MeshBasicMaterial({ map: t.t })), 0, 0, 0.022)); return g })
+  const holes: [number, number, number, number, number, number][] = []; for (let i = 0; i < 26; i++) holes.push([-1.85 + i * 0.148, 0.38, 0.022, 0.06, 0.05, 0.01], [-1.85 + i * 0.148, -0.38, 0.022, 0.06, 0.05, 0.01])
+  const strip = grp(rb(3.9, 0.92, 0.03, M.dark, 0.02), inst(unit, M.pale, holes)), F = [-1.4, -0.47, 0.47, 1.4]
+  let on = -1; const parts = [at(rig, -1.2, 0.1, 0.3), at(strip, 0.6, -0.9, 0.7), ...frames.map((f, i) => at(f, 0.6 + F[i] * 0.98, -0.9, 0.75)), at(rb(4.6, 0.06, 2, M.floor), 0, -1.6, 0.3)], m = model(parts, 0.12, -0.3, 0.88)
+  m.tick = t => { reels.forEach((r, i) => { r.rotation.z = -t * (on === 2 ? 4 : 1) * (i ? 1 : 1.1) }); frames.forEach((f, i) => { const k = on === i || (on < 0 && Math.floor(t * 0.6) % 4 === i) ? 1 : 0; f.position.y += (-0.9 + k * 0.28 - f.position.y) * 0.08; f.position.z += (0.75 + k * 0.25 - f.position.z) * 0.08 }) }
+  m.act = v => { on = Number(v) }; return m
+}
+// ALX CONSOLE: an operator desk with its knobs and sliders, and the records that rise from enquiry to report above it
+function console_(): Model {
+  const knobs: [number, number, number][] = [], keys: [number, number, number, number, number, number][] = []; for (let i = 0; i < 8; i++) knobs.push([-1.4 + i * 0.4, 0.1, -0.15]); for (let i = 0; i < 18; i++) keys.push([-1.5 + (i % 9) * 0.37, 0.07, 0.22 + Math.floor(i / 9) * 0.2, 0.28, 0.04, 0.14])
+  const sliders: Mesh[] = []; const panel = grp(rb(3.6, 0.1, 1, M.dark, 0.04), inst(new CylinderGeometry(0.07, 0.07, 0.1, 20), M.pale, knobs), inst(unit, M.steel, keys)); for (let i = 0; i < 4; i++) { panel.add(at(bx(0.04, 0.02, 0.5, M.floor), 1.95 + i * 0.12 - 0.3, 0.06, 0)); const s = rb(0.1, 0.06, 0.08, M.cyan, 0.02); sliders.push(s); panel.add(at(s, 1.95 + i * 0.12 - 0.3, 0.09, 0)) }
+  panel.rotation.x = 0.35
+  const desk = grp(at(panel, 0, 0, 0), at(rb(3.8, 0.9, 0.9, std(0x23457f, { metalness: 0.4, roughness: 0.4 }), 0.06), 0, -0.55, -0.1))
+  const C = [0x0268f4, 0x04b8dc, 0x8b6bff, 0x2bbf8a], recs = C.map((c, i) => { const mat = std(c, { emissive: c, emissiveIntensity: 0.15 }); return grp(rb(2.2, 0.36, 0.5, mat, 0.08), at(cy(0.1, 0.02, M.white, 20), -0.85, 0, 0.26), at(bx(0.9, 0.06, 0.01, M.white), -0.2, 0.05, 0.255), at(bx(0.6, 0.05, 0.01, M.pale), -0.35, -0.07, 0.255), at(rb(0.36, 0.14, 0.02, M.white, 0.05), 0.75, 0, 0.255)) })
+  recs.forEach(r => { r.children[1].rotation.x = Math.PI / 2 })
+  const pipe = at(cy(0.03, 2.1, M.cyan, 12), 1.25, 0.9, -0.15)
+  let on = -1; const parts = [at(desk, 0, -0.75, 0.6), ...recs.map((r, i) => at(r, 0, -0.05 + i * 0.5, -0.15)), pipe, at(rb(4.4, 0.06, 2, M.floor), 0, -1.65, 0.3)], m = model(parts, 0.14, -0.35, 0.9)
+  m.tick = t => { const a = on < 0 ? Math.floor(t * 0.5) % 4 : on; recs.forEach((r, i) => { const k = i === a ? 1 : 0; r.position.z += (-0.15 + k * 0.45 - r.position.z) * 0.08; r.position.x += (k * -0.15 - r.position.x) * 0.08; r.rotation.y = Math.sin(t * 0.8 + i) * 0.05 }); sliders.forEach((s, i) => { s.position.z = Math.sin(t * (0.8 + i * 0.3) + i) * 0.2 }) }
+  m.act = v => { on = Number(v) }; return m
+}
 // The four product marks around the company mark
 function marks(): Model {
   const fine = (c: number) => std(c, { metalness: 0.2, roughness: 0.35, emissive: c, emissiveIntensity: 0.18 }), ex = (s: Shape, m: Material, d = 0.16) => { const g = new ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelSize: 0.015, bevelThickness: 0.02, bevelSegments: 2, curveSegments: 24 }); g.translate(0, 0, -d / 2); return new Mesh(g, m) }
@@ -237,6 +323,6 @@ function marks(): Model {
   m.tick = t => { const all = on === 4; spread += ((all ? 1.22 : 1) - spread) * 0.05; mid += ((all ? 1 : 0) - mid) * 0.06; ax.scale.setScalar(Math.max(0.001, mid * 0.95)); icons.forEach((g, i) => { if (!g.userData.in) return; const hit = on === i, q = g.userData.k ?? 1, k = q + ((hit ? 1.28 : all || on < 0 ? 1 : 0.74) - q) * 0.08; g.userData.k = k; g.scale.setScalar(k * (all ? 0.86 : 1)); g.position.set(P[i][0] * spread, P[i][1] * spread + Math.sin(t * 1.1 + i * 1.5) * 0.04, hit ? 0.35 : 0); g.rotation.y = Math.sin(t * 0.8 + i) * 0.18 }) }
   m.act = v => { on = Number(v) }; return m
 }
-export const makers: Record<string, () => Model> = { build, own, innovate: chip, onprem, cloud, airgap, bots, nova, loco: gpu, storeloom: shop, desk, marks }
+export const makers: Record<string, () => Model> = { build, own, innovate: chip, onprem, cloud, airgap, bots, nova, loco: gpu, storeloom: shop, crm, dbstudio, vault, alpha, adstudio, console: console_, desk, marks }
 // Warm light spill under a model
 export function halo() { const c = canvas(256, 256, x => { const g = x.createRadialGradient(128, 128, 0, 128, 128, 128); g.addColorStop(0, 'rgba(2,104,244,.5)'); g.addColorStop(1, 'rgba(2,104,244,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 256) }); const m = new Mesh(new PlaneGeometry(6.4, 6.4), new MeshBasicMaterial({ map: c.t, transparent: true, depthWrite: false, blending: AdditiveBlending })); m.rotation.x = -Math.PI / 2; return m }
