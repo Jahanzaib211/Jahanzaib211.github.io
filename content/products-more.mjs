@@ -1,5 +1,6 @@
 // The six products added after the first four, in every language. Same shape as p, st and js in content/<lang>.mjs:
 // p is the one-line card, st is [question, problem, thinking, solution, four principles],
+// fh and f are the company page heading and one line for each product,
 // px is the card demo: [prompt, three choices with four steps each, four stage labels].
 export const MORE = ['crm', 'db-studio', 'vault', 'alpha', 'ad-studio', 'alx-console']
 export const NAMES = { crm: 'ALX CRM', 'db-studio': 'DB STUDIO', vault: 'VAULT', alpha: 'ALPHA', 'ad-studio': 'AD STUDIO', 'alx-console': 'ALX CONSOLE' }
@@ -10,6 +11,9 @@ export const SITES = { crm: '', 'db-studio': '', vault: '', alpha: '', 'ad-studi
 
 export default {
   en: {
+    // The company page list, after the first four, and its heading
+    fh: "Ten products. One standard of ownership.",
+    f: ["gives every lead one owner and a clear next step.", "shows every database you run, and lets people ask without risk.", "keeps the team’s passwords on your own server.", "gives a business an AI assistant under its own name.", "lets a small team make its own ads, start to finish.", "runs the work behind a company from one console."],
     p: {
       crm: 'Track every lead from first contact to a meeting, with one person on each lead and every change on record.',
       'db-studio': 'One studio for all your databases. See every database on a server, its tables and sizes, and query it without risk.',
@@ -36,6 +40,9 @@ export default {
     },
   },
   ar: {
+    // The company page list, after the first four, and its heading
+    fh: "عشرة منتجات. معيار واحد للملكية.",
+    f: ["يمنح كل عميل محتمل مسؤولا واحدا وخطوة تالية واضحة.", "يُظهر كل قاعدة بيانات تشغلها، ويتيح السؤال دون مخاطرة.", "يحفظ كلمات مرور الفريق على خادمك.", "يمنح الشركة مساعدا ذكيا يحمل اسمها.", "يتيح لفريق صغير صنع إعلاناته من البداية إلى النهاية.", "يدير عمل الشركة من لوحة واحدة."],
     p: {
       crm: 'تابع كل عميل محتمل من أول تواصل حتى الاجتماع، مع شخص واحد مسؤول عن كل عميل وسجل لكل تغيير.',
       'db-studio': 'استوديو واحد لكل قواعد بياناتك. شاهد كل قاعدة بيانات على الخادم وجداولها وأحجامها، واستعلم عنها دون مخاطرة.',
@@ -62,6 +69,9 @@ export default {
     },
   },
   ur: {
+    // The company page list, after the first four, and its heading
+    fh: "دس مصنوعات۔ ملکیت کا ایک معیار۔",
+    f: ["ہر گاہک کو ایک ذمہ دار اور واضح اگلا قدم دیتا ہے۔", "آپ کا ہر ڈیٹا بیس دکھاتا ہے اور بغیر خطرے کے سوال کرنے دیتا ہے۔", "ٹیم کے پاس ورڈ آپ کے اپنے سرور پر رکھتا ہے۔", "کاروبار کو اس کے اپنے نام سے AI اسسٹنٹ دیتا ہے۔", "چھوٹی ٹیم کو شروع سے آخر تک اپنے اشتہار بنانے دیتا ہے۔", "کمپنی کا کام ایک کنسول سے چلاتا ہے۔"],
     p: {
       crm: 'ہر ممکنہ گاہک کو پہلے رابطے سے ملاقات تک دیکھیں، ہر گاہک پر ایک ذمہ دار شخص اور ہر تبدیلی کا ریکارڈ۔',
       'db-studio': 'آپ کے تمام ڈیٹا بیسز کے لیے ایک اسٹوڈیو۔ سرور پر ہر ڈیٹا بیس، اس کے ٹیبل اور سائز دیکھیں، اور بغیر خطرے کے سوال کریں۔',
@@ -88,6 +98,9 @@ export default {
     },
   },
   zh: {
+    // The company page list, after the first four, and its heading
+    fh: "十个产品，一个自主标准。",
+    f: ["让每位潜在客户都有一位负责人和清晰的下一步。", "展示你运行的每个数据库，让人安全地提问。", "把团队的密码保存在你自己的服务器上。", "为企业提供冠以自己名字的 AI 助手。", "让小团队从头到尾自己制作广告。", "在一个控制台上运转公司背后的工作。"],
     p: {
       crm: '从第一次联系到会面，跟进每一位潜在客户。每位客户只由一人负责，每次改动都有记录。',
       'db-studio': '一个工作室管理你的所有数据库。查看服务器上的每个数据库及其表和大小，安全地查询。',
