@@ -537,3 +537,27 @@ test('phone menus reach the last infrastructure section and selected solution', 
     assert.deepEqual(p.errors, [])
   } finally { await p.context().close() }
 })
+
+test('product search keeps demo links, request context and a way back in every language', async () => {
+  for (const [i, query] of ['passwords', 'كلمات المرور', 'پاس ورڈز', '密码'].entries()) {
+    const p = await open(LANGS[i] + 'products/#directory', { w: i ? 375 : 1440, reducedMotion: 'reduce' })
+    const search = p.locator('.finder-search input')
+    await search.fill('zzzzzz')
+    assert.ok(await p.locator('.finder-status').textContent())
+    assert.equal(await p.locator('#product-list li:visible').count(), 0)
+    await search.fill(query)
+    await p.locator('#product-list a[href="#vault"]').click()
+    await p.locator('#vault [data-lead]').click()
+    await p.locator('.lead-box[open]').waitFor()
+    assert.equal(await p.locator('.lead-product').textContent(), 'VAULT')
+    await p.keyboard.press('Escape')
+    await p.locator('#vault .demo-return').click()
+    assert.equal(await search.inputValue(), query)
+    await p.locator('.finder-search button').click()
+    assert.equal(await p.locator('#product-list li:visible').count(), 10)
+    assert.ok(await search.evaluate(el => el === document.activeElement))
+    assert.deepEqual(p.errors, [])
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    await p.close()
+  }
+})

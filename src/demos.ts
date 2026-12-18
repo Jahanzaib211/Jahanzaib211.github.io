@@ -133,6 +133,8 @@ function flow(box: HTMLElement) {
   }))
 }
 export function startDemos() {
+  const directory = document.getElementById('directory')
+  if (directory) setupDirectory(directory)
   const has = (id: string) => !!document.getElementById(id)
   if (has('founder')) founder()
   if (has('solutions')) solutions()
@@ -153,4 +155,32 @@ function startStory() {
   let cur = -2, wait = false
   const pick = () => { wait = false; let n = -1; ch.forEach((e, i) => { if (e.getBoundingClientRect().top < innerHeight * 0.6) n = i }); if (n === cur) return; cur = n; act(form, say[form][n < 0 ? 4 : n]) }
   addEventListener('scroll', () => { if (!wait) { wait = true; requestAnimationFrame(pick) } }, { passive: true }); addEventListener('world-ready', () => { cur = -2; pick() })
+}
+
+function setupDirectory(directory: HTMLElement) {
+  const search = directory.querySelector<HTMLElement>('.finder-search')!
+  const input = search.querySelector('input')!
+  const clear = search.querySelector('button')!
+  const status = directory.querySelector<HTMLElement>('.finder-status')!
+  const normalize = (s: string) => s.normalize('NFKD').replace(/[\p{M}ـ]/gu, '').toLowerCase()
+  const entries = Array.from(directory.querySelectorAll('li'), item => {
+    const panel = document.getElementById(item.querySelector('a')!.hash.slice(1))
+    const description = panel?.querySelector('.panel > p')?.textContent ?? ''
+    return { item, text: normalize([item.querySelector('b')?.textContent, item.querySelector('span')?.textContent, description].join(' ')) }
+  })
+  function filter() {
+    const terms = normalize(input.value).trim().split(/\s+/)
+    let count = 0
+    for (const { item, text } of entries) {
+      item.hidden = !terms.every(term => text.includes(term))
+      if (!item.hidden) count++
+    }
+    clear.hidden = !input.value
+    status.textContent = !input.value.trim() ? '' : count ? String(count) + ' · ' + directory.getAttribute('aria-label') : status.dataset.empty!
+  }
+  input.addEventListener('input', filter)
+  clear.addEventListener('click', () => { input.value = ''; filter(); input.focus() })
+  search.hidden = false
+  filter()
+  window.addEventListener('pageshow', filter)
 }

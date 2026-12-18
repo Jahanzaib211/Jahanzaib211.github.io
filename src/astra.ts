@@ -165,7 +165,10 @@ function showcase(anchor:HTMLElement) {
   name.dir='ltr'
   const icon=el('img','')
   icon.alt='';icon.width=56;icon.height=56
-  active.append(icon,name,el('span','',t[22]))
+  const detail=el('div','a-detail')
+  const task=el('p','')
+  detail.append(name,task)
+  active.append(icon,detail,el('span','',t[22]))
   const group=el('div','a-turn')
   let i=0
   function move(step:number){
@@ -173,6 +176,7 @@ function showcase(anchor:HTMLElement) {
     const product=products[i]
     count.textContent=String(i+1).padStart(2,'0')+'  —  '+products.length
     name.textContent=product.textContent
+    task.textContent=product.dataset.task ?? ""
     active.href=product.getAttribute('href')!
     const key=product.pathname.split('/').pop()!.replace('.html','')
     icon.src='/brand/'+key+'-mark.svg'

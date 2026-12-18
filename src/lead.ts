@@ -40,7 +40,7 @@ function make() {
   far = 0; box = document.createElement('dialog'); box.className = 'lead-box'
   const titles = [...form0.steps.map(s => t(s.title)), L.rev]
   box.innerHTML = `<div class="lead-grid"><aside class="lead-side"><img src="/brand/alx-mark.svg" alt="" width="92" height="42"><ol class="lead-steps">${titles.map((x, i) => `<li><button type="button" data-go="${i}"><i aria-hidden="true">${i + 1}</i><span>${esc(x)}</span></button></li>`).join('')}</ol><p class="lead-tip"></p><div class="lead-sum"><b>${esc(L.brief)}</b><ul></ul></div></aside>
-<form method="dialog" novalidate><div class="lead-top"><p class="where" aria-live="polite"></p><button type="button" class="lead-x">${esc(L.close)}</button></div><div class="lead-bar"><i></i></div>${STEPS().map((b, i) => `<fieldset data-step="${i}"><legend id="lead-t${i}" tabindex="-1">${esc(titles[i])}</legend><p class="hint">${esc(t(form0.steps[i].hint))}</p>${b}</fieldset>`).join('')}<fieldset data-step="5"><legend id="lead-t5" tabindex="-1">${esc(L.rev)}</legend><p class="hint">${esc(L.revH)}</p><dl class="lead-review"></dl></fieldset><p class="err" id="lead-err" role="alert"></p><div class="lead-nav"><button type="button" class="back">${esc(L.back)}</button><button type="submit" class="btn"></button></div></form></div>`
+<form method="dialog" novalidate><div class="lead-top"><div><b class="lead-product" dir="ltr"></b><p class="where" aria-live="polite"></p></div><button type="button" class="lead-x">${esc(L.close)}</button></div><div class="lead-bar"><i></i></div>${STEPS().map((b, i) => `<fieldset data-step="${i}"><legend id="lead-t${i}" tabindex="-1">${esc(titles[i])}</legend><p class="hint">${esc(t(form0.steps[i].hint))}</p>${b}</fieldset>`).join('')}<fieldset data-step="5"><legend id="lead-t5" tabindex="-1">${esc(L.rev)}</legend><p class="hint">${esc(L.revH)}</p><dl class="lead-review"></dl></fieldset><p class="err" id="lead-err" role="alert"></p><div class="lead-nav"><button type="button" class="back">${esc(L.back)}</button><button type="submit" class="btn"></button></div></form></div>`
   document.body.append(box)
   const f = box.querySelector('form')!, story = box.querySelector<HTMLTextAreaElement>('#l-story')!
   const meter = document.createElement('div'); meter.className = 'lead-meter'; meter.innerHTML = '<i><b></b></i><span></span>'; story.after(meter)
@@ -131,6 +131,7 @@ export async function openLead(context: string, solution: number | null, opener:
   if (!box || box.querySelector('.lead-done.sent')) { box?.remove(); try { make() } catch (e) { box?.remove(); box = null; throw e } key = crypto.randomUUID(); sent = ''; opened = performance.now(); step = 0 }
   if (box!.open) return
   reopen()
+  box!.querySelector('.lead-product')!.textContent = opener?.dataset.demoName ?? ''
   ctx = context; from = opener; formOpened(); track('form_open'); clearToasts()
   if (solution !== null) { const i = box!.querySelector<HTMLInputElement>(`[name=problem][value="${bundled.problems[solution]?.id}"]`); if (i) { i.checked = true; far = Math.max(far, 1); step = 1 } } else if (!resume && !far) step = 0
   // A page that already knows the visitor's case (the AI infrastructure tools) hands it over, so nothing is typed twice

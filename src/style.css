@@ -395,18 +395,14 @@ body:has(#world)::before{content:"";pointer-events:none;position:fixed;inset:0;b
 .client-paths h2{font-size:clamp(25px,3vw,42px);margin-block:0 28px}
 .client-paths ul,.product-index ul{list-style:none;padding:0;display:grid;gap:0 24px}
 .client-paths ul{margin:0;grid-template-columns:repeat(3,1fr)}
-.product-index ul{grid-template-columns:repeat(5,1fr)}
 .client-paths a,.product-index a{display:flex;gap:14px;height:100%;align-items:center;text-decoration:none;padding-block:18px;border-block-start:1px solid var(--edge);color:var(--text);font-weight:600}
 .client-paths a{justify-content:space-between;font-size:clamp(17px,1.5vw,22px)}
 .client-paths .go{color:var(--cyan);flex:none;width:26px;height:26px}
 .client-paths small{display:block;color:var(--muted);font-size:14px}
-.product-index a{font-size:15px;line-height:1.4}
 .client-paths a:is(:hover,:focus-visible),.product-index a:is(:hover,:focus-visible){border-color:var(--cyan);color:var(--link)}
 .scene:has(.p-name){border-block-start:1px solid var(--line)}
 @media(min-width:901px){.hero .wrap>p,.hero .h-text>p{max-inline-size:min(46vw,31em)}}
-@media(max-width:1050px){.product-index ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:900px){.client-paths ul{grid-template-columns:1fr}.hero::before{mask-image:radial-gradient(ellipse 65% 28% at 50% 20%,transparent 20%,#000 55%,transparent)}.product-index ul{column-gap:12px}.product-index a{gap:8px;font-size:13px}.product-index img{width:24px;height:24px}}
-@media(max-width:360px){.product-index ul{grid-template-columns:1fr}}
+@media(max-width:900px){.client-paths ul{grid-template-columns:1fr}.hero::before{mask-image:radial-gradient(ellipse 65% 28% at 50% 20%,transparent 20%,#000 55%,transparent)}}
 @media(max-width:900px){
   html.asking main :is(#directory,#solutions,.scene[id]){scroll-margin-block-start:calc(24px + var(--consent-height,220px))}
 }
@@ -531,4 +527,32 @@ header .dd-p a:focus-visible{outline-offset:-3px}
 @media(prefers-reduced-motion:no-preference){
  .dd.open .dd-p{animation:show-links .2s ease-out}
  @keyframes show-links{from{transform:translateY(-6px);opacity:.4}}
+}
+
+.finder-head{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:30px}
+.finder-head h2{font-size:clamp(28px,3.3vw,54px);color:inherit}
+.finder-search:not([hidden]){display:flex;align-items:center;gap:12px;padding-inline:14px 4px;border:1px solid var(--edge);border-radius:8px;width:min(100%,390px);color:var(--link)}
+.finder-search:focus-within{box-shadow:0 0 0 2px currentColor}
+.finder-search input{font:inherit;font-size:16px;min-width:0;flex:1;height:52px;background:none;color:var(--soft);border:none;outline:none}
+.finder-search input::placeholder{color:var(--muted);opacity:1}
+.finder-search input::-webkit-search-cancel-button{display:none}
+.finder-search button{width:44px;height:44px;background:none;border:none;color:inherit;font-size:26px;cursor:pointer}
+.finder-status:not(:empty){margin-bottom:16px;color:var(--muted)}
+.product-index ul{grid-template-columns:repeat(2,minmax(0,1fr));margin:0;column-gap:5%}
+.product-index li a{display:grid;grid-template-columns:auto 1fr auto;gap:4px 16px;align-content:center;font-size:17px;line-height:1.4}
+.product-index li img,.product-index li .go{grid-row:1/3;width:36px;height:36px}
+.product-index li .go{grid-column:3;width:20px;height:20px;color:var(--link);transform:rotate(135deg)}
+.product-index li b{justify-self:start}
+.product-index li span{grid-column:2;font-size:15px;font-weight:400;color:var(--muted);line-height:1.55}
+.product-index li a:is(:hover,:focus-visible){border-color:var(--link);background:color-mix(in srgb,var(--link) 5%,transparent)}
+.demo-return{display:inline-flex;min-height:44px;align-items:center;gap:10px;color:var(--link);text-decoration:none;font-size:15px;margin-bottom:12px}
+.demo-return:hover{text-decoration:underline}
+.demo-return .ic{width:18px;transform:rotate(-45deg)}
+.lead-product{color:var(--link);font-size:15px}
+@media(max-width:760px){
+ .product-index ul{grid-template-columns:1fr}
+ .finder-head{margin-bottom:20px}
+ .finder-search:not([hidden]){width:100%}
+ html .product-index li a{gap:3px 12px;padding-block:16px;font-size:16px}
+ .product-index li img{width:30px;height:30px}
 }
