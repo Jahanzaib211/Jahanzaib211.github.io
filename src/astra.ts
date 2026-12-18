@@ -2,6 +2,11 @@ import { gsap } from 'gsap'
 import copy from '../content/astra.json'
 import { orbit } from './orbit'
 import './astra.css'
+import { tasks } from '../content/paths.mjs'
+import { choiceList } from './tour-list'
+import { createTour } from './journey'
+import './tour-list.css'
+import './journey.css'
 
 const root = document.documentElement
 const lang = root.lang.split('-')[0] as keyof typeof copy
@@ -29,33 +34,22 @@ function reveal(node:HTMLElement) {
   if(!motion.matches) gsap.fromTo(node,{y:12,opacity:.3},{y:0,opacity:1,duration:.36,ease:'power2.out',overwrite:true,clearProps:'transform,opacity'})
 }
 function guide() {
-  const modal=el('dialog','a-guide')
-  modal.setAttribute('aria-labelledby','a-question')
-  const title=el('h2','',t[3]);title.id='a-question'
-  const area=el('div','a-options')
-  const controls=el('div','a-controls')
-  const close=button('a-close','×',()=>modal.close())
-  close.setAttribute('aria-label',t[7])
-  const progress=el('span','a-step')
-  controls.append(progress,close)
-  const urls=[home+'solutions/#solutions',home+'products/#directory','/open-numbers/?example=renewal#calculator']
-  function stage(n=-1) {
-    progress.textContent=n<0?'01   —   02':'02   —   02'
-    title.textContent=n<0?t[3]:t[n+4]
-    area.replaceChildren()
-    if(n<0){
-      urls.forEach((_,i)=>area.append(button('a-option',t[i+4],()=>stage(i))))
-    } else {
-      const go=link(n===2?t[14]:t[19],urls[n])
-      if(n===2)go.hreflang='en'
-      area.append(el('p','',t[n+15]),go,button('a-back',t[18],()=>stage()))
-    }
-    if(modal.open) { title.focus();reveal(area) }
-  }
-  title.tabIndex=-1
-  modal.append(controls,title,area)
-  document.body.append(modal)
-  return ()=>{stage(); modal.showModal();title.focus();reveal(area)}
+  const urls = [home+'solutions/#solutions', home+'products/#directory', '/open-numbers/?example=renewal#calculator']
+  const allLabels = [
+    document.querySelector('footer .f-sol b')?.textContent ?? '',
+    document.querySelector('header .all-products')?.textContent ?? ''
+  ]
+  return createTour(t, urls, allLabels, index => {
+    const products = index === 1
+    const selector = products ? 'header .work-products li a' : 'footer .f-sol a'
+    const items = Array.from(document.querySelectorAll<HTMLAnchorElement>(selector), a => ({
+      name: a.textContent!.trim(),
+      href: a.getAttribute('href')!,
+      icon: a.querySelector('img')?.getAttribute('src') ?? undefined,
+      detail: products ? tasks[a.hash.slice(1)]?.[lang] : undefined
+    }))
+    return items.length ? choiceList(items, t[index+4]) : null
+  }, reveal)
 }
 function tools(open:()=>void) {
   const bar=el('div','a-bar')

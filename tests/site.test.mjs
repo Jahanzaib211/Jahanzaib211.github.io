@@ -561,3 +561,32 @@ test('product search keeps demo links, request context and a way back in every l
     await p.close()
   }
 })
+
+test('Astra tour reaches localized solutions and individual demos with keyboard and touch', async () => {
+  for (const locale of LANGS) {
+    const p = await open(locale + 'products/?theme=astra', { w: locale ? 360 : 1280, h: 740, reducedMotion: 'reduce' })
+    const opener = p.locator('.hero .a-tour')
+    await opener.click()
+    const dialog = p.locator('.journey-dialog[open]')
+    const options = dialog.locator('.journey-option')
+    await options.first().press('Enter')
+    const links = dialog.locator('.tour-list a')
+    assert.deepEqual(await links.evaluateAll(as => as.map(a => a.pathname)), await p.locator('footer .f-sol a').evaluateAll(as => as.map(a => a.pathname)))
+    await dialog.locator('.journey-back').click()
+    assert.ok(await options.first().evaluate(b => b === document.activeElement))
+    await options.nth(2).click()
+    assert.equal(await dialog.locator('.journey-cta').getAttribute('hreflang'), 'en')
+    await p.keyboard.press('Escape')
+    assert.ok(await opener.evaluate(b => b === document.activeElement))
+    await opener.click()
+    await options.nth(1).click()
+    assert.equal(await links.count(), 10)
+    assert.ok(await dialog.locator('.journey-body').evaluate(el => el.scrollWidth <= el.clientWidth))
+    await links.last().click()
+    await p.waitForURL('**/products/?theme=astra#alx-console')
+    assert.equal(await dialog.count(), 0)
+    await p.waitForFunction(() => document.getElementById('alx-console').getBoundingClientRect().top < innerHeight)
+    assert.deepEqual(p.errors, [])
+    await p.close()
+  }
+})

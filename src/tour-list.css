@@ -1,0 +1,201 @@
+.tour-list {
+  --tour-list-dir: 1;
+  --tour-list-rule: 1px solid var(--edge);
+  --tour-list-tint: color-mix(in srgb, var(--cyan) 8%, transparent);
+  --tour-list-tint-strong: color-mix(in srgb, var(--cyan) 14%, transparent);
+  display: block;
+  align-items: normal;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  color: var(--text);
+}
+
+[dir="rtl"] .tour-list,
+.tour-list[dir="rtl"] {
+  --tour-list-dir: -1;
+}
+
+.tour-list:dir(ltr) {
+  --tour-list-dir: 1;
+}
+
+.tour-list:dir(rtl) {
+  --tour-list-dir: -1;
+}
+
+.tour-list *,
+.tour-list *::before,
+.tour-list *::after {
+  box-sizing: border-box;
+}
+
+.tour-list__items {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tour-list__item {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border-block-end: var(--tour-list-rule);
+}
+
+.tour-list__item:first-child {
+  border-block-start: var(--tour-list-rule);
+}
+
+@media (min-width: 48rem) {
+  .tour-list__items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tour-list__item:nth-child(2) {
+    border-block-start: var(--tour-list-rule);
+  }
+}
+
+.tour-list__link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-block-size: 3rem;
+  min-inline-size: 0;
+  padding-block: 0.625rem;
+  padding-inline: 0.5rem;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  border-radius: 2px;
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    background-color 0.16s ease,
+    outline-color 0.16s ease;
+}
+
+.tour-list__icon {
+  display: block;
+  flex: none;
+  inline-size: 32px;
+  block-size: 32px;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.tour-list__body {
+  display: block;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.tour-list__name {
+  display: block;
+  color: var(--text);
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: start;
+
+  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
+  transition: color 0.16s ease;
+}
+
+[dir="rtl"] .tour-list__name { text-align: right; }
+
+.tour-list__detail {
+  display: block;
+  margin-block-start: 0.125rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
+}
+
+.tour-list__arrow {
+  display: block;
+  flex: none;
+  inline-size: 1rem;
+  block-size: 1rem;
+  color: var(--muted);
+  transform: scaleX(var(--tour-list-dir));
+  transition:
+    transform 0.2s ease,
+    color 0.16s ease;
+}
+
+@media (hover: hover) {
+  .tour-list__link:hover {
+    background-color: var(--tour-list-tint);
+  }
+
+  .tour-list__link:hover .tour-list__name,
+  .tour-list__link:hover .tour-list__arrow {
+    color: var(--cyan);
+  }
+
+  .tour-list__link:hover .tour-list__arrow {
+    transform: translateX(calc(0.25rem * var(--tour-list-dir))) scaleX(var(--tour-list-dir));
+  }
+}
+
+.tour-list__link:focus-visible {
+  outline-color: var(--cyan);
+  background-color: var(--tour-list-tint);
+}
+
+.tour-list__link:focus-visible .tour-list__name,
+.tour-list__link:focus-visible .tour-list__arrow {
+  color: var(--cyan);
+}
+
+.tour-list__link:focus-visible .tour-list__arrow {
+  transform: translateX(calc(0.25rem * var(--tour-list-dir))) scaleX(var(--tour-list-dir));
+}
+
+.tour-list__link:active {
+  background-color: var(--tour-list-tint-strong);
+}
+
+.tour-list__link:active .tour-list__arrow {
+  color: var(--cyan);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour-list__link,
+  .tour-list__name,
+  .tour-list__arrow {
+    transition: none;
+  }
+
+  .tour-list__link:hover .tour-list__arrow,
+  .tour-list__link:focus-visible .tour-list__arrow {
+    transform: scaleX(var(--tour-list-dir));
+  }
+}
+
+@media (forced-colors: active) {
+  .tour-list__item,
+  .tour-list__item:first-child {
+    border-color: CanvasText;
+  }
+
+  .tour-list__link:hover {
+    outline-color: LinkText;
+  }
+
+  .tour-list__link:focus-visible {
+    outline-color: Highlight;
+  }
+
+  .tour-list__arrow {
+    color: LinkText;
+  }
+}
