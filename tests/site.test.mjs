@@ -174,11 +174,27 @@ test('with reduced motion the model follows a choice', async () => {
   assert.ok(n > 3, `frames ${n}`); await p.context().close()
 }, true)
 test('a missing file after a release reloads once, not forever', async () => {
-  const p = await open(''); await ready(p); let loads = 0; p.on('load', () => loads++)
+  // Exercise stale assets independently of GPU speed on the browser runners.
+  const p = await open('', { reducedMotion: 'reduce' })
+  const contact = p.locator('header [data-lead]')
+  await contact.click({ trial: true })
+  let loads = 0
+  p.on('load', () => loads++)
   missing = globSync('assets/lead-*.js', { cwd: DIST })[0]
-  try { await Promise.all([p.waitForEvent('load', { timeout: 15000 }), p.locator('header [data-lead]').click()]); await p.waitForTimeout(1500); assert.equal(loads, 1); await p.locator('header [data-lead]').click(); await p.waitForURL('**/contact/') } finally { missing = '' }
-  await p.context().close()
-}, true)
+  assert.ok(missing)
+  try {
+    const [response] = await Promise.all([
+      p.waitForResponse(r => r.url() === base + missing),
+      p.waitForEvent('load'),
+      contact.click()
+    ])
+    assert.equal(response.status(), 404)
+    await p.waitForTimeout(1500)
+    assert.equal(loads, 1)
+    await contact.click()
+    await p.waitForURL('**/contact/')
+  } finally { missing = '' }
+})
 test('no cookies, no local storage and no third party requests', async () => {
   const bad = []
   for (const x of ['', 'insights/', 'ar/', 'contact/', 'privacy.html']) { const c = await browser.newContext(), p = await c.newPage(); await c.route(u => u.hostname !== '127.0.0.1', r => { bad.push(r.request().url()); return r.abort() }); await p.goto(base + x); await p.waitForTimeout(800); if ((await c.cookies()).length || await p.evaluate(() => localStorage.length)) bad.push(x); await c.close() }
