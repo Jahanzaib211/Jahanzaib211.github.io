@@ -1,3 +1,4 @@
+import { productRail } from './product-rail'
 import { gsap } from 'gsap'
 import copy from '../content/astra.json'
 import { orbit } from './orbit'
@@ -108,6 +109,7 @@ function homeScene(hero:HTMLElement, open:()=>void){
   const control=button('a-motion','',()=>update(!paused))
   function update(state:boolean) {
     paused=state
+    hero.classList.toggle("a-paused", state)
     control.textContent=state?'▶':'Ⅱ'
     control.setAttribute('aria-label',state?t[12]:t[11])
     stop(state)
@@ -148,40 +150,29 @@ function decisions(){
   paths.after(proof)
 }
 function showcase(anchor:HTMLElement) {
-  const products=Array.from(document.querySelectorAll<HTMLAnchorElement>('footer .f-sol + nav div a'))
-  if(!products.length)return
-  const band=el('section','a-band')
-  const wrap=el('div','wrap')
-  const count=el('span','a-count')
-  const active=el('a','a-feature')
-  active.setAttribute('aria-live','polite')
-  const name=el('b','')
-  name.dir='ltr'
-  const icon=el('img','')
-  icon.alt='';icon.width=56;icon.height=56
-  const detail=el('div','a-detail')
-  const task=el('p','')
-  detail.append(name,task)
-  active.append(icon,detail,el('span','',t[22]))
-  const group=el('div','a-turn')
-  let i=0
-  function move(step:number){
-    i=(i+products.length+step)%products.length
-    const product=products[i]
-    count.textContent=String(i+1).padStart(2,'0')+'  —  '+products.length
-    name.textContent=product.textContent
-    task.textContent=product.dataset.task ?? ""
-    active.href=product.getAttribute('href')!
-    const key=product.pathname.split('/').pop()!.replace('.html','')
-    icon.src='/brand/'+key+'-mark.svg'
-    if(step) reveal(active)
+  const links = document.querySelectorAll<HTMLAnchorElement>('footer .f-sol + nav div a')
+  if (!links.length) return
+  const items = Array.from(links, a => {
+    const key = a.pathname.split('/').pop()!.replace('.html','')
+    return {
+      name: a.textContent!.trim(), task: a.dataset.task ?? '',
+      icon: '/brand/'+key+'-mark.svg', story: a.getAttribute('href')!,
+      demo: home+'products/#'+key
+    }
+  })
+  const mark = anchor.querySelector<HTMLImageElement>('.a-sign')!
+  const band = el('div','a-band')
+  const labels = {
+    next: t[20], prev: t[21], products: t[5],
+    story: anchor.dataset.storyLabel!, demo: anchor.dataset.demoLabel!
   }
-  for (const step of [-1,1]){
-    const b=button('',step===1?'→':'←',()=>move(step))
-    b.setAttribute('aria-label',t[step===1?20:21]);group.append(b)
-  }
-  move(0)
-  wrap.append(count,active,group);band.append(wrap)
+  const rail = productRail(items, labels, index => {
+    mark.src = items[index].icon
+    mark.classList.add('a-product-mark')
+    if (!motion.matches && !anchor.classList.contains('a-paused')) reveal(mark)
+  })
+  rail.classList.add('wrap')
+  band.append(rail)
   anchor.after(band)
 }
 export function startAstra(){

@@ -89,8 +89,18 @@ test('the model returns after the browser takes the graphics away, also through 
 test('without graphics every main page still shows the mark and no empty band', async () => {
   for (const x of ['', 'products/', 'services/', 'company/']) {
     const p = await open(x, { w: 390, h: 844 }); await ready(p); await p.evaluate(() => document.getElementById('world').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()); await p.waitForTimeout(300)
-    // Astra draws its own picture without the graphics card and holds the mark at its centre, so the band is measured to the picture
-    const mark = '.flat, .a-sign'; assert.ok(await p.locator(mark).first().isVisible(), x); const top = await p.evaluate(() => (document.querySelector('.flat') ?? document.querySelector('.a-orb')).getBoundingClientRect().top - document.querySelector('header').getBoundingClientRect().bottom); assert.ok(top < 140, `${x} ${top}`); await p.context().close()
+    // Astra places the mobile headline before the artwork. Check both for empty space.
+    const mark = p.locator('.flat, .a-sign').first()
+    assert.ok(await mark.isVisible(), x)
+    const layout = await p.evaluate(() => {
+      const header = document.querySelector('header').getBoundingClientRect()
+      const art = document.querySelector('.flat, .a-orb').getBoundingClientRect()
+      const copy = document.querySelector('.a-type')?.getBoundingClientRect()
+      return { gap: (copy?.top ?? art.top) - header.bottom, artGap: art.top - (copy?.bottom ?? header.bottom) }
+    })
+    assert.ok(layout.gap < 140 && layout.artGap < 140, x + JSON.stringify(layout))
+    assert.ok((await mark.boundingBox()).y < 844, x)
+    await p.context().close()
   }
 }, true)
 const pick = async (p, q) => { const i = p.locator(q).first(); await i.locator('xpath=..').locator('span').evaluate(e => e.scrollIntoView({ block: 'center', behavior: 'instant' })); await i.locator('xpath=..').locator('span').click(); assert.ok(await i.isChecked(), q) }
@@ -586,6 +596,33 @@ test('Astra tour reaches localized solutions and individual demos with keyboard 
     await p.waitForURL('**/products/?theme=astra#alx-console')
     assert.equal(await dialog.count(), 0)
     await p.waitForFunction(() => document.getElementById('alx-console').getBoundingClientRect().top < innerHeight)
+    assert.deepEqual(p.errors, [])
+    await p.close()
+  }
+})
+
+test('homepage product controls keep focus, localized destinations and the artwork in sync', async () => {
+  for (const l of LANGS) {
+    const p = await open(l + '?theme=astra', { w: 360, h: 640, reducedMotion: 'reduce', ask: true })
+    await p.locator('.rail-root').waitFor()
+    if (!l) {
+      const button = await p.locator('.hero .btn').boundingBox()
+      assert.ok(button.y + button.height <= 640)
+    }
+    await answer(p, 'no')
+    const demo = p.locator('.rail-demo:visible')
+    const rtl = l === 'ar/' || l === 'ur/'
+    await demo.press(rtl ? 'ArrowLeft' : 'ArrowRight')
+    assert.ok(await demo.evaluate(el => el === document.activeElement))
+    assert.equal(await demo.getAttribute('href'), '/' + l + 'products/#nova')
+    assert.equal(await p.locator('.rail-story:visible').getAttribute('href'), '/' + l + 'products/nova.html')
+    assert.equal(await p.locator('.a-sign').getAttribute('src'), '/brand/nova-mark.svg')
+    await demo.press('Home')
+    await p.locator('.rail-prev').click()
+    assert.equal(await demo.getAttribute('href'), '/' + l + 'products/#alx-console')
+    await p.locator('.rail-next').click()
+    assert.equal(await demo.getAttribute('href'), '/' + l + 'products/#nova-bots')
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     assert.deepEqual(p.errors, [])
     await p.close()
   }
