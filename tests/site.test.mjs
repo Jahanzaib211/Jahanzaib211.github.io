@@ -89,8 +89,18 @@ test('the model returns after the browser takes the graphics away, also through 
 test('without graphics every main page still shows the mark and no empty band', async () => {
   for (const x of ['', 'products/', 'services/', 'company/']) {
     const p = await open(x, { w: 390, h: 844 }); await ready(p); await p.evaluate(() => document.getElementById('world').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()); await p.waitForTimeout(300)
-    // Astra draws its own picture without the graphics card and holds the mark at its centre, so the band is measured to the picture
-    const mark = '.flat, .a-sign'; assert.ok(await p.locator(mark).first().isVisible(), x); const top = await p.evaluate(() => (document.querySelector('.flat') ?? document.querySelector('.a-orb')).getBoundingClientRect().top - document.querySelector('header').getBoundingClientRect().bottom); assert.ok(top < 140, `${x} ${top}`); await p.context().close()
+    // Astra places the mobile headline before the artwork. Check both for empty space.
+    const mark = p.locator('.flat, .a-sign').first()
+    assert.ok(await mark.isVisible(), x)
+    const layout = await p.evaluate(() => {
+      const header = document.querySelector('header').getBoundingClientRect()
+      const art = document.querySelector('.flat, .a-orb').getBoundingClientRect()
+      const copy = document.querySelector('.a-type')?.getBoundingClientRect()
+      return { gap: (copy?.top ?? art.top) - header.bottom, artGap: art.top - (copy?.bottom ?? header.bottom) }
+    })
+    assert.ok(layout.gap < 140 && layout.artGap < 140, x + JSON.stringify(layout))
+    assert.ok((await mark.boundingBox()).y < 844, x)
+    await p.context().close()
   }
 }, true)
 const pick = async (p, q) => { const i = p.locator(q).first(); await i.locator('xpath=..').locator('span').evaluate(e => e.scrollIntoView({ block: 'center', behavior: 'instant' })); await i.locator('xpath=..').locator('span').click(); assert.ok(await i.isChecked(), q) }
@@ -164,11 +174,27 @@ test('with reduced motion the model follows a choice', async () => {
   assert.ok(n > 3, `frames ${n}`); await p.context().close()
 }, true)
 test('a missing file after a release reloads once, not forever', async () => {
-  const p = await open(''); await ready(p); let loads = 0; p.on('load', () => loads++)
+  // Exercise stale assets independently of GPU speed on the browser runners.
+  const p = await open('', { reducedMotion: 'reduce' })
+  const contact = p.locator('header [data-lead]')
+  await contact.click({ trial: true })
+  let loads = 0
+  p.on('load', () => loads++)
   missing = globSync('assets/lead-*.js', { cwd: DIST })[0]
-  try { await Promise.all([p.waitForEvent('load', { timeout: 15000 }), p.locator('header [data-lead]').click()]); await p.waitForTimeout(1500); assert.equal(loads, 1); await p.locator('header [data-lead]').click(); await p.waitForURL('**/contact/') } finally { missing = '' }
-  await p.context().close()
-}, true)
+  assert.ok(missing)
+  try {
+    const [response] = await Promise.all([
+      p.waitForResponse(r => r.url() === base + missing),
+      p.waitForEvent('load'),
+      contact.click()
+    ])
+    assert.equal(response.status(), 404)
+    await p.waitForTimeout(1500)
+    assert.equal(loads, 1)
+    await contact.click()
+    await p.waitForURL('**/contact/')
+  } finally { missing = '' }
+})
 test('no cookies, no local storage and no third party requests', async () => {
   const bad = []
   for (const x of ['', 'insights/', 'ar/', 'contact/', 'privacy.html']) { const c = await browser.newContext(), p = await c.newPage(); await c.route(u => u.hostname !== '127.0.0.1', r => { bad.push(r.request().url()); return r.abort() }); await p.goto(base + x); await p.waitForTimeout(800); if ((await c.cookies()).length || await p.evaluate(() => localStorage.length)) bad.push(x); await c.close() }
@@ -536,4 +562,84 @@ test('phone menus reach the last infrastructure section and selected solution', 
     assert.equal(await p.getAttribute('#sol-read','href'), await p.locator('input[name=sol]').last().getAttribute('data-u'))
     assert.deepEqual(p.errors, [])
   } finally { await p.context().close() }
+})
+
+test('product search keeps demo links, request context and a way back in every language', async () => {
+  for (const [i, query] of ['passwords', 'كلمات المرور', 'پاس ورڈز', '密码'].entries()) {
+    const p = await open(LANGS[i] + 'products/#directory', { w: i ? 375 : 1440, reducedMotion: 'reduce' })
+    const search = p.locator('.finder-search input')
+    await search.fill('zzzzzz')
+    assert.ok(await p.locator('.finder-status').textContent())
+    assert.equal(await p.locator('#product-list li:visible').count(), 0)
+    await search.fill(query)
+    await p.locator('#product-list a[href="#vault"]').click()
+    await p.locator('#vault [data-lead]').click()
+    await p.locator('.lead-box[open]').waitFor()
+    assert.equal(await p.locator('.lead-product').textContent(), 'VAULT')
+    await p.keyboard.press('Escape')
+    await p.locator('#vault .demo-return').click()
+    assert.equal(await search.inputValue(), query)
+    await p.locator('.finder-search button').click()
+    assert.equal(await p.locator('#product-list li:visible').count(), 10)
+    assert.ok(await search.evaluate(el => el === document.activeElement))
+    assert.deepEqual(p.errors, [])
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    await p.close()
+  }
+})
+
+test('Astra tour reaches localized solutions and individual demos with keyboard and touch', async () => {
+  for (const locale of LANGS) {
+    const p = await open(locale + 'products/?theme=astra', { w: locale ? 360 : 1280, h: 740, reducedMotion: 'reduce' })
+    const opener = p.locator('.hero .a-tour')
+    await opener.click()
+    const dialog = p.locator('.journey-dialog[open]')
+    const options = dialog.locator('.journey-option')
+    await options.first().press('Enter')
+    const links = dialog.locator('.tour-list a')
+    assert.deepEqual(await links.evaluateAll(as => as.map(a => a.pathname)), await p.locator('footer .f-sol a').evaluateAll(as => as.map(a => a.pathname)))
+    await dialog.locator('.journey-back').click()
+    assert.ok(await options.first().evaluate(b => b === document.activeElement))
+    await options.nth(2).click()
+    assert.equal(await dialog.locator('.journey-cta').getAttribute('hreflang'), 'en')
+    await p.keyboard.press('Escape')
+    assert.ok(await opener.evaluate(b => b === document.activeElement))
+    await opener.click()
+    await options.nth(1).click()
+    assert.equal(await links.count(), 10)
+    assert.ok(await dialog.locator('.journey-body').evaluate(el => el.scrollWidth <= el.clientWidth))
+    await links.last().click()
+    await p.waitForURL('**/products/?theme=astra#alx-console')
+    assert.equal(await dialog.count(), 0)
+    await p.waitForFunction(() => document.getElementById('alx-console').getBoundingClientRect().top < innerHeight)
+    assert.deepEqual(p.errors, [])
+    await p.close()
+  }
+})
+
+test('homepage product controls keep focus, localized destinations and the artwork in sync', async () => {
+  for (const l of LANGS) {
+    const p = await open(l + '?theme=astra', { w: 360, h: 640, reducedMotion: 'reduce', ask: true })
+    await p.locator('.rail-root').waitFor()
+    if (!l) {
+      const button = await p.locator('.hero .btn').boundingBox()
+      assert.ok(button.y + button.height <= 640)
+    }
+    await answer(p, 'no')
+    const demo = p.locator('.rail-demo:visible')
+    const rtl = l === 'ar/' || l === 'ur/'
+    await demo.press(rtl ? 'ArrowLeft' : 'ArrowRight')
+    assert.ok(await demo.evaluate(el => el === document.activeElement))
+    assert.equal(await demo.getAttribute('href'), '/' + l + 'products/#nova')
+    assert.equal(await p.locator('.rail-story:visible').getAttribute('href'), '/' + l + 'products/nova.html')
+    assert.equal(await p.locator('.a-sign').getAttribute('src'), '/brand/nova-mark.svg')
+    await demo.press('Home')
+    await p.locator('.rail-prev').click()
+    assert.equal(await demo.getAttribute('href'), '/' + l + 'products/#alx-console')
+    await p.locator('.rail-next').click()
+    assert.equal(await demo.getAttribute('href'), '/' + l + 'products/#nova-bots')
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    assert.deepEqual(p.errors, [])
+    await p.close()
+  }
 })

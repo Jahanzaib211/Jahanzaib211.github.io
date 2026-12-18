@@ -1,7 +1,13 @@
+import { productRail } from './product-rail'
 import { gsap } from 'gsap'
 import copy from '../content/astra.json'
 import { orbit } from './orbit'
 import './astra.css'
+import { tasks } from '../content/paths.mjs'
+import { choiceList } from './tour-list'
+import { createTour } from './journey'
+import './tour-list.css'
+import './journey.css'
 
 const root = document.documentElement
 const lang = root.lang.split('-')[0] as keyof typeof copy
@@ -17,7 +23,11 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag:K, cls:string, text = '')
 function button(cls:string, text:string, action:()=>void) {
   const b = el('button',cls,text)
   b.type='button'
-  b.onclick=action
+  b.onclick=() => {
+    // Safari does not focus buttons on pointer activation. Keep a return target for the dialog.
+    if (cls === 'a-tour') b.focus({ preventScroll: true })
+    action()
+  }
   return b
 }
 const link = (text:string,url:string) => {
@@ -29,33 +39,22 @@ function reveal(node:HTMLElement) {
   if(!motion.matches) gsap.fromTo(node,{y:12,opacity:.3},{y:0,opacity:1,duration:.36,ease:'power2.out',overwrite:true,clearProps:'transform,opacity'})
 }
 function guide() {
-  const modal=el('dialog','a-guide')
-  modal.setAttribute('aria-labelledby','a-question')
-  const title=el('h2','',t[3]);title.id='a-question'
-  const area=el('div','a-options')
-  const controls=el('div','a-controls')
-  const close=button('a-close','×',()=>modal.close())
-  close.setAttribute('aria-label',t[7])
-  const progress=el('span','a-step')
-  controls.append(progress,close)
-  const urls=[home+'solutions/#solutions',home+'products/#directory','/open-numbers/?example=renewal#calculator']
-  function stage(n=-1) {
-    progress.textContent=n<0?'01   —   02':'02   —   02'
-    title.textContent=n<0?t[3]:t[n+4]
-    area.replaceChildren()
-    if(n<0){
-      urls.forEach((_,i)=>area.append(button('a-option',t[i+4],()=>stage(i))))
-    } else {
-      const go=link(n===2?t[14]:t[19],urls[n])
-      if(n===2)go.hreflang='en'
-      area.append(el('p','',t[n+15]),go,button('a-back',t[18],()=>stage()))
-    }
-    if(modal.open) { title.focus();reveal(area) }
-  }
-  title.tabIndex=-1
-  modal.append(controls,title,area)
-  document.body.append(modal)
-  return ()=>{stage(); modal.showModal();title.focus();reveal(area)}
+  const urls = [home+'solutions/#solutions', home+'products/#directory', '/open-numbers/?example=renewal#calculator']
+  const allLabels = [
+    document.querySelector('footer .f-sol b')?.textContent ?? '',
+    document.querySelector('header .all-products')?.textContent ?? ''
+  ]
+  return createTour(t, urls, allLabels, index => {
+    const products = index === 1
+    const selector = products ? 'header .work-products li a' : 'footer .f-sol a'
+    const items = Array.from(document.querySelectorAll<HTMLAnchorElement>(selector), a => ({
+      name: a.textContent!.trim(),
+      href: a.getAttribute('href')!,
+      icon: a.querySelector('img')?.getAttribute('src') ?? undefined,
+      detail: products ? tasks[a.hash.slice(1)]?.[lang] : undefined
+    }))
+    return items.length ? choiceList(items, t[index+4]) : null
+  }, reveal)
 }
 function tools(open:()=>void) {
   const bar=el('div','a-bar')
@@ -114,6 +113,7 @@ function homeScene(hero:HTMLElement, open:()=>void){
   const control=button('a-motion','',()=>update(!paused))
   function update(state:boolean) {
     paused=state
+    hero.classList.toggle("a-paused", state)
     control.textContent=state?'▶':'Ⅱ'
     control.setAttribute('aria-label',state?t[12]:t[11])
     stop(state)
@@ -154,36 +154,29 @@ function decisions(){
   paths.after(proof)
 }
 function showcase(anchor:HTMLElement) {
-  const products=Array.from(document.querySelectorAll<HTMLAnchorElement>('footer .f-sol + nav div a'))
-  if(!products.length)return
-  const band=el('section','a-band')
-  const wrap=el('div','wrap')
-  const count=el('span','a-count')
-  const active=el('a','a-feature')
-  active.setAttribute('aria-live','polite')
-  const name=el('b','')
-  name.dir='ltr'
-  const icon=el('img','')
-  icon.alt='';icon.width=56;icon.height=56
-  active.append(icon,name,el('span','',t[22]))
-  const group=el('div','a-turn')
-  let i=0
-  function move(step:number){
-    i=(i+products.length+step)%products.length
-    const product=products[i]
-    count.textContent=String(i+1).padStart(2,'0')+'  —  '+products.length
-    name.textContent=product.textContent
-    active.href=product.getAttribute('href')!
-    const key=product.pathname.split('/').pop()!.replace('.html','')
-    icon.src='/brand/'+key+'-mark.svg'
-    if(step) reveal(active)
+  const links = document.querySelectorAll<HTMLAnchorElement>('footer .f-sol + nav div a')
+  if (!links.length) return
+  const items = Array.from(links, a => {
+    const key = a.pathname.split('/').pop()!.replace('.html','')
+    return {
+      name: a.textContent!.trim(), task: a.dataset.task ?? '',
+      icon: '/brand/'+key+'-mark.svg', story: a.getAttribute('href')!,
+      demo: home+'products/#'+key
+    }
+  })
+  const mark = anchor.querySelector<HTMLImageElement>('.a-sign')!
+  const band = el('div','a-band')
+  const labels = {
+    next: t[20], prev: t[21], products: t[5],
+    story: anchor.dataset.storyLabel!, demo: anchor.dataset.demoLabel!
   }
-  for (const step of [-1,1]){
-    const b=button('',step===1?'→':'←',()=>move(step))
-    b.setAttribute('aria-label',t[step===1?20:21]);group.append(b)
-  }
-  move(0)
-  wrap.append(count,active,group);band.append(wrap)
+  const rail = productRail(items, labels, index => {
+    mark.src = items[index].icon
+    mark.classList.add('a-product-mark')
+    if (!motion.matches && !anchor.classList.contains('a-paused')) reveal(mark)
+  })
+  rail.classList.add('wrap')
+  band.append(rail)
   anchor.after(band)
 }
 export function startAstra(){

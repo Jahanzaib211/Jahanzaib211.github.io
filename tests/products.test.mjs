@@ -22,3 +22,39 @@ for (const locale of ['', 'ar/', 'ur/', 'zh/']) test('Product scenes and stories
   })
   assert.equal(new Set(forms).size, 10)
 })
+
+test('render requests coalesce, settle, and recover after a pause', async () => {
+  const { frameLoop } = await import('../src/frame-loop.ts')
+  const pending = new Map()
+  let id = 0, frames = 0, animate = false
+  globalThis.requestAnimationFrame = fn => { pending.set(++id, fn); return id }
+  globalThis.cancelAnimationFrame = key => pending.delete(key)
+  const tick = () => {
+    assert.equal(pending.size, 1)
+    const fn = pending.get(id)
+    pending.clear()
+    fn(16)
+  }
+  try {
+    const loop = frameLoop(() => { if (++frames === 1) loop.wake() }, () => animate)
+    loop.wake()
+    loop.wake()
+    tick()
+    tick()
+    assert.equal(pending.size, 0)
+    animate = true
+    loop.wake()
+    tick()
+    assert.equal(pending.size, 1)
+    loop.pause()
+    loop.wake()
+    assert.equal(pending.size, 0)
+    animate = false
+    loop.resume()
+    tick()
+    assert.equal(pending.size, 0)
+  } finally {
+    delete globalThis.requestAnimationFrame
+    delete globalThis.cancelAnimationFrame
+  }
+})

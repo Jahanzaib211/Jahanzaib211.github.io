@@ -1,5 +1,5 @@
 import { subjects, reading, demoAction } from '../content/reading.mjs'
-import paths from '../content/paths.mjs'
+import paths, { tasks, finder } from '../content/paths.mjs'
 // Builds every page in every language from content/*.mjs
 import { writeFileSync, mkdirSync, readFileSync } from 'node:fs'
 import SOL, { SLUGS, UI } from '../content/solutions.mjs'
@@ -95,7 +95,7 @@ ${d3 && main.includes('class="wrap story-page"') ? '<script src="/story-layout.j
 ${main}
 <footer><div class="wrap f-top"><div class="f-brand"><a class="logo" href="${r}" aria-label="ALI LABS X"><img src="/brand/alx-mark.svg" alt="" width="74" height="34"><span dir="ltr">ALI LABS X<small>(PRIVATE) LIMITED</small></span></a><p>${t.desc}</p><a class="btn" href="${mail('Project enquiry')}" data-lead="">${t.start}</a><a class="f-mail" dir="ltr" href="mailto:Jahanzaib@alilabsx.com">Jahanzaib@alilabsx.com</a></div>
 <nav class="f-sol" aria-label="${t.nav[0]}"><b>${t.nav[0]}</b><div>${t.sol.map((x, i) => `<a href="${r}solutions/${SLUGS[i]}/">${x[1]}</a>`).join('')}</div></nav>
-<nav aria-label="${t.nav[2]}"><b>${t.nav[2]}</b><div>${P.map(k => `<a dir="ltr" href="${r}products/${k}.html">${N[k]}</a>`).join('')}</div></nav>
+<nav aria-label="${t.nav[2]}"><b>${t.nav[2]}</b><div>${P.map(k => `<a dir="ltr"${home ? ` data-task="${tasks[k][l]}"` : ''} href="${r}products/${k}.html">${N[k]}</a>`).join('')}</div></nav>
 <nav aria-label="${t.nav[4]}"><b>${t.nav[4]}</b><div><a href="${r}company/">${t.nav[4]}</a><a href="${r}services/">${t.nav[1]}</a><a href="${r}approach/">${t.nav[3]}</a><a href="/insights/"${en}>${UI[l].ins}</a><a href="/ai-infrastructure-intelligence/"${en}>${UI[l].ai}</a><a href="/investors/"${en}>${UI[l].inv}</a>${['enterprise', 'careers', 'contact'].map((k, i) => `<a href="${r}${k}/">${t.foot[i]}</a>`).join('')}<a href="/client/"${en}>${t.client}</a><a href="/team/" lang="en">Team sign-in</a><a href="/open-numbers/" lang="en">Open numbers</a></div></nav>
 <nav aria-label="${t.foot[5]}"><b>${t.foot[5]}</b><div><a href="${r}privacy.html">${t.priv}</a><a href="${r}terms.html">${t.terms}</a><a href="${r}cookies/">${t.foot[4]}</a><a href="${r}security/">${t.foot[3]}</a>${client ? '' : `<button type="button" data-consent>${CO[l].open}</button>`}</div></nav></div>
 <div class="wrap f-base"><p><span dir="ltr">&copy; 2026 ALI LABS X (PRIVATE) LIMITED</span><span>${t.ft}</span></p><nav aria-label="${t.lang}">${L.map(x => `<a href="${other(x)}" lang="${x}"${x === l ? ' aria-current="true"' : ''}>${T[x].name}</a>`).join('')}</nav><nav aria-label="GitHub, LinkedIn"><a href="https://github.com/Ali-Labs-X">GitHub</a><a href="https://www.linkedin.com/in/jahanzaib-ali-labsx">LinkedIn</a></nav></div></footer>
@@ -132,7 +132,7 @@ for (const l of L) {
   const two = `<section class="light solid"><div class="wrap two">${t.two.map(x => `<div><h2>${x[0]}</h2><p>${x[1]}</p></div>`).join('')}</div></section>\n`
   const hero = (form, h, d, go, label) => `<section class="hero" data-form="${form}" data-side="1"><div class="wrap"><div class="h-text"><img class="flat" src="/brand/alx-mark.svg" alt="" width="1452" height="665"><h1>${h}</h1><p>${d}</p><div class="row"><a class="btn" href="${mail('Project enquiry')}" data-lead="">${t.start}</a><a class="link" href="${go}">${label}</a></div></div></div></section>\n`
   // Home
-  let m = `<section class="hero" data-form="logo" data-side="1"><div class="wrap"><img class="flat" src="/brand/alx-mark.svg" alt="" width="1452" height="665"><h1>${t.h1}</h1><p>${t.hero}</p><div class="row"><a class="btn" href="${mail('Project enquiry')}" data-lead="">${t.start}</a><a class="link" href="${r}solutions/">${t.disc}</a></div></div></section>\n`
+  let m = `<section class="hero" data-demo-label="${demoAction[l]}" data-story-label="${t.tale}" data-form="logo" data-side="1"><div class="wrap"><img class="flat" src="/brand/alx-mark.svg" alt="" width="1452" height="665"><h1>${t.h1}</h1><p>${t.hero}</p><div class="row"><a class="btn" href="${mail('Project enquiry')}" data-lead="">${t.start}</a><a class="link" href="${r}solutions/">${t.disc}</a></div></div></section>\n`
   const [question, ...intents] = paths[l]
   m += `<section class="client-paths" aria-labelledby="choose-path"><div class="wrap"><h2 id="choose-path">${question}</h2><ul>${[r+'solutions/#solutions', r+'products/#directory', '/open-numbers/#on-calc'].map((url,i) => `<li><a href="${url}"${i===2 && l!=='en' ? ' hreflang="en"' : ''}><span>${intents[i]}${i===2 && l!=='en' ? ' <small lang="en">English</small>' : ''}</span>${ic(IC.arrow[0], 'go')}</a></li>`).join('')}</ul></div></section>\n`
   t.story.forEach((s, i) => { m += scene('', ['build', 'own', 'innovate'][i], i === 1 ? -1 : 1, `<div class="say-big"><h2>${s[0]}</h2><p>${s[1]}</p></div>`) })
@@ -143,7 +143,22 @@ for (const l of L) {
   // Services
   put('services', t.nav[1], t.seo.de[1], hero('innovate', t.seo.sv, t.coP, '#services', t.more) + `<section id="services" class="dark solid"><div class="wrap"><h2 class="vh">${t.nav[1]}</h2><div class="services">${t.svc.map((x, i) => `<div>${ic(IC.svc[i])}<h3>${x[0]}</h3><p>${x[1]}</p></div>`).join('')}</div></div></section>\n` + two, t.svc.map(x => ({ '@type': 'Service', name: x[0], description: x[1], provider: { '@id': H + '/#org' } })))
   // Products
-  put('products', t.nav[2], t.prP, hero('marks', t.prH, t.prP, '#directory', t.more) + `<nav id="directory" class="product-index" aria-label="${t.nav[2]}"><ul class="wrap">${P.map(k => `<li><a href="#${k}"><img src="/brand/${k}-mark.svg" width="32" height="32" alt=""><b dir="ltr">${N[k]}</b></a></li>`).join('')}</ul></nav>` + P.map((k, i) => scene(k, FORM[k], i % 2 ? 1 : -1, `<div class="panel"><h2 class="p-name"><img src="/brand/${k}-mark.svg" alt="" width="54" height="54"><span dir="ltr">${N[k]}</span></h2><p>${t.p[k]}</p>${demo(k, t)}<div class="row"><a class="btn" href="${mail(N[k] + ' private demo request')}" data-lead="${N[k]} private demo">${t.demo}</a><a class="link" href="${r}products/${k}.html">${t.tale}</a>${VISIT[k] ? `<a class="link" href="${VISIT[k]}" target="_blank" rel="noopener">${t.visit}</a>` : ''}</div></div>`)).join(''))
+  const [search, clear, empty] = finder[l]
+  const directory = `<nav id="directory" class="product-index" aria-label="${t.nav[2]}">
+    <div class="wrap">
+      <div class="finder-head">
+        <h2>${SHORTCUTS[l][0]}</h2>
+        <div class="finder-search" hidden>
+          ${ic('<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>')}
+          <input type="search" aria-label="${search}" placeholder="${search}" aria-controls="product-list" autocomplete="off">
+          <button type="button" aria-label="${clear}" hidden>×</button>
+        </div>
+      </div>
+      <p class="finder-status" role="status" data-empty="${empty}"></p>
+      <ul id="product-list">${P.map(k => `<li><a href="#${k}"><img src="/brand/${k}-mark.svg" width="36" height="36" alt=""><b dir="ltr">${N[k]}</b><span>${tasks[k][l]}</span>${ic(IC.arrow[0], 'go')}</a></li>`).join('')}</ul>
+    </div>
+  </nav>`
+  put('products', t.nav[2], t.prP, hero('marks', t.prH, t.prP, '#directory', SHORTCUTS[l][3]) + directory + P.map((k, i) => scene(k, FORM[k], i % 2 ? 1 : -1, `<div class="panel"><a class="demo-return" href="#directory">${ic(IC.arrow[0])}${SHORTCUTS[l][0]}</a><h2 class="p-name"><img src="/brand/${k}-mark.svg" alt="" width="54" height="54"><span dir="ltr">${N[k]}</span></h2><p>${t.p[k]}</p>${demo(k, t)}<div class="row"><a class="btn" href="${mail(N[k] + ' private demo request')}" data-demo-name="${N[k]}" data-lead="${N[k]} private demo">${t.demo}</a><a class="link" href="${r}products/${k}.html">${t.tale}</a>${VISIT[k] ? `<a class="link" href="${VISIT[k]}" target="_blank" rel="noopener">${t.visit}</a>` : ''}</div></div>`)).join(''))
   // Approach
   put('approach', t.nav[3], `${t.story[0][1]} ${t.infP}`, hero('build', t.apH, t.story[0][1], '#approach', t.more) + `<section id="approach" class="dark solid"><div class="wrap"><ol class="steps">${t.ap.map((x, i) => `<li>${ic(IC.ap[i])}<b>${x[0]}</b>${x[1]}</li>`).join('')}</ol></div></section>\n` + scene('infrastructure', 'onprem', -1, `<div class="panel"><h2>${t.infH}</h2><p>${t.infP}</p><fieldset class="seg"><legend class="vh">${t.infP}</legend>${['cloud', 'onprem', 'airgap'].map(k => `<label><input type="radio" name="deploy" value="${k}"${k === 'onprem' ? ' checked' : ''}><span>${t.inf[k][0]}</span></label>`).join('')}</fieldset><p id="deploy-out" class="out" aria-live="polite">${t.inf.onprem[1]}</p></div>`))
   // Company
@@ -155,7 +170,7 @@ for (const l of L) {
 <section class="story-top" data-form="${FORM[k]}" data-side="1"><img src="/brand/${k}-mark.svg" alt="" width="256" height="256"><h1 dir="ltr">${N[k]}</h1><p>${s[0]}</p><a class="link try-product" href="${r}products/#${k}">${demoAction[l]} · <b dir="ltr">${N[k]}</b></a></section>
 ${[0, 1, 2].map(n => `<section class="chapter" data-ch="${n}"><h2>${t.ch[n]}</h2><p>${s[n + 1]}</p></section>`).join('\n')}
 <section class="chapter" data-ch="3"><h2>${t.ch[3]}</h2><ul>${s[4].map(x => `<li>${x}</li>`).join('')}</ul>${CODE[k] ? `<p><a class="link" href="${CODE[k]}">${t.src}</a></p>` : ''}</section>
-<div class="next"><a class="btn" href="${mail(N[k] + ' private demo request')}" data-lead="${N[k]} private demo">${t.demo}</a>${VISIT[k] ? `<a class="link" href="${VISIT[k]}" target="_blank" rel="noopener">${t.visit}</a>` : ''}<a class="link" href="${r}products/${nx}.html">${t.next.replace('{n}', N[nx])}</a></div></div></article></main>`, { d3: true, here: 'products', img: `${l}-${k}.jpg`, extra: CODE[k] ? [{ '@type': 'SoftwareSourceCode', name: N[k], description: t.p[k], codeRepository: CODE[k], author: { '@id': H + '/#org' } }] : [] }))
+<div class="next"><a class="btn" href="${mail(N[k] + ' private demo request')}" data-demo-name="${N[k]}" data-lead="${N[k]} private demo">${t.demo}</a>${VISIT[k] ? `<a class="link" href="${VISIT[k]}" target="_blank" rel="noopener">${t.visit}</a>` : ''}<a class="link" href="${r}products/${nx}.html">${t.next.replace('{n}', N[nx])}</a></div></div></article></main>`, { d3: true, here: 'products', img: `${l}-${k}.jpg`, extra: CODE[k] ? [{ '@type': 'SoftwareSourceCode', name: N[k], description: t.p[k], codeRepository: CODE[k], author: { '@id': H + '/#org' } }] : [] }))
   })
   // One page for each problem
   SLUGS.forEach((k, i) => {
