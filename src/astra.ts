@@ -23,7 +23,11 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag:K, cls:string, text = '')
 function button(cls:string, text:string, action:()=>void) {
   const b = el('button',cls,text)
   b.type='button'
-  b.onclick=action
+  b.onclick=() => {
+    // Safari does not focus buttons on pointer activation. Keep a return target for the dialog.
+    if (cls === 'a-tour') b.focus({ preventScroll: true })
+    action()
+  }
   return b
 }
 const link = (text:string,url:string) => {

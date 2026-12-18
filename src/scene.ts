@@ -1,3 +1,4 @@
+import { frameLoop } from './frame-loop'
 import { WebGLRenderer, Scene, PerspectiveCamera, Group, MeshPhysicalMaterial, Mesh, Shape, ExtrudeGeometry, Color, HemisphereLight, DirectionalLight, PointLight, Object3D, NoToneMapping, PMREMGenerator, Float32BufferAttribute, Fog, SRGBColorSpace, MathUtils, Vector3 } from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { gsap } from 'gsap'
@@ -47,7 +48,7 @@ export function createWorld(canvas: HTMLCanvasElement, reduced: boolean): World 
   }
   const base = new Map<Object3D, Vector3>()
   const sections: Stop[] = [...document.querySelectorAll<HTMLElement>('[data-form]')].map(el => ({ el, text: el.closest<HTMLElement>('.story-col') ?? el.querySelector<HTMLElement>('.panel,.say-big,.f-col,.h-text') ?? el, form: el.dataset.form!, side: Number(el.dataset.side ?? 1) * (document.dir === 'rtl' ? -1 : 1) }))
-  let target = sections[0]?.form ?? 'logo', override = '', cur = sections[0], logoW = sections[0]?.form === 'logo' ? 1 : 0, px = 0, py = 0, mx = 0, my = 0, sc = 0.62, boost = 0, dirty = true
+  let target = sections[0]?.form ?? 'logo', override = '', cur = sections[0], logoW = sections[0]?.form === 'logo' ? 1 : 0, px = 0, py = 0, mx = 0, my = 0, sc = 0.62, boost = 0
   let hold = 0
   const flash = { v: 0 }
   const home = sections[0]?.form === 'logo'
@@ -55,7 +56,7 @@ export function createWorld(canvas: HTMLCanvasElement, reduced: boolean): World 
     const mid = innerHeight * 0.52; let best = sections[0], d = 1e9
     for (const s of sections) { const b = s.el.getBoundingClientRect(), k = Math.abs((b.top + b.bottom) / 2 - mid); if (k < d) { d = k; best = s } }
     if (best !== cur) { cur = best; override = '' }
-    target = override || (cur.el.dataset.active ?? cur.form); canvas.dataset.form = target; dirty = true
+    target = override || (cur.el.dataset.active ?? cur.form); canvas.dataset.form = target; loop.wake()
   }
   const size = () => {
     // Bound fill rate on large HiDPI displays and recalculate on rotation.
@@ -67,12 +68,10 @@ export function createWorld(canvas: HTMLCanvasElement, reduced: boolean): World 
   addEventListener('resize', size); addEventListener('scroll', locate, { passive: true })
   if (!reduced && matchMedia('(pointer:fine)').matches) addEventListener('pointermove', e => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5 }, { passive: true })
 
-  let last = performance.now(), run = true, raf = 0, until = 0, lost = false
+  let last = performance.now(), until = 0, lost = false
+  const loop = frameLoop(frame, () => !reduced || performance.now() < until)
   function frame(now: number) {
-    if (!run) return
-    raf = requestAnimationFrame(frame)
     const dt = Math.min((now - last) / 1000, 0.05); last = now
-    if (reduced && !dirty && now > until) return
     const k1 = reduced ? 1 : 1 - Math.exp(-dt * 4), vh = innerHeight, unit = (2 * Math.tan((cam.fov * Math.PI) / 360) * cam.position.z) / vh
     const wide = innerWidth >= 900 || (vh < 520 && innerWidth > vh), fit = innerWidth >= 900 && cam.aspect < 1.5 ? 0.8 : 1, short = !wide && vh < 700, time = reduced ? 0 : now / 1000
     px += (mx - px) * Math.min(1, dt * 4); py += (my - py) * Math.min(1, dt * 4)
@@ -122,22 +121,48 @@ export function createWorld(canvas: HTMLCanvasElement, reduced: boolean): World 
       })
     })
     spark.intensity = flash.v * 70
-    r.render(scene, cam); dirty = false
+    r.render(scene, cam)
   }
-  size(); raf = requestAnimationFrame(frame)
+  const sync = () => {
+    if (document.hidden || lost) { loop.pause(); return }
+    last = performance.now()
+    loop.resume()
+  }
+  size()
+  sync()
+  // Text reflow can move a stationary model even without a scroll event.
+  const layout = new ResizeObserver(locate)
+  sections.forEach(({ el }) => layout.observe(el))
+  addEventListener('pointerout', event => { if (!event.relatedTarget) mx = my = 0 })
+  addEventListener('blur', () => { mx = my = 0 })
   // Warm the first few models only. Later sections load as they approach the viewport.
   const queue = [...new Set(sections.map(s => s.form))].concat(home ? ['cloud', 'airgap'] : []).filter(n => n !== 'logo').slice(0, small ? 2 : 4)
   const later = (f: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 2500 }) : setTimeout(f, 400))
   const prepare = () => { const n = queue.shift(); if (!n) return; const e = get(n); if (e) r.compile(e.m.root, cam, scene); later(prepare) }
   setTimeout(() => later(prepare), reduced ? 300 : 2400)
   if (!reduced) gsap.to(intro, { t: 1, duration: 2.2, ease: 'power2.out', delay: 0.15 })
-  document.addEventListener('visibilitychange', () => { run = !document.hidden && !lost; cancelAnimationFrame(raf); if (run) { last = performance.now(); raf = requestAnimationFrame(frame) } })
-  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; run = false; cancelAnimationFrame(raf); document.documentElement.classList.add('no3d') })
-  // The browser can take the graphics away and give them back, also while the page waits behind Back
-  const recover = () => { if (!lost || r.getContext().isContextLost()) return; lost = false; document.documentElement.classList.remove('no3d'); light(); size(); run = !document.hidden; last = performance.now(); cancelAnimationFrame(raf); if (run) raf = requestAnimationFrame(frame) }
-  canvas.addEventListener('webglcontextrestored', recover); addEventListener('pageshow', recover)
+  document.addEventListener('visibilitychange', sync)
+  addEventListener('pagehide', loop.pause)
+  canvas.addEventListener('webglcontextlost', e => {
+    e.preventDefault()
+    lost = true
+    loop.pause()
+    document.documentElement.classList.add('no3d')
+  })
+  // A cached page can return with its original context or a restored one.
+  const recover = () => {
+    if (lost && !r.getContext().isContextLost()) {
+      lost = false
+      document.documentElement.classList.remove('no3d')
+      light()
+      size()
+    }
+    sync()
+  }
+  canvas.addEventListener('webglcontextrestored', recover)
+  addEventListener('pageshow', recover)
   // With reduced motion a model settles for a moment after a choice instead of flashing
-  const settle = (ms: number) => { until = performance.now() + ms; dirty = true }
-  const fl = (c: number) => { if (reduced) { settle(1800); return } spark.color.set(c); flash.v = 1; gsap.to(flash, { v: 0, duration: 1.1, ease: 'power2.out' }); boost = 1; dirty = true }
-  return { setForm(n) { override = n; target = n; canvas.dataset.form = n; dirty = true }, pulse() { fl(0x04d8fa) }, gate(ok) { fl(ok ? 0x22e59a : 0xff4d5e); get('loco')!.m.act?.(ok) }, act(n, v) { get(n)?.m.act?.(v); settle(1800) } }
+  const settle = (ms: number) => { until = performance.now() + ms; loop.wake() }
+  const fl = (c: number) => { if (reduced) { settle(1800); return } spark.color.set(c); flash.v = 1; gsap.to(flash, { v: 0, duration: 1.1, ease: 'power2.out' }); boost = 1; loop.wake() }
+  return { setForm(n) { override = n; target = n; canvas.dataset.form = n; loop.wake() }, pulse() { fl(0x04d8fa) }, gate(ok) { fl(ok ? 0x22e59a : 0xff4d5e); get('loco')!.m.act?.(ok) }, act(n, v) { get(n)?.m.act?.(v); settle(1800) } }
 }
