@@ -14,6 +14,10 @@ description: Audit and improve ALI LABS X search discovery, technical SEO, multi
 - **Measure and iterate:** read [measurement](references/measurement.md) for consent-compliant source-of-truth metrics, qualified lead definitions, AI citation tests, and 28/90-day trends plus 30/60/90-day checkpoints. No private data in the repo.
 - **Localized or editorial work:** use the query-to-page mapping and evidence gates in the scope/protocol. Find native buyer terms, distinguish language from market, verify actual evidence and obtain suitable human editorial/domain review for consequential claims.
 
+## Integrate existing company evidence
+
+For every factual claim verification, publication, or benchmark update, read [Atlas integration](references/atlas-integration.md). Use the existing claim IDs and evidence levels, reconcile the underlying evidence, and keep nonpublic tiers out of website and public repositories. Do not create a parallel truth database.
+
 ## Non-negotiable site constraints
 
 Read current AGENTS.md, CONTRIBUTING.md, docs/ARCHITECTURE.md and docs/OPERATIONS.md. ALI LABS X is a product/demo and engineering-delivery business, not a generic AI consultancy or a SaaS subscription catalog. Preserve the Vite/TypeScript/Three.js design, four languages, original attribution, self-hosted/ownership positioning, privacy-first tracking and the distinction between available demonstrations and deployed products. Do not edit generated HTML. Modify source content or generator and regenerate outputs, including required font/share-image assets. Keep canonical URLs and truthful localized alternates; do not advertise nonexistent translations.
