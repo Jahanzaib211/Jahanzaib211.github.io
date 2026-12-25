@@ -8,6 +8,7 @@ import { agrees, weightBytes, fromConfig, stated, plain, serialize, refresh, pla
 import { MODELS, CLASSES } from '../content/infra-catalog.mjs'
 import { HARDWARE, TIERS, KINDS } from '../content/infra-hardware.mjs'
 import { INTEL, SOURCING, ASK } from '../content/infra-pages.mjs'
+import { infraPages } from '../scripts/infra-pages.mjs'
 
 const near = (a, b, e = 1e-6) => assert.ok(Math.abs(a - b) <= e * Math.max(1, Math.abs(b)), `${a} is not ${b}`)
 
@@ -22,7 +23,7 @@ test('running cost, worked by hand', () => {
   near(r.costYear, 3.5 * 0.2 * 365)
 })
 
-test('idle hours and cooling are counted, and only busy hours write words', () => {
+test('idle hours and cooling are counted, and only busy hours generate tokens', () => {
   const r = runCost({ watts: 350, idle: 50, hours: 10, busy: 0.5, pue: 1.5, tps: 40, price: 0.2 })
   near(r.kwhDay, 3.0)                 // (350 x 5 + 50 x 5) / 1000 x 1.5
   near(r.tokensDay, 720_000)          // 40 x 3600 x 5
@@ -171,4 +172,38 @@ test('visible words follow the house style, no colons, slashes or pipes', () => 
   const walk = v => { if (typeof v === 'string') words.push(v); else if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) if (!['path', 'id'].includes(k)) walk(x) }
   walk([INTEL, SOURCING, ASK.map(q => [q.q, q.a.map(x => x[1])]), MODELS.map(m => [m.name, m.use, m.maker]), Object.values(CLASSES), HARDWARE.map(h => [h.name, h.maker]), Object.values(TIERS), Object.values(KINDS)])
   for (const w of words) assert.ok(!/[:|]|(?<![<\w])\/(?!\w*>)/.test(w), w)
+})
+
+test('the measured benchmark and its four homepage summaries distinguish generated tokens from words', () => {
+  const b = MEASURED.find(m => m.id === 'r1-14b-rtx3060')
+  assert.equal(b.runs, 1)
+  assert.equal(b.contextTokens, 8192)
+  assert.equal(b.generatedTokens, 32)
+  assert.equal(b.generationTokensPerSecond, 33)
+  assert.equal(b.gpuDeltaMiB, 10167)
+  assert.equal(b.kv, 'f16')
+  assert.match(b.source, /^https:\/\/github\.com\/Ali-Labs-X\/loco\/blob\/[a-f0-9]{40}\/results\/report\.md$/)
+  assert.match(b.results[0][1], /33 generated tokens per second.*32-token completion/)
+  const astra = JSON.parse(readFileSync('content/astra.json', 'utf8'))
+  for (const [l, term] of Object.entries({ en: 'generated tokens', ar: 'توكن', ur: 'ٹوکن', zh: '词元' })) {
+    assert.ok(astra[l][30].includes('33') && astra[l][30].includes(term), l)
+    assert.ok(astra[l][31].includes('32'), l)
+  }
+})
+
+test('calculator inputs, outputs and enquiry use output tokens, matching the formula', () => {
+  const page = infraPages({ page: (lang, path, title, desc, html) => html, mail: () => 'mailto:test@example.invalid' })[0][1]
+  assert.match(page, /Output tokens per second, all users<input name="tps"/)
+  assert.match(page, /A service price per million output tokens, to compare<input name="api"/)
+  assert.match(page, /A token is a unit of text used by the model, not a word/)
+  assert.match(page, /33 generated tokens per second/)
+  assert.match(page, /Read the benchmark report/)
+  const ui = readFileSync('src/infra.ts', 'utf8')
+  assert.match(ui, /Output tokens per month/)
+  assert.match(ui, /Total per million output tokens/)
+  assert.match(ui, /base.tps\} output tokens per second/)
+  assert.doesNotMatch(page + ui, /words written per second|words per second|per million words/i)
+  const cost = runCost({ watts: 350, hours: 10, busy: 1, tps: 33, price: 0.2, api: 1 })
+  near(cost.tokensDay, 33 * 3600 * 10)
+  near(cost.apiYear, cost.tokensDay * 365 / 1e6)
 })

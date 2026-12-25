@@ -31,8 +31,8 @@ if (check) {
       const q = p !== '4' && fitVerdict(have, memNeed(m, '4')!) !== 'no'
       more = `<p>${k ? `About ${k} of these together would hold it. ` : ''}${q ? 'Compressed to 4 bits it would fit on this setup, with some loss of quality.' : ''}</p>`
     }
-    const speedText = t === null ? 'Memory speed is not verified for this machine, so speed is not estimated.' : { fast: 'Answers quickly for one person.', steady: 'Answers at a steady reading pace for one person.', slow: 'Answers slowly. Fine for overnight work, frustrating for chat.', unknown: '' }[w] + ` Up to about ${num(t, 0)} words per second for one person, a rough estimate.`
-    out.innerHTML = `<div class="ix-verdict ix-${v}"><b>${head}</b><p>${esc(m.name)} needs about ${gb(need)} including working memory. ${n > 1 ? `${n} ${esc(x.name)} together have` : `The ${esc(x.name)} has`} ${gb(have)}, ${ST[x.st.mem]}.</p>${more}<p>${v === 'no' ? '' : speedText}</p><p class="ix-note">An estimate from checked figures, not a measurement.${m.experts ? ' This model uses only some of its experts per word, which is why it can be faster than its size suggests.' : ''}</p></div>${ask(D.request.assessment, `Will ${m.name} run on ${n} ${x.name}, ${p === 'full' ? 'as released' : `compressed to ${p} bits`}. The page estimated ${head.toLowerCase()}, about ${gb(need)} needed and ${gb(have)} available.`, 'Ask us to confirm this')}`
+    const speedText = t === null ? 'Memory speed is not verified for this machine, so speed is not estimated.' : { fast: 'Answers quickly for one person.', steady: 'Answers at a steady reading pace for one person.', slow: 'Answers slowly. Fine for overnight work, frustrating for chat.', unknown: '' }[w] + ` Up to about ${num(t, 0)} output tokens per second for one person, a rough estimate.`
+    out.innerHTML = `<div class="ix-verdict ix-${v}"><b>${head}</b><p>${esc(m.name)} needs about ${gb(need)} including working memory. ${n > 1 ? `${n} ${esc(x.name)} together have` : `The ${esc(x.name)} has`} ${gb(have)}, ${ST[x.st.mem]}.</p>${more}<p>${v === 'no' ? '' : speedText}</p><p class="ix-note">An estimate from checked figures, not a measurement.${m.experts ? ' This model uses only some of its experts per token, which is why it can be faster than its size suggests.' : ''}</p></div>${ask(D.request.assessment, `Will ${m.name} run on ${n} ${x.name}, ${p === 'full' ? 'as released' : `compressed to ${p} bits`}. The page estimated ${head.toLowerCase()}, about ${gb(need)} needed and ${gb(have)} available.`, 'Ask us to confirm this')}`
   }
   check.addEventListener('change', draw); draw()
 }
@@ -52,13 +52,13 @@ if (cost) {
     out.innerHTML = `<div class="ix-scroll" tabindex="0" role="region" aria-label="Running cost"><table class="ix-table ix-cost"><thead><tr><th scope="col"></th>${rows.map(([l, ], i) => `<th scope="col">${l}<small>busy ${[10, 30, 70][i]} percent of the time</small></th>`).join('')}</tr></thead><tbody>
 ${line('Energy per month', r => `${num(r.kwhMonth, 0)} kWh`)}
 ${line('Electricity per month', r => money(r.costMonth))}
-${line('Words written per month', r => `${num(r.tokensMonth / 1e6, 1)} million`)}
-${line('Energy per million words', r => `${num(r.kwhPerMillion, 2)} kWh`)}
-${line('Electricity per million words', r => money(r.powerPerMillion))}
-${line('Machine and upkeep per million words', r => (base.hw || base.upkeep ? money(r.hwPerMillion) : 'Not entered'))}
-${line('Total per million words', r => money(r.totalPerMillion))}
-${base.api !== null ? line('A service for the same words, per year', r => `${money(r.apiYear)}<small>${r.cheaper === 'service' ? 'The service is cheaper at this use' : 'Owning is cheaper at this use'}</small>`) : ''}
-</tbody></table></div><p class="ix-note">Owning gets cheaper the busier the machine is. If your use is low, renting or a service may cost less, and we will tell you so.</p>${ask(D.request.costs, `Running cost check. ${base.watts} W busy, ${base.idle} W idle, ${base.hours} hours a day, ${base.tps} words per second, electricity ${base.price} per kWh, cooling ${base.pue}. At normal use the page estimated ${num(normal.kwhMonth, 0)} kWh a month and ${money(normal.powerPerMillion)} of electricity per million words.`, 'Send these numbers to us')}`
+${line('Output tokens per month', r => `${num(r.tokensMonth / 1e6, 1)} million`)}
+${line('Energy per million output tokens', r => `${num(r.kwhPerMillion, 2)} kWh`)}
+${line('Electricity per million output tokens', r => money(r.powerPerMillion))}
+${line('Machine and upkeep per million output tokens', r => (base.hw || base.upkeep ? money(r.hwPerMillion) : 'Not entered'))}
+${line('Total per million output tokens', r => money(r.totalPerMillion))}
+${base.api !== null ? line('A service for the same output tokens, per year', r => `${money(r.apiYear)}<small>${r.cheaper === 'service' ? 'The service is cheaper at this use' : 'Owning is cheaper at this use'}</small>`) : ''}
+</tbody></table></div><p class="ix-note">Owning gets cheaper the busier the machine is. If your use is low, renting or a service may cost less, and we will tell you so.</p>${ask(D.request.costs, `Running cost check. ${base.watts} W busy, ${base.idle} W idle, ${base.hours} hours a day, ${base.tps} output tokens per second, electricity ${base.price} per kWh, cooling ${base.pue}. At normal use the page estimated ${num(normal.kwhMonth, 0)} kWh a month and ${money(normal.powerPerMillion)} of electricity per million output tokens.`, 'Send these numbers to us')}`
   }
   cost.addEventListener('input', draw); draw()
 }

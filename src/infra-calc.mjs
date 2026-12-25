@@ -7,7 +7,7 @@ const finite = (...v) => v.every(x => typeof x === 'number' && Number.isFinite(x
 // watts      wall power while answering, idle wall power while waiting
 // hours      hours switched on per day, busy is the share of those hours spent answering (0 to 1)
 // pue        cooling and building overhead, 1 means none, 1.5 means half again for cooling
-// tps        words written per second while busy, counted as output tokens, all users together
+// tps        output tokens per second while busy, all users together
 // price      electricity price per kWh, hw the machine's cost, years of use, upkeep per year
 // api        optional, a service's price per million output tokens, for comparison
 export function runCost(i) {
@@ -54,7 +54,7 @@ export function memNeed(f, p = 'full') {
   return (weights * 1.2) / 1e9
 }
 
-// Share of the model used for each word. Mixture of experts models use only some experts at a time.
+// Share of the model used for each token. Mixture of experts models use only some experts at a time.
 // A rough figure that ignores shared layers, so it is used only for the speed ceiling.
 export const activeShare = f => (f?.experts ? Math.min(1, (f.experts.active / f.experts.total) * 1.6) : 1)
 
@@ -65,7 +65,7 @@ export function fitVerdict(haveGB, needGB) {
   return r <= 0.6 ? 'roomy' : r <= 0.9 ? 'tight' : 'no'
 }
 
-// Speed ceiling in words per second for one user. Each word reads the active part of the model once,
+// Speed ceiling in output tokens per second for one user. Each token reads the active part of the model once,
 // so memory speed divided by that size is the most it can do. Real speed is lower.
 export function speedCeiling(bwGBs, f, p = 'full') {
   const need = memNeed(f, p)
@@ -111,8 +111,8 @@ export const SETUP = {
 // Working memory for each conversation in progress, a rule of thumb stated on the page.
 // Real figures depend on the model and the length of the conversation.
 export const PER_CONVERSATION_GB = 1
-// Share of the speed ceiling reached in practice. Dense calibrated against our own measurement, about four fifths.
-// Mixture of experts models reach much less, so a cautious share is used.
+// Illustrative shares of the bandwidth-based speed ceiling, not measured guarantees.
+// A lower share is assumed for mixture of experts models.
 export const EFFICIENCY = { dense: 0.75, moe: 0.3 }
 export const realSpeed = (t, f) => (t === null || t === undefined ? null : t * (f?.experts ? EFFICIENCY.moe : EFFICIENCY.dense))
 

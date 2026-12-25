@@ -20,7 +20,7 @@ export const INTEL = {
     h: 'Memory decides what fits. Speed of memory decides how fast it answers',
     p: [
       'An AI model must sit in memory before it can work, like papers on a desk. A bigger desk holds a smarter model.',
-      'Fitting is not enough. Every word the model writes means reading through its memory again, so the speed of that memory sets how quickly answers appear. Two machines with the same memory can differ ten times in speed.',
+      'Fitting is not enough. Generating each token involves reading the active model weights again, so memory bandwidth is an important limit on how quickly answers appear. Two machines with the same memory can differ ten times in speed.',
       'Graphics cards have small but very fast memory. Unified memory computers have large but slower memory, so big models fit on a desk and answer more slowly. Data centre accelerators have both, and cost and power to match.',
     ],
   },
@@ -45,7 +45,7 @@ export const INTEL = {
     items: [
       'Model figures are read every day from each maker’s own release. Size and weight size count as checked twice when the file sizes agree with the count of numbers inside them.',
       'Machine figures count as checked twice when the maker and an independent page both state them near the product’s name. Otherwise they are the maker’s figure.',
-      'Fit and speed are estimates from memory size and memory speed. Speed is a ceiling, real use is slower. Measured results, when we have them, are labelled as measured.',
+      'Fit and speed are estimates from memory size and memory speed. The speed ceiling is estimated output tokens per second. Real use can be slower. Measured results are labelled separately.',
       'A source that cannot be read keeps its last checked value and date. Nothing is invented to fill a gap.',
     ],
   },
