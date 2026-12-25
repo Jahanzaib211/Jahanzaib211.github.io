@@ -98,7 +98,14 @@ def audit(root, origin):
         route = '/' + relative.as_posix()
         if route.endswith('/index.html'):
             route = route[:-len('index.html')]
-        pages[origin + route] = Page(path.read_text(encoding='utf-8'))
+        source = path.read_text(encoding='utf-8')
+        # Google Search Console verifies this root-level text asset by its exact
+        # filename and matching one-line token. It is not a marketing HTML page.
+        if (len(relative.parts) == 1
+                and re.fullmatch(r'google[0-9a-f]{16}\.html', relative.name)
+                and source.removesuffix('\n') == f'google-site-verification: {relative.name}'):
+            continue
+        pages[origin + route] = Page(source)
 
     if not pages:
         raise ValueError(f'No generated HTML pages found within {root}')
