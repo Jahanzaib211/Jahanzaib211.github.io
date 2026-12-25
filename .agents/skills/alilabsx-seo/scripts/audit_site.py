@@ -12,6 +12,7 @@ import sys
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from urllib.parse import unquote, urljoin, urlsplit
+from urllib.robotparser import RobotFileParser
 
 class Page(HTMLParser):
     def __init__(self, text):
@@ -21,6 +22,9 @@ class Page(HTMLParser):
         self.canon = []
         self.alt = collections.defaultdict(list)
         self.links = []
+        self.ids = collections.Counter()
+        self.main_links = []
+        self.in_main = False
         self.h1 = []
         self.title = []
         self.schema = []
@@ -30,6 +34,10 @@ class Page(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
+        if a.get('id'):
+            self.ids[a['id']] += 1
+        if tag == 'main':
+            self.in_main = True
         if tag == 'html':
             self.lang = a.get('lang', '')
         elif tag == 'meta':
@@ -43,6 +51,8 @@ class Page(HTMLParser):
                 self.alt[a['hreflang']].append(a.get('href', ''))
         elif tag == 'a' and a.get('href'):
             self.links.append(a['href'])
+            if self.in_main:
+                self.main_links.append(a['href'])
         elif tag in ('title', 'h1') or (tag == 'script' and a.get('type') == 'application/ld+json'):
             self.capture = (tag, [])
 
@@ -51,6 +61,8 @@ class Page(HTMLParser):
             self.capture[1].append(data)
 
     def handle_endtag(self, tag):
+        if tag == 'main':
+            self.in_main = False
         if self.capture and tag == self.capture[0]:
             value = ''.join(self.capture[1]).strip()
             {'title': self.title, 'h1': self.h1, 'script': self.schema}[tag].append(value)
@@ -109,19 +121,62 @@ def audit(root, origin):
     robots = root / 'robots.txt'
     if not robots.is_file():
         robots = root / 'public/robots.txt'
+    robot_rules = None
     if not robots.is_file():
         issue('missing-robots', origin + '/robots.txt', 'robots.txt not present')
-    elif origin + '/sitemap.xml' not in robots.read_text(encoding='utf-8'):
-        warn('robots-sitemap-reference', origin + '/robots.txt', 'No reference to production sitemap')
+    else:
+        robot_text = robots.read_text(encoding='utf-8')
+        if origin + '/sitemap.xml' not in robot_text:
+            warn('robots-sitemap-reference', origin + '/robots.txt', 'No reference to production sitemap')
+        robot_rules = RobotFileParser()
+        robot_rules.parse(robot_text.splitlines())
+        if re.search(r'(?im)^\s*(allow|disallow)\s*:\s*[^#\n]*[*$]', robot_text):
+            warn('robots-pattern-manual-review', origin + '/robots.txt', 'Wildcard or end-anchor directive requires engine-specific validation')
+
 
     titles = collections.defaultdict(list)
     descriptions = collections.defaultdict(list)
     inbound = collections.Counter()
+    page_graph = collections.defaultdict(set)
+    contextual = collections.defaultdict(set)
+    locale_names = {'ar': 'ar', 'ur': 'ur', 'zh': 'zh-Hans'}
+    families = collections.defaultdict(dict)
     for url, page in pages.items():
+        if page.noindex:
+            continue
+        path = urlsplit(url).path
+        pieces = path.split('/', 2)
+        if len(pieces) == 3 and pieces[1] in locale_names:
+            family = '/' + pieces[2]
+            expected_lang = locale_names[pieces[1]]
+        else:
+            family = path
+            expected_lang = 'en'
+        if page.lang != expected_lang:
+            issue('route-language-mismatch', url, f'Expected {expected_lang}, found {page.lang}')
+        families[family][expected_lang] = url
+    for family, members in families.items():
+        if len(members) < 2:
+            continue
+        expected = {lang: [url] for lang, url in members.items()}
+        if 'en' in members:
+            expected['x-default'] = [members['en']]
+        for url in members.values():
+            if dict(pages[url].alt) != expected:
+                issue('locale-family-incomplete', url, f'Expected all generated family alternates: {expected}')
+
+    for url, page in pages.items():
+        for ident, count in page.ids.items():
+            if count > 1:
+                warn('duplicate-html-id', url, ident)
         if page.noindex:
             if url in entries:
                 issue('noindex-in-sitemap', url, 'Noindex page is listed in sitemap')
             continue
+        if robot_rules:
+            for bot in ('Googlebot', 'bingbot'):
+                if not robot_rules.can_fetch(bot, url):
+                    issue('robots-blocks-public-page', url, bot)
         if url not in entries:
             issue('indexable-missing-sitemap', url, 'Indexable generated page not listed')
         if page.canon != [url]:
@@ -141,7 +196,9 @@ def audit(root, origin):
             warn('missing-jsonld', url, 'No JSON-LD block found')
         for raw in page.schema:
             try:
-                json.loads(raw)
+                graph = json.loads(raw)
+                if not graph:
+                    warn('empty-jsonld', url, 'Empty structured data')
             except json.JSONDecodeError as e:
                 issue('invalid-jsonld', url, str(e))
         if page.alt:
@@ -171,10 +228,28 @@ def audit(root, origin):
             if dest not in pages and dest + '/' in pages:
                 dest += '/'
             if dest in pages:
+                fragment = unquote(parsed.fragment)
+                if fragment and not fragment.startswith(':~:text=') and fragment not in pages[dest].ids:
+                    issue('broken-fragment', url, dest + '#' + fragment)
                 if dest != url:
                     inbound[dest] += 1
+                    if not pages[dest].noindex:
+                        page_graph[url].add(dest)
+                        if link in page.main_links:
+                            contextual[url].add(dest)
             elif path.endswith('/') or path.endswith('.html') or not pathlib.PurePosixPath(path).suffix:
                 issue('broken-page-link', url, dest)
+
+    reached = set()
+    stack = [origin + '/']
+    while stack:
+        dest = stack.pop()
+        if dest not in reached and dest in pages:
+            reached.add(dest)
+            stack.extend(page_graph[dest] - reached)
+    for url, page in pages.items():
+        if not page.noindex and url not in reached:
+            warn('unreachable-from-home', url, 'No crawlable HTML route from home')
 
     for url, rows in entries.items():
         if len(rows) != 1:
@@ -203,10 +278,12 @@ def audit(root, origin):
               for level, code, url, detail in sorted(findings)]
     return {'origin': origin, 'generated_pages': len(pages),
             'indexable_generated_pages': sum(not p.noindex for p in pages.values()),
-            'sitemap_urls': len(entries), 'errors': sum(x['severity']=='error' for x in output),
+            'sitemap_urls': len(entries), 'reachable_indexable_pages': len(reached),
+            'indexable_pages_with_contextual_links': sum(bool(contextual[url]) for url, p in pages.items() if not p.noindex),
+            'errors': sum(x['severity']=='error' for x in output),
             'warnings': sum(x['severity']=='warning' for x in output),
             'findings': output,
-            'limitations': 'Local HTML and sitemap only. Does not measure live HTTP status, actual search indexing, traffic, rankings, visual rendering, security or full schema eligibility.'}
+            'limitations': 'Local HTML, robots directives and sitemap only; locale clusters inferred from generated URLs, not source intent. Does not measure live HTTP status, actual search indexing, traffic, rankings, visual rendering, security or full schema eligibility.'}
 
 
 def main():
