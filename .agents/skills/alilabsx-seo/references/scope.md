@@ -1,6 +1,8 @@
 # Scope and measurement
 
-**Version 1.0 — 25 December 2026.** This is the initial reusable SEO delivery scope. Treat priority as a hypothesis until actual search and conversion data establish it. The strategy evolves with evidence; no search engine result or commercial outcome is guaranteed.
+**Version 2.0 — 25 December 2026.** This is the initial reusable SEO delivery scope. Treat priority as a hypothesis until actual search and conversion data establish it. The strategy evolves with evidence; no search engine result or commercial outcome is guaranteed.
+
+Apply the [proof-before-production protocol](operating-protocol.md) and [measurement specification](measurement.md) in every phase. The [initial validated backlog](initial-backlog.md) records specific verified work; the scope is not blanket authorization to publish.
 
 ## North star and positioning
 ALI LABS X builds customer-owned software, private AI and infrastructure. The primary objective is qualified inbound projects and private-demo enquiries from organizations seeking control of technology and data. Secondary objectives are discoverable engineering work, trustworthy brand identity and useful research. Retain the broader business software offering; private AI is an important theme, not the whole business.
