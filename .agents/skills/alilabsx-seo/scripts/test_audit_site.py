@@ -46,6 +46,35 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(report['warnings'], 0)
         self.assertEqual(report['indexable_generated_pages'], 2)
 
+    def test_exact_google_verification_file_is_not_a_page(self):
+        filename = 'google0123456789abcdef.html'
+        self.put(filename, f'google-site-verification: {filename}\n')
+        report = audit(self.root, ORIGIN)
+        self.assertEqual(report['errors'], 0)
+        self.assertEqual(report['warnings'], 0)
+        self.assertEqual(report['indexable_generated_pages'], 2)
+        self.sitemap(['/', '/contact/', '/' + filename])
+        self.assertIn('sitemap-target-missing', self.codes())
+
+    def test_google_like_files_are_still_audited(self):
+        filename = 'google0123456789abcdef.html'
+        for path, body in (
+            (filename, html(ORIGIN + '/' + filename, title='Genuine page')),
+            (filename, 'google-site-verification: googleffffffffffffffff.html'),
+            (filename, f'google-site-verification: {filename}\n<article>Extra HTML</article>'),
+            ('ar/' + filename, f'google-site-verification: {filename}'),
+            ('google-not-a-token.html', 'google-site-verification: google-not-a-token.html'),
+        ):
+            with self.subTest(path=path, body=body):
+                self.put(path, body)
+                report = audit(self.root, ORIGIN)
+                self.assertTrue(any(
+                    x['code'] == 'indexable-missing-sitemap'
+                    and x['url'] == ORIGIN + '/' + path
+                    for x in report['findings']
+                ))
+                (self.root / path).unlink()
+
     def test_missing_sitemap_target_and_excluded_page(self):
         self.sitemap(['/', '/missing/', '/client/'])
         self.assertTrue({'sitemap-target-missing', 'indexable-missing-sitemap', 'noindex-in-sitemap', 'private-indexability-regression'} <= self.codes())
