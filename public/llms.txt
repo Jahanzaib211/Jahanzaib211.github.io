@@ -8,7 +8,7 @@ ALI LABS X (PRIVATE) LIMITED is registered with the Securities and Exchange Comm
 
 - [Solutions](https://alilabsx.com/solutions/): Choose one. We build the solution as infrastructure that belongs to you.
 - [Services](https://alilabsx.com/services/): When nothing fits, we design and engineer a custom system around the way you work.
-- [Products](https://alilabsx.com/products/): Each began with a problem we wanted to understand properly. Explore the idea, then read the story of the solution we designed.
+- [Products](https://alilabsx.com/products/): Each began with a problem we wanted to understand properly. Explore the idea, then read the story of the solution we designed. The examples illustrate workflows, not live product runs.
 - [Approach](https://alilabsx.com/approach/): A disciplined path from problem to deployment
 - [Company](https://alilabsx.com/company/): A company built on established work.
 
@@ -25,12 +25,12 @@ ALI LABS X (PRIVATE) LIMITED is registered with the Securities and Exchange Comm
 
 Demonstrations are private and by request.
 
-- [NOVA BOTS](https://alilabsx.com/products/nova-bots.html): Give each bot a role, instructions and a model. They share chats and hand work to each other, under one human decision-maker.
-- [NOVA](https://alilabsx.com/products/nova.html): Watch an AI agent work through its own computer, with sub-agents, memory and a sandbox for each conversation.
-- [LOCO](https://alilabsx.com/products/loco.html): An open-source local inference lab. It checks that a model fits in GPU memory before loading it.
+- [NOVA BOTS](https://alilabsx.com/products/nova-bots.html): Give each bot a role, instructions and a model. They share chats and hand work to each other, with permissions set by people.
+- [NOVA](https://alilabsx.com/products/nova.html): Inspect an AI agent’s work through its own workspace, with sub-agents, memory and configurable sandboxing.
+- [LOCO](https://alilabsx.com/products/loco.html): An open-source local inference lab. It checks available GPU memory by default before admitting a model.
 - [STORELOOM](https://alilabsx.com/products/storeloom.html): Storefronts, product catalogs and order management in one platform for growing brands.
 - [ALX CRM](https://alilabsx.com/products/crm.html): Track every lead from first contact to a meeting, with one person on each lead and every change on record.
-- [DB STUDIO](https://alilabsx.com/products/db-studio.html): One studio for all your databases. See every database on a server, its tables and sizes, and query it without risk.
+- [DB STUDIO](https://alilabsx.com/products/db-studio.html): Explore a database catalog that groups tables and sizes by project, with read-only queries and limited results in the demonstration.
 - [VAULT](https://alilabsx.com/products/vault.html): Shared passwords and keys in a vault on your own server, where each person signs in on their own.
 - [ALPHA](https://alilabsx.com/products/alpha.html): An AI assistant built and branded as your own, running on your server, with shared chats, files and connected apps.
 - [AD STUDIO](https://alilabsx.com/products/ad-studio.html): Video and still ads made on your own machine, from a brief to a storyboard to a finished film, with a person approving each step.
