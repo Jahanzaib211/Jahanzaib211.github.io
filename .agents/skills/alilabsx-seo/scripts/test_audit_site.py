@@ -59,6 +59,16 @@ class AuditTests(unittest.TestCase):
                                      other=f'<link rel="alternate" hreflang="en" href="{ORIGIN}/"><link rel="alternate" hreflang="ar" href="{ORIGIN}/ar/">'))
         self.assertTrue({'hreflang-target-invalid', 'sitemap-hreflang-mismatch'} <= self.codes())
 
+    def test_robots_and_missing_entire_locale_cluster(self):
+        self.put('robots.txt', f'User-agent: *\nDisallow: /\nSitemap: {ORIGIN}/sitemap.xml')
+        self.put('ar/index.html', html(ORIGIN + '/ar/', 'Arabic', lang='ar'))
+        self.sitemap(['/', '/ar/', '/contact/'])
+        self.assertTrue({'robots-blocks-public-page', 'locale-family-incomplete'} <= self.codes())
+
+    def test_fragments(self):
+        self.put('contact/index.html', html(ORIGIN + '/contact/', 'Contact', links='<a id="good" href="#missing">Broken</a><i id="good"></i>'))
+        self.assertTrue({'broken-fragment', 'duplicate-html-id'} <= self.codes())
+
     def test_home_private_robots_regression(self):
         self.put('team/index.html', html(ORIGIN + '/team/', title='Team'))
         self.assertIn('private-indexability-regression', self.codes())
