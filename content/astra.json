@@ -30,8 +30,8 @@
     "Change the team size and see how a $725 monthly renewal adds up.",
     "See the CRM demo",
     "One run on a GeForce RTX 3060",
-    "33 words per second",
-    "We ran DeepSeek R1 Distill Qwen 14B for one user. Longer conversations pushed the card to its memory limit.",
+    "About 33 generated tokens per second",
+    "We ran one short 32-token completion with DeepSeek R1 Distill Qwen 14B. It is not a sustained or multi-user speed test.",
     "Read the test conditions"
   ],
   "ar": [
@@ -65,8 +65,8 @@
     "غيّر حجم الفريق وشاهد كيف تتغير فاتورة شهرية قدرها 725 دولاراً.",
     "جرّب نظام إدارة العملاء",
     "تجربة واحدة على GeForce RTX 3060",
-    "33 كلمة في الثانية",
-    "اختبرنا DeepSeek R1 Distill Qwen 14B لمستخدم واحد. وصلت الذاكرة إلى حدها مع المحادثات الطويلة.",
+    "نحو 33 توكنًا مولدًا في الثانية",
+    "اختبرنا DeepSeek R1 Distill Qwen 14B في توليد قصير من 32 توكنًا. هذه ليست نتيجة اختبار سرعة مستمرة أو لعدة مستخدمين.",
     "اقرأ تفاصيل الاختبار"
   ],
   "ur": [
@@ -100,8 +100,8 @@
     "ٹیم کا سائز بدل کر 725 ڈالر کے ماہانہ بل کا حساب دیکھیں۔",
     "سی آر ایم کا ڈیمو دیکھیں",
     "GeForce RTX 3060 پر ایک ٹیسٹ",
-    "فی سیکنڈ 33 الفاظ",
-    "ہم نے ایک صارف کے لیے DeepSeek R1 Distill Qwen 14B چلایا۔ لمبی گفتگو کے دوران میموری کی حد آ گئی۔",
+    "فی سیکنڈ تقریباً 33 آؤٹ پٹ ٹوکن",
+    "ہم نے DeepSeek R1 Distill Qwen 14B کی ایک مختصر 32 ٹوکن کی تکمیل آزمائی۔ یہ مسلسل یا متعدد صارفین کی رفتار کا ٹیسٹ نہیں ہے۔",
     "ٹیسٹ کی تفصیل پڑھیں"
   ],
   "zh": [
@@ -135,8 +135,8 @@
     "调整团队规模，查看每月725美元的续费如何变化。",
     "体验客户管理演示",
     "在 GeForce RTX 3060 上测试一次",
-    "每秒33个单词",
-    "我们用 DeepSeek R1 Distill Qwen 14B 测试了单用户场景。对话变长后显存达到上限。",
+    "每秒生成约33个词元",
+    "我们用 DeepSeek R1 Distill Qwen 14B 测试了一次32个词元的短输出。这不是持续运行或多用户速度测试。",
     "查看测试条件"
   ]
 }
