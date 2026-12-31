@@ -65,6 +65,7 @@ Demonstrations are private and by request.
 
 ## Insights
 
+- [What a local-first AI platform needs to prove](https://alilabsx.com/insights/local-first-ai-platform/): The story behind ALX AI Platform, from observing a Linux machine to building a permissioned, inspectable environment for private AI.
 - [What could your software cost over five years?](https://alilabsx.com/insights/what-a-company-pays-to-rent-software/): Compare the cost of renewing a subscription with the cost of switching. Start with the part of the bill you can actually cancel.
 - [What decides the cost of custom software](https://alilabsx.com/insights/custom-software-cost/): Custom software cost depends on scope, integrations, data and risk. See what moves the price, how to set a budget and how to compare quotes fairly.
 - [Build or buy software, a practical way to decide](https://alilabsx.com/insights/build-or-buy-software/): Custom software or off the shelf? Use five questions to decide when to buy, when to build and when to adapt a proven foundation.
