@@ -30,7 +30,7 @@ document.addEventListener('click', e => {
   const sol = a.dataset.lead === 'sol' ? Number(a.dataset.sol ?? document.querySelector<HTMLInputElement>('[name=sol]:checked')?.value ?? 0) : null
   import('./lead').then(m => m.openLead(sol === null ? a.dataset.lead! : 'Solution', sol, a)).catch(() => { if (!reloading) location.href = `${home}contact/` })
 })
-if (document.querySelector('#plan .cost-compare')) void import('./pricing')
+if (document.querySelector('#plan .cost-compare')) void import('./pricing').catch(() => {})
 
 for (const button of document.querySelectorAll<HTMLButtonElement>('.terminal button')) {
   const code = button.nextElementSibling as HTMLElement
