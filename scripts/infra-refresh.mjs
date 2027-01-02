@@ -140,8 +140,20 @@ export async function refresh(models, prev, today) {
     try {
       const r = await one(m, today)
       // A sudden change in size is more likely a fault than news. The last good value stays
-      if (old?.params && r.params && Math.abs(r.params - old.params) / old.params > 0.1) { notes.push(`${m.id} size jumped, kept the last value`); r.params = old.params; r.twice = [] }
-      for (const k of ['params', 'bytes', 'precision', 'license', 'released', 'context', 'experts']) if (r[k] === undefined && old?.[k] !== undefined) r[k] = old[k]
+      const retained = []
+      if (old?.params && r.params && Math.abs(r.params - old.params) / old.params > 0.1) {
+        notes.push(`${m.id} size jumped, kept the last value`)
+        r.params = old.params; r.twice = []; retained.push('params')
+      }
+      for (const k of ['params', 'bytes', 'precision', 'license', 'released', 'context', 'experts']) {
+        if (r[k] === undefined && old?.[k] !== undefined) { r[k] = old[k]; retained.push(k) }
+      }
+      // The public table has a single checked date for the entire row. If any value
+      // was retained rather than retrieved today, do not make it look newly checked.
+      if (retained.length) {
+        r.checked = old.checked
+        notes.push(`${m.id} retained ${retained.join(', ')}, kept its previous checked date`)
+      }
       next.models[m.id] = r
     } catch (e) {
       failed++; notes.push(`${m.id} ${e.message}, kept the last values`)
