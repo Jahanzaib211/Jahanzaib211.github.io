@@ -1,4 +1,5 @@
 import './style.css'
+import './studio.css'
 import { home, reloading } from './shell'
 import { startAssist } from './assist'
 import { startConsent } from './consent'
@@ -29,3 +30,22 @@ document.addEventListener('click', e => {
   const sol = a.dataset.lead === 'sol' ? Number(a.dataset.sol ?? document.querySelector<HTMLInputElement>('[name=sol]:checked')?.value ?? 0) : null
   import('./lead').then(m => m.openLead(sol === null ? a.dataset.lead! : 'Solution', sol, a)).catch(() => { if (!reloading) location.href = `${home}contact/` })
 })
+if (document.querySelector('#plan .cost-compare')) void import('./pricing').catch(() => {})
+
+for (const button of document.querySelectorAll<HTMLButtonElement>('.terminal button')) {
+  const code = button.nextElementSibling as HTMLElement
+  const label = button.textContent
+  let timer = 0
+  button.hidden = false
+  button.onclick = async () => {
+    clearTimeout(timer)
+    try {
+      await navigator.clipboard.writeText(code.textContent!)
+      button.textContent = button.dataset.copied!
+    } catch {
+      window.getSelection()?.selectAllChildren(code)
+      button.textContent = button.dataset.manual!
+    }
+    timer = window.setTimeout(() => button.textContent = label, 2500)
+  }
+}

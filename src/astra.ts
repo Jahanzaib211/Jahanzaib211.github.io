@@ -180,6 +180,9 @@ function showcase(anchor:HTMLElement) {
   anchor.after(band)
 }
 export function startAstra(){
+  const expand = () => { const target = document.getElementById(location.hash.slice(1)); if (target instanceof HTMLDetailsElement && target.closest(".capabilities")) target.open = true }
+  expand()
+  addEventListener("hashchange", expand)
   if(!document.querySelector('main'))return
   const open=guide()
   tools(open)

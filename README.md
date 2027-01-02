@@ -20,6 +20,8 @@ Without `CHROME`, the tests use an installed Google Chrome. `npm run ci` runs wh
 
 ## Documents
 
+- [ALX CLI R5 pilot and installation](docs/CLI-PILOT.md)
+
 - [Architecture](docs/ARCHITECTURE.md)
 - [Operations, publishing and undo](docs/OPERATIONS.md)
 - [Analytics and privacy](docs/PRIVACY.md)

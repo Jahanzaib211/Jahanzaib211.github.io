@@ -6,7 +6,7 @@ export function orbit(canvas: HTMLCanvasElement, paused: boolean) {
   const {cos, sin, PI} = Math
   const tau = PI * 2
   let frame = 0, last = 0, time = 0, visible = true, tilt = 0, target = 0
-  const palette = ['#0268ff','#19eaff','#69faff','#347aff','#7143ff','#ee5dbd','#ffae72','#ff6ca4','#5048ff','#0268ff']
+  const palette = ['#497aff','#27caff','#adfaff','#688bff','#705dff','#a991ff','#c3ecff','#58baff','#506bff','#0268ff']
   let seed = 23
   const rand = () => (seed = seed * 16807 % 2147483647) / 2147483647
   const stars = Array.from({length:380}, () => [rand(), rand(), rand()])
@@ -19,6 +19,21 @@ export function orbit(canvas: HTMLCanvasElement, paused: boolean) {
       c.fillStyle = 'rgba(180,224,255,'+(.12+k*.6)+')'
       c.fillRect(x*1000,y*1000,k*2.7,k*2.7)
     }
+    // A fan of graded light behind the filaments uses the same animation clock.
+    c.save()
+    c.translate(815 + 45*sin(time*.22),-40)
+    c.rotate(.44+tilt*.06)
+    c.globalCompositeOperation='lighter'
+    for(let i=0;i<8;i++){
+      c.rotate(.036)
+      const shaft=c.createLinearGradient(0,0,0,920)
+      shaft.addColorStop(0,'rgba(60,139,255,0)')
+      shaft.addColorStop(.36,'rgba(76,166,255,'+(.024+i%3*.012)+')')
+      shaft.addColorStop(1,'rgba(45,85,255,0)')
+      c.fillStyle=shaft
+      c.beginPath();c.moveTo(0,0);c.lineTo(-135-i*5,920);c.lineTo(130,920);c.fill()
+    }
+    c.restore()
     c.translate(500,498)
     c.rotate(-.56+tilt*.16)
     const light = c.createRadialGradient(0,0,60,0,0,495)
@@ -32,10 +47,10 @@ export function orbit(canvas: HTMLCanvasElement, paused: boolean) {
       c.strokeStyle='rgba(155,208,255,.19)'; c.stroke()
     }
     const turn=time*.28
-    const strands = 210
+    const strands = w < 900 ? 104 : 164
     const path = (u:number, v:number) => {
       const roll = v+2*u+turn
-      const radius = 277 + 107*cos(roll) + 22*sin(3*u+turn)
+      const radius = 285 + 102*cos(roll) + 34*sin(3*u+turn)
       const x=radius*cos(u), y=radius*sin(u), z=109*sin(roll)+68*sin(2*u-turn)
       const angle=.58+tilt*.28+.14*sin(turn)
       const depth=y*sin(angle)+z*cos(angle)
@@ -71,7 +86,7 @@ export function orbit(canvas: HTMLCanvasElement, paused: boolean) {
   function loop(now:number){
     frame=0
     if(!visible || paused || document.hidden || !ctx)return
-    if(now-last>=40){
+    if(now-last>=16){
       time+=Math.min(80,now-last)/1000; last=now
       tilt+=(target-tilt)*.12;draw(ctx)
     }

@@ -15,7 +15,7 @@ const test = (name, fn, gl) => { if (nth++ % PARTS === PART) run(name, t => gl &
 const DIST = resolve(process.env.DIST ?? 'dist'), TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.woff2': 'font/woff2' }
 let server, base, browser, missing = ''
 const LANGS = ['', 'ar/', 'ur/', 'zh/']
-const PAGES = globSync('**/*.html', { cwd: DIST }).filter(f => !f.startsWith('google'))
+const PAGES = globSync('**/*.html', { cwd: DIST }).filter(f => !f.startsWith('google') && !f.endsWith('services/index.html'))
 before(async () => {
   server = createServer((q, r) => {
     if (q.url === '/frame') { r.writeHead(200, { 'content-type': 'text/html' }); return r.end(`<iframe src="${base}" width="900" height="600"></iframe>`) }
@@ -47,9 +47,9 @@ const ready = p => p.waitForFunction(() => document.documentElement.classList.co
 const fontHolds = async (file) => { const f = Buffer.from(await decompress(readFileSync('public/assets/fonts/' + file))), out = new Set(); let off = 0
   for (let i = 0; i < f.readUInt16BE(4); i++) { const p = 12 + i * 16; if (f.toString('ascii', p, p + 4) === 'cmap') off = f.readUInt32BE(p + 8) }
   for (let i = 0; i < f.readUInt16BE(off + 2); i++) { const p = off + 4 + i * 8, o = off + f.readUInt32BE(p + 4), format = f.readUInt16BE(o)
-    if (format === 4) { const seg = f.readUInt16BE(o + 6) / 2, end = o + 14, start = end + 2 * seg + 2, delta = start + 2 * seg, range = delta + 2 * seg, glyphs = range + 2 * seg
+    if (format === 4) { const seg = f.readUInt16BE(o + 6) / 2, end = o + 14, start = end + 2 * seg + 2, delta = start + 2 * seg, range = delta + 2 * seg
       for (let s = 0; s < seg; s++) { const e = f.readUInt16BE(end + 2 * s), b = f.readUInt16BE(start + 2 * s), d = f.readInt16BE(delta + 2 * s), r = f.readUInt16BE(range + 2 * s); if (b > e) continue
-        for (let c = b; c <= e; c++) { const v = r === 0 ? (c + d) & 0xffff : f.readUInt16BE(glyphs + 2 * ((r >> 1) + (c - b))), g = v === 0 ? 0 : (v + d) & 0xffff; if (g !== 0) out.add(c) } } }
+        for (let c = b; c <= e; c++) { const v = r === 0 ? c : f.readUInt16BE(range + 2 * s + r + 2 * (c - b)), g = r !== 0 && v === 0 ? 0 : (v + d) & 0xffff; if (g !== 0) out.add(c) } } }
     else if (format === 12) { const groups = f.readUInt32BE(o + 12); for (let g = 0; g < groups; g++) { const q = o + 16 + 12 * g, b = f.readUInt32BE(q), e = f.readUInt32BE(q + 4), gid = f.readUInt32BE(q + 8); for (let c = b; c <= e; c++) if (gid + (c - b) !== 0) out.add(c) } } }
   return out }
 // The characters a font is allowed to serve, as src/style.css declares them
@@ -87,7 +87,7 @@ test('the model returns after the browser takes the graphics away, also through 
   await p.locator('header nav a[href="/insights/"]').click(); await p.waitForURL('**/insights/'); await p.goBack(); await p.waitForTimeout(2500); assert.ok(await ok(), 'after Back'); assert.deepEqual(p.errors, []); await p.context().close()
 }, true)
 test('without graphics every main page still shows the mark and no empty band', async () => {
-  for (const x of ['', 'products/', 'services/', 'company/']) {
+  for (const x of ['', 'products/', 'pricing/', 'company/']) {
     const p = await open(x, { w: 390, h: 844 }); await ready(p); await p.evaluate(() => document.getElementById('world').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()); await p.waitForTimeout(300)
     // Astra places the mobile headline before the artwork. Check both for empty space.
     const mark = p.locator('.flat, .a-sign').first()
@@ -153,16 +153,16 @@ test('Contact us works on the not found page and never locks scrolling', async (
   assert.deepEqual(p.errors, []); await p.context().close()
 })
 test('keyboard focus is visible on main buttons', async () => {
-  const p = await open('services/'), b = p.locator('header .btn'); const a = await b.screenshot(); await p.locator('.lang summary').focus(); await p.keyboard.press('Tab'); assert.ok(await b.evaluate(e => e === document.activeElement)); const c = await b.screenshot(); assert.notDeepEqual(a, c); await p.context().close()
+  const p = await open('pricing/'), b = p.locator('header .btn'); const a = await b.screenshot(); await p.locator('.lang summary').focus(); await p.keyboard.press('Tab'); assert.ok(await b.evaluate(e => e === document.activeElement)); const c = await b.screenshot(); assert.notDeepEqual(a, c); await p.context().close()
 })
 test('the keyboard reaches the privacy choice right after the skip link', async () => {
-  const p = await open('services/', { ask: true }); assert.ok(await p.evaluate(() => document.querySelector('.skip').nextElementSibling.matches('.consent'))); await p.context().close()
+  const p = await open('pricing/', { ask: true }); assert.ok(await p.evaluate(() => document.querySelector('.skip').nextElementSibling.matches('.consent'))); await p.context().close()
 })
 test('a wrong answer points to its message', async () => {
   const p = await open('products/'); await toStep(p, 1); await p.locator('.lead-nav .btn').click(); const s = p.locator('#l-story'); assert.equal(await s.getAttribute('aria-describedby'), 'lead-err'); assert.ok(await p.locator('#lead-err').textContent()); await s.fill('Now it is answered well.'); assert.equal(await s.getAttribute('aria-describedby'), null); await p.context().close()
 })
 test('the language menu is closed when Back returns to the page', async () => {
-  const p = await open('services/'); await p.locator('.lang summary').click(); await p.evaluate(() => dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }))); assert.equal(await p.locator('details.lang').evaluate(e => e.open), false); await p.context().close()
+  const p = await open('pricing/'); await p.locator('.lang summary').click(); await p.evaluate(() => dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }))); assert.equal(await p.locator('details.lang').evaluate(e => e.open), false); await p.context().close()
 })
 test('a restored deployment choice matches its explanation', async () => {
   const p = await open('approach/'); await p.evaluate(() => { document.querySelector('[value=airgap]').checked = true; dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })) })
@@ -228,16 +228,16 @@ test('a browser privacy signal is a rejection', async () => {
   const c = await browser.newContext(); await c.addInitScript(() => Object.defineProperty(navigator, 'globalPrivacyControl', { value: true })); await c.route(u => u.hostname !== '127.0.0.1', r => r.abort()); const p = await c.newPage(), h = await hits(p); await p.goto(base); await p.waitForTimeout(600); assert.equal(await p.locator('.consent').count(), 0); assert.equal(h.length, 0); await c.close()
 })
 test('the choice is offered in every language and fits small screens', async () => {
-  for (const l of LANGS) { const p = await open(l + 'services/', { ask: true, w: 360, h: 640 }), b = await p.locator('.consent').boundingBox(); assert.ok(b.x >= 0 && b.x + b.width <= 360 && b.y >= 0 && b.y + b.height <= 640, l + JSON.stringify(b)); await p.context().close() }
+  for (const l of LANGS) { const p = await open(l + 'pricing/', { ask: true, w: 360, h: 640 }), b = await p.locator('.consent').boundingBox(); assert.ok(b.x >= 0 && b.x + b.width <= 360 && b.y >= 0 && b.y + b.height <= 640, l + JSON.stringify(b)); await p.context().close() }
 })
 test('the consent bar never covers the main button of a page', async () => {
   const bad = []
-  for (const x of ['', 'services/', 'products/', 'ar/', 'ur/company/', 'zh/']) { const p = await open(x, { ask: true }); const b = await p.locator('.hero .btn').boundingBox(), c = await p.locator('.consent').boundingBox(); if (b.y + b.height > c.y) bad.push([x, b.y + b.height, c.y]); await p.context().close() }
+  for (const x of ['', 'pricing/', 'products/', 'ar/', 'ur/company/', 'zh/']) { const p = await open(x, { ask: true }); const b = await p.locator('.hero .btn').boundingBox(), c = await p.locator('.consent').boundingBox(); if (b.y + b.height > c.y) bad.push([x, b.y + b.height, c.y]); await p.context().close() }
   assert.deepEqual(bad, [])
 })
 for (const flat of [false, true]) test(`on a phone ${flat ? 'without 3D ' : ''}the privacy choice leaves the words and the main button free`, async () => {
   const bad = []
-  for (const [w, h] of [[360, 640], [360, 740], [390, 844], [412, 915]]) for (const x of ['', 'services/', 'solutions/', 'products/', 'products/nova.html', 'solutions/team-chat/', 'ar/', 'ar/services/', 'ur/', 'ur/company/', 'zh/']) {
+  for (const [w, h] of [[360, 640], [360, 740], [390, 844], [412, 915]]) for (const x of ['', 'pricing/', 'solutions/', 'products/', 'products/nova.html', 'solutions/team-chat/', 'ar/', 'ar/pricing/', 'ur/', 'ur/company/', 'zh/']) {
     const c = await browser.newContext({ viewport: { width: w, height: h } }); if (flat) await c.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null }); await c.route(u => u.hostname !== '127.0.0.1', r => r.abort()); const p = await c.newPage(); await p.goto(base + x); await p.locator('.consent').waitFor(); if (flat) await p.waitForFunction(() => document.documentElement.classList.contains('no3d'))
     const r = await p.evaluate(() => { const b = e => document.querySelector(e).getBoundingClientRect(), k = b('.consent'); return { title: b('h1').top - k.bottom, button: b('main .btn').top - k.bottom, top: k.top - b('header').bottom } }); if (r.title < 0 || r.button < 0 || r.top < 0) bad.push([w, h, x, r]); await c.close()
   }
@@ -277,7 +277,7 @@ test('another site cannot show the page in a frame', async () => {
 test('without 3D the main button is free and the mark sits beside the words', async () => {
   // In the Astra look the mark is held at the centre of its own picture, so the picture is what must sit beside the words
   const bad = []
-  for (const [w, h] of [[1440, 900], [1280, 720], [1024, 768]]) for (const x of ['', 'services/', 'ar/', 'ur/company/', 'zh/']) {
+  for (const [w, h] of [[1440, 900], [1280, 720], [1024, 768]]) for (const x of ['', 'pricing/', 'ar/', 'ur/company/', 'zh/']) {
     const c = await browser.newContext({ viewport: { width: w, height: h } }); await c.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, ...a) { return /webgl/.test(k) ? null : g.call(this, k, ...a) } }); await c.route(u => u.hostname !== '127.0.0.1', r => r.abort())
     const p = await c.newPage(); await p.goto(base + x); await p.waitForFunction(() => document.documentElement.classList.contains('no3d')); await p.locator('.consent').waitFor()
     const r = await p.evaluate(() => { const b = e => document.querySelector(e).getBoundingClientRect(), f = (document.querySelector('.flat') ?? document.querySelector('.a-orb')).getBoundingClientRect(), t = document.createRange(); t.selectNodeContents(document.querySelector('h1')); const q = t.getBoundingClientRect(); return { free: b('.hero .btn').bottom <= b('.consent').top, apart: f.left >= q.right - 1 || f.right <= q.left + 1, seen: f.width > 100 } })
@@ -291,7 +291,7 @@ test('every internal link and file exists, and the Chinese fonts still cover the
   assert.ok(n > 5000); assert.deepEqual([...bad], [])
   // The same text the subset script builds, so the same characters must be covered
   const zh = (await import('../content/pages-i18n.mjs')).default.zh
-  const corpus = [...new Set((readFileSync('content/zh.mjs', 'utf8') + readFileSync('content/solutions.mjs', 'utf8') + readFileSync('src/form.json', 'utf8') + readFileSync('content/consent.mjs', 'utf8') + readFileSync('content/nav.mjs', 'utf8') + readFileSync('content/privacy.part.html', 'utf8') + readFileSync('content/cookies.part.html', 'utf8') + JSON.stringify(zh) + JSON.stringify((await import('../content/products-more.mjs')).default.zh) + JSON.stringify((await import('../content/paths.mjs')).default.zh) + JSON.stringify(JSON.parse(readFileSync('content/astra.json', 'utf8')).zh) + '中文，。？！、').split(''))].filter(c => /[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]/.test(c))
+  const corpus = [...new Set((readFileSync('content/zh.mjs', 'utf8') + readFileSync('content/solutions.mjs', 'utf8') + readFileSync('src/form.json', 'utf8') + readFileSync('content/consent.mjs', 'utf8') + readFileSync('content/nav.mjs', 'utf8') + readFileSync('content/astra-v2.mjs', 'utf8') + readFileSync('content/cli.mjs', 'utf8') + readFileSync('content/privacy.part.html', 'utf8') + readFileSync('content/cookies.part.html', 'utf8') + JSON.stringify(zh) + JSON.stringify((await import('../content/products-more.mjs')).default.zh) + JSON.stringify((await import('../content/paths.mjs')).default.zh) + JSON.stringify(JSON.parse(readFileSync('content/astra.json', 'utf8')).zh) + '中文，。？！、').split(''))].filter(c => /[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]/.test(c))
   const main = await fontHolds('alx-chinese.woff2'), more = []
   for (const f of ['alx-chinese-more-400.woff2', 'alx-chinese-more-700.woff2']) more.push({ file: f, range: fontRange(f), holds: await fontHolds(f) })
   const missing = []
@@ -441,7 +441,7 @@ test('the header groups open one at a time, close on Escape and outside, and lea
   await via(p, '/ai-infrastructure-sourcing/#fit'); await p.waitForURL('**/ai-infrastructure-sourcing/#fit'); assert.equal(await p.locator('.dd-ai .dd-b').getAttribute('data-here'), '')
   for (const l of LANGS) { const h = readFileSync(join(DIST, l + 'index.html'), 'utf8').match(/<nav id="nav"[\s\S]*?<\/nav>/)[0]
     for (const x of ['/ai-infrastructure-intelligence/#checker', '/ai-infrastructure-sourcing/#fit', '/insights/']) assert.ok(h.includes(`href="${x}"`), `${l} ${x}`)
-    for (const k of ['solutions', 'services', 'products', 'approach', 'company']) assert.ok(h.includes(`href="/${l}${k}/"`), `${l} ${k}`) }
+    for (const k of ['solutions', 'pricing', 'products', 'approach', 'company']) assert.ok(h.includes(`href="/${l}${k}/"`), `${l} ${k}`) }
   assert.deepEqual(p.errors, []); await p.context().close()
 })
 
@@ -450,7 +450,7 @@ const LOOKS = ['classic', 'datahall', 'blueprint', 'light', 'astra']
 const lum = c => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 }); return 0.2126 * r + 0.7152 * g + 0.0722 * b }
 test('every look reads clearly, fits every screen and shows its own background', async () => {
   const bad = []
-  for (const look of LOOKS) for (const [x, w] of [['', 1440], ['ai-infrastructure-intelligence/', 1440], ['ar/services/', 390], ['zh/contact/', 1024], ['insights/', 390]]) {
+  for (const look of LOOKS) for (const [x, w] of [['', 1440], ['ai-infrastructure-intelligence/', 1440], ['ar/pricing/', 390], ['zh/contact/', 1024], ['insights/', 390]]) {
     const p = await open(`${x}?theme=${look}`, { w, h: 860 }); await p.waitForTimeout(400)
     const r = await p.evaluate(() => { const css = getComputedStyle(document.documentElement), body = getComputedStyle(document.body), bg = css.getPropertyValue('--ink').trim(), cv = document.createElement('canvas').getContext('2d'); cv.fillStyle = bg; cv.fillRect(0, 0, 1, 1); const d = cv.getImageData(0, 0, 1, 1).data
       return { theme: document.documentElement.dataset.theme, text: body.color, ink: `rgb(${d[0]},${d[1]},${d[2]})`, over: document.documentElement.scrollWidth - innerWidth, canvas: getComputedStyle(document.querySelector('.bg canvas')).display, glow: getComputedStyle(document.querySelector('.bg')).backgroundImage, orbit: !!document.querySelector('.a-silk') } })
@@ -462,7 +462,7 @@ test('every look reads clearly, fits every screen and shows its own background',
 })
 
 test('a preview look follows links, and the chosen look is the one ALX Ops saved', async () => {
-  const p = await open('?theme=blueprint'); await via(p, '/services/'); await p.waitForURL('**/services/?theme=blueprint'); assert.equal(await p.evaluate(() => document.documentElement.dataset.theme), 'blueprint')
+  const p = await open('?theme=blueprint'); await via(p, '/pricing/'); await p.waitForURL('**/pricing/?theme=blueprint'); assert.equal(await p.evaluate(() => document.documentElement.dataset.theme), 'blueprint')
   await p.goto(base + '?theme=nonsense'); const saved = JSON.parse(readFileSync('content/theme.json', 'utf8')).theme; assert.equal(await p.evaluate(() => document.documentElement.dataset.theme), saved)
   for (const f of PAGES.slice(0, 40)) assert.match(readFileSync(join(DIST, f), 'utf8'), new RegExp(`<html[^>]* data-theme="${saved}"`), f)
   await p.context().close()
@@ -580,7 +580,7 @@ test('product search keeps demo links, request context and a way back in every l
     await p.locator('#vault .demo-return').click()
     assert.equal(await search.inputValue(), query)
     await p.locator('.finder-search button').click()
-    assert.equal(await p.locator('#product-list li:visible').count(), 10)
+    assert.equal(await p.locator('#product-list li:visible').count(), 12)
     assert.ok(await search.evaluate(el => el === document.activeElement))
     assert.deepEqual(p.errors, [])
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
@@ -606,12 +606,12 @@ test('Astra tour reaches localized solutions and individual demos with keyboard 
     assert.ok(await opener.evaluate(b => b === document.activeElement))
     await opener.click()
     await options.nth(1).click()
-    assert.equal(await links.count(), 10)
+    assert.equal(await links.count(), 12)
     assert.ok(await dialog.locator('.journey-body').evaluate(el => el.scrollWidth <= el.clientWidth))
     await links.last().click()
-    await p.waitForURL('**/products/?theme=astra#alx-console')
+    await p.waitForURL('**/products/?theme=astra#alx-cli')
     assert.equal(await dialog.count(), 0)
-    await p.waitForFunction(() => document.getElementById('alx-console').getBoundingClientRect().top < innerHeight)
+    await p.waitForFunction(() => document.getElementById('alx-cli').getBoundingClientRect().top < innerHeight)
     assert.deepEqual(p.errors, [])
     await p.close()
   }
@@ -635,11 +635,82 @@ test('homepage product controls keep focus, localized destinations and the artwo
     assert.equal(await p.locator('.a-sign').getAttribute('src'), '/brand/nova-mark.svg')
     await demo.press('Home')
     await p.locator('.rail-prev').click()
-    assert.equal(await demo.getAttribute('href'), '/' + l + 'products/#alx-console')
+    assert.equal(await demo.getAttribute('href'), '/' + l + 'products/#alx-cli')
     await p.locator('.rail-next').click()
     assert.equal(await demo.getAttribute('href'), '/' + l + 'products/#nova-bots')
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     assert.deepEqual(p.errors, [])
     await p.close()
   }
+})
+
+test('legacy services addresses lead to the matching localized work section', async () => {
+  for (const l of LANGS) {
+    const p = await open(l+'services/')
+    await p.waitForURL(base+l+'products/#services')
+    assert.equal(await p.locator('#services details').count(),7)
+    await p.context().close()
+  }
+})
+test('pricing links carry product scope, comparison numbers stay local', async () => {
+  const p = await open('pricing/?product=nova#plan')
+  await p.waitForFunction(() => document.querySelector('#project').value === 'nova')
+  await p.locator('#plan input[type=checkbox]').first().check()
+  const fields = p.locator('#plan input[type=number]')
+  for (const [i,n] of ['200','1700','50'].entries()) await fields.nth(i).fill(n)
+  await p.selectOption('#years','3')
+  assert.deepEqual(await p.locator('.cost-results output').allTextContents(),['$7,200.00','$3,500.00'])
+  assert.match(await p.getAttribute('#quote','data-lead'), /NOVA.*Consulting/)
+  assert.doesNotMatch(await p.getAttribute('#quote','href'), /1700/)
+  await fields.first().fill('-1')
+  assert.equal(await p.locator('.cost-results output:visible').count(),0)
+  await p.context().close()
+})
+
+test('new work connects capability, preview, story and pricing', async () => {
+  const p = await open('products/#service-3')
+  await p.locator('#service-3[open] a[href="#alx-cli"]').click()
+  for (const key of ['alx-cli', 'exora']) {
+    await p.locator('#'+key+' [data-job]').first().click()
+    await p.locator('#'+key+' ol li').first().waitFor()
+    assert.equal(await p.locator('#'+key+' .work-context a').last().getAttribute('href'), '/pricing/?product='+key+'#plan')
+    assert.ok(await p.locator('#'+key+' a[href="/products/'+key+'.html"]').count())
+  }
+  assert.deepEqual(p.errors, [])
+  await p.context().close()
+})
+
+test('infrastructure offers verified localized R5 installation instructions', async () => {
+  for (const l of LANGS) {
+    const p = await open(l+'ai-infrastructure/cli/install/',{w:360,h:760})
+    const url = await p.locator('#install [download]').first().getAttribute('href')
+    const checksum = readFileSync(join(DIST,url+'.sha256'),'utf8').split(' ')[0]
+    assert.ok((await p.locator('.terminal code').first().textContent()).includes(checksum))
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    assert.equal(await p.locator('.terminal button:visible').count(),4)
+    await p.context().close()
+  }
+})
+
+test('the client CLI page requests a code explicitly and clears it on revoke', async () => {
+  const p = await browser.newPage()
+  const calls = []
+  await p.route(u => u.hostname !== '127.0.0.1', async route => {
+    const req = route.request(), path = new URL(req.url()).pathname
+    const headers = {'access-control-allow-origin':base.slice(0,-1),'access-control-allow-credentials':'true','access-control-allow-headers':'Content-Type, X-CSRF','access-control-allow-methods':'GET, POST, OPTIONS'}
+    if (req.method()==='OPTIONS') return route.fulfill({status:204,headers})
+    if (req.method()==='POST') calls.push([path,req.headers()['x-csrf']])
+    const json = path.endsWith('/me') ? {user:{name:'Pilot'},csrf:'fixture'} : path.endsWith('/code') ? {code:'a'.repeat(32)} : {}
+    await route.fulfill({headers,json})
+  })
+  await p.goto(base+'client/#/cli')
+  await p.locator('.pilot-code').waitFor({state:'attached'})
+  assert.deepEqual(calls,[])
+  await p.getByText('Get one-time code').click()
+  await p.getByText('a'.repeat(32)).waitFor()
+  await p.getByText('Revoke access').click()
+  await p.getByText(/has been revoked/).waitFor()
+  assert.equal(await p.locator('.pilot-code').textContent(),'')
+  assert.deepEqual(calls,[['/api/public/client/cli/code','fixture'],['/api/public/client/cli/revoke','fixture']])
+  await p.close()
 })

@@ -1,0 +1,103 @@
+/* Shared structure for the project brief and capability index, including alternate themes. */
+.cost,.capabilities{padding-block:clamp(54px,8vw,122px)}
+.cost-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,6vw,90px)}
+.cost-grid>div{min-width:0}
+.cost-grid h2,.capabilities h2{font-size:clamp(32px,3.6vw,54px);margin-bottom:30px}
+.cost p{font-size:16px;color:var(--soft);line-height:1.7;margin:22px 0}
+.cost label,.cost legend{display:block;font-size:16px;font-weight:500}
+.cost label{margin-top:16px}
+.cost fieldset{border:none;padding:0;margin:26px 0}
+.cost fieldset label{display:flex;align-items:center;gap:12px;min-height:46px;border-bottom:1px solid var(--line);margin:0;cursor:pointer}
+.cost fieldset label:has(:checked){color:var(--cyan)}
+.cost input[type=checkbox]{width:20px;height:20px;accent-color:var(--blue)}
+.cost select,.cost input[type=number]{display:block;font:inherit;font-size:17px;padding:13px;width:100%;margin-top:7px;border:1px solid var(--edge);border-radius:12px;color:inherit;background:var(--well)}
+.cost option{background:var(--well)}
+.cost-row{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.cost-results{margin:28px 0;padding-top:18px;border-top:1px solid var(--edge);font-variant-numeric:tabular-nums}
+.cost-results output{display:block;font-size:clamp(22px,2.5vw,38px);overflow-wrap:anywhere}
+.cost-results i{display:block;margin-block:10px 24px;height:7px;background:var(--cyan);transform-origin:left;border-radius:8px}
+.cost-results div+div i{background:var(--a-violet,var(--blue))}
+[dir=rtl] .cost-results i{transform-origin:right}
+.capabilities details{border-block-start:1px solid var(--line);scroll-margin-top:104px}
+.capabilities summary{display:flex;align-items:center;gap:clamp(14px,3vw,44px);cursor:pointer;padding-block:24px;font-size:clamp(20px,2.3vw,32px);font-weight:500;list-style:none}
+.capabilities summary::-webkit-details-marker{display:none}
+.capabilities summary:after{content:'+';margin-inline-start:auto;font-weight:300}
+.capabilities details[open] summary:after{content:'−'}
+.capabilities .ic{width:36px;height:36px;flex-shrink:0;color:currentColor}
+.capabilities p{max-width:56ch;line-height:1.7}
+.capabilities .row{margin:14px 0 30px}
+.capabilities a,.work-context a{display:inline-flex;align-items:center;gap:10px;min-height:44px;text-underline-offset:5px}
+.work-context{display:flex;gap:0 20px;flex-wrap:wrap;margin-top:14px;font-size:15px}
+.work-context a:last-child{color:var(--link);margin-inline-start:auto}
+#plan,#services{scroll-margin-top:78px}
+@media(max-width:820px){.cost-grid{grid-template-columns:minmax(0,1fr)}.cost-compare{border-top:1px solid var(--line);padding-top:42px}}
+@media(prefers-reduced-motion:no-preference){
+ .cost-results i{transition:transform .46s cubic-bezier(.2,.7,.2,1)}
+ .capabilities details[open]>:not(summary){animation:unfold .36s ease-out}
+ @keyframes unfold{from{opacity:.25;transform:translateY(-8px)}}
+}
+.scope-summary:not(:empty){display:block;border-inline-start:3px solid var(--cyan);padding-inline-start:18px;margin-block:24px;font-size:18px;line-height:1.6}
+.cost input:invalid{border-color:#ff9e9e}
+.cost-results [hidden]{display:none}
+
+/* ALX Infrastructure — local command reference */
+.cli-entry,.cli-head a{display:inline-flex;align-items:center;gap:12px;color:var(--link);font-weight:600;text-decoration:none;min-height:44px}
+.cli-entry{margin-bottom:14px}
+.cli-page{background:radial-gradient(ellipse 65% 480px at 84% 16%,#2354a72b,transparent),var(--ink);padding-bottom:clamp(50px,6vw,94px)}
+.cli-head,.cli-tail{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 0;border-bottom:1px solid var(--line)}
+.cli-head a:first-child{color:var(--text)}
+.cli-page p{color:var(--soft);line-height:1.68;max-width:60ch;font-size:clamp(16px,1.32vw,20px);margin:14px 0 24px}
+.cli-splash,.cli-grid,.cli-guide{display:grid;gap:clamp(32px,6vw,90px);grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.cli-splash{align-items:center;padding-block:clamp(48px,7vw,112px)}
+.cli-splash h1{font-size:clamp(56px,7.5vw,112px);text-align:match-parent}
+.cli-splash p{max-width:40ch}
+.cli-screen,.terminal{border-radius:20px;background:linear-gradient(145deg,#102448,#060d20 70%);box-shadow:inset 0 1px #a7deff30,0 16px 40px #0002;border:1px solid #8bc6ff54;color:#f7fbff}
+.cli-screen{padding:clamp(22px,3.3vw,52px);position:relative;overflow:hidden;box-shadow:inset 0 1px #b8e7ff50,0 24px 80px #002f8233;transform:perspective(1100px) rotateY(-7deg) rotateX(4deg)}
+.cli-screen:after{content:'';position:absolute;right:-20%;top:-170px;width:90%;height:340px;pointer-events:none;background:radial-gradient(ellipse,#348aff40,transparent 68%)}
+.cli-screen b{display:block;border-bottom:1px solid #8abfff42;padding-bottom:18px;font-weight:500;color:#9ed9ff}
+.cli-screen pre,.cli-screen span,.cli-page code,.terminal pre{font:500 clamp(14px,1.2vw,18px)/1.75 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.cli-screen pre{margin:22px 0 10px}
+.cli-screen div{display:flex;flex-wrap:wrap;gap:0 20px;color:#83efff}
+.cli-screen span:last-child:after{content:'';display:inline-block;width:.55em;height:1em;background:#98efff;vertical-align:middle;margin-left:10px}
+.cli-page #reference{border-top:1px solid var(--line);padding-block:clamp(34px,5vw,76px)}
+.cli-page h2{font-size:clamp(32px,3.3vw,48px);text-wrap:balance}
+.cli-grid{row-gap:28px;margin-top:38px}
+.cli-page :is(article,aside,section section) h2{font-size:clamp(23px,2vw,30px)}
+.cli-grid article{border-top:1px solid var(--line);padding-top:24px;display:flex;flex-direction:column;min-width:0}
+.cli-page :is(article,aside) code{display:block;color:var(--link);margin-top:auto}
+.cli-page :is(article,aside) code:before{content:'$ ';opacity:.7}
+.cli-tail{border-top:1px solid var(--line);border-bottom:0}
+.cli-tail p{margin-block:0;max-width:55ch}
+.cli-guide{grid-template-columns:minmax(0,2.3fr) minmax(0,1fr);padding-top:clamp(38px,5vw,84px)}
+.cli-guide aside{align-self:start;padding:24px;background:var(--panel);border-radius:18px}
+.cli-release h1{font-size:clamp(40px,5.2vw,76px);text-wrap:balance}
+.cli-release section{margin-top:40px}
+.terminal{margin-top:14px;box-shadow:none;border-radius:14px;padding:15px 22px 22px}
+.terminal button{background:none;border:0;color:#9aefff;font:inherit;cursor:pointer;padding:10px 0;min-height:44px}
+.terminal pre{margin:0;font-size:15px;direction:ltr;text-align:left}
+.terminal code{font-size:inherit}
+@media(prefers-reduced-motion:no-preference){
+ .cli-screen{animation:terminal-in .68s cubic-bezier(.2,.7,.2,1)}
+ .cli-screen span:last-child:after{animation:cursor-pulse .86s steps(2) 4}
+ @keyframes terminal-in{from{opacity:.2;translate:0 16px}}
+ @keyframes cursor-pulse{50%{opacity:0}}
+}
+@media(max-width:820px){
+ .cli-guide,.cli-grid,.cli-splash{grid-template-columns:minmax(0,1fr)}
+ .cli-screen{transform:none}
+ .cli-splash .row{margin-top:20px}
+ .cli-head{font-size:14px;gap:8px}
+ .terminal{padding:10px 14px 18px}
+}
+.cli-guide,.cli-release,.cli-release section{padding:0}
+.cli-guide{display:block;margin-top:clamp(36px,5vw,72px)}
+.cli-release section,.cli-guide aside{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:start;gap:8px clamp(22px,5vw,74px);border-top:1px solid var(--line);margin-top:32px;padding-block:28px 0}
+.cli-release section p,.cli-guide aside p{grid-column:1;margin:0}
+.cli-release section .terminal,.cli-guide aside code{grid-column:2;grid-row:1 / span 2;align-self:center;margin:0}
+.cli-guide aside{padding:26px;border:1px solid var(--line)}
+.cli-guide aside code{text-align:center}
+@media(max-width:820px){
+ .cli-release section,.cli-guide aside{display:block}
+ .cli-release section .terminal,.cli-guide aside code{margin-top:18px}
+ .cli-release section p,.cli-guide aside p{margin-top:10px}
+}

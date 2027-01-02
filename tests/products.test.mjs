@@ -20,7 +20,7 @@ for (const locale of ['', 'ar/', 'ur/', 'zh/']) test('Product scenes and stories
     }
     return form
   })
-  assert.equal(new Set(forms).size, 10)
+  assert.equal(new Set(forms).size, keys.length)
 })
 
 test('render requests coalesce, settle, and recover after a pause', async () => {
@@ -61,9 +61,12 @@ test('render requests coalesce, settle, and recover after a pause', async () => 
 
 // Reconciled public product claims. The catalog describes illustrative demos,
 // not customer deployments. Keep the factual limits aligned in every locale.
+// The header now groups Solutions and Our work, so the private demo wording is
+// checked where it is shown: the catalog heading and the request on every product.
 const claimCopy = {
   '': {
-    nav: 'Explore ten products through private demos',
+    demos: 'Product demos',
+    demo: 'Request a private demo',
     illustrative: 'The examples illustrate workflows, not live product runs.',
     nova: ['DeerFlow', 'MIT', 'commercial licence'],
     bots: ['DS Bot', 'Apache 2.0', 'permissions'],
@@ -72,7 +75,8 @@ const claimCopy = {
     forbidden: ['six views', 'Work is reviewed before it is delivered', 'Access is denied when a check cannot be completed', 'without risk', 'every write is refused'],
   },
   'ar/': {
-    nav: 'استكشف عشرة منتجات عبر عروض خاصة',
+    demos: 'عروض المنتجات',
+    demo: 'اطلب عرضا خاصا',
     illustrative: 'توضح الأمثلة سير العمل ولا تشغل المنتجات فعليا.',
     nova: ['DeerFlow', 'MIT', 'ترخيص تجاري'],
     bots: ['DS Bot', 'Apache 2.0', 'الصلاحيات'],
@@ -81,7 +85,8 @@ const claimCopy = {
     forbidden: ['ست واجهات', 'يراجع العمل قبل تسليمه', 'يرفض الوصول عندما يتعذر التحقق', 'دون مخاطرة', 'كل كتابة مرفوضة'],
   },
   'ur/': {
-    nav: 'نجی ڈیمو کے ذریعے دس مصنوعات دیکھیں',
+    demos: 'مصنوعات کے ڈیمو',
+    demo: 'نجی ڈیمو کی درخواست کریں',
     illustrative: 'یہ مثالیں کام کا طریقہ دکھاتی ہیں، مصنوعات کو براہ راست نہیں چلاتیں۔',
     nova: ['DeerFlow', 'MIT', 'تجارتی لائسنس'],
     bots: ['DS Bot', 'Apache 2.0', 'اجازتیں'],
@@ -90,7 +95,8 @@ const claimCopy = {
     forbidden: ['چھ منظروں', 'حوالے سے پہلے کام کا جائزہ', 'جانچ مکمل نہ ہو تو رسائی نہیں', 'بغیر خطرے', 'ہر لکھائی رد ہوتی ہے'],
   },
   'zh/': {
-    nav: '通过专属演示了解十款产品',
+    demos: '产品演示',
+    demo: '预约专属演示',
     illustrative: '示例用于说明工作流程，并非产品的实时运行。',
     nova: ['DeerFlow', 'MIT', '商业许可'],
     bots: ['DS Bot', 'Apache 2.0', '权限'],
@@ -102,7 +108,8 @@ const claimCopy = {
 for (const [locale, claims] of Object.entries(claimCopy)) test('Product claim scope ' + (locale || 'en'), () => {
   const read = path => readFileSync(locale + path, 'utf8')
   const list = read('products/index.html'), company = read('company/index.html')
-  assert.ok(list.includes(claims.nav), 'navigation says private demos')
+  assert.ok(list.includes(claims.demos), 'the catalog is headed as demos')
+  assert.ok(list.includes(claims.demo), 'every product is offered as a private demo')
   assert.ok(list.includes(claims.illustrative), 'scripted examples are labeled')
   for (const [page, phrases] of [['nova', claims.nova], ['nova-bots', claims.bots], ['loco', claims.loco], ['db-studio', claims.db]]) {
     const story = read('products/' + page + '.html')

@@ -124,9 +124,40 @@ async function sign(d: Doc): Promise<void> {
 }
 async function proof(d: Doc, where: HTMLElement): Promise<void> { try { const c = await api<SigningRecord>(`documents/${d.id}/signing-record`), x = h('dialog', { 'aria-label': 'Signing record' }, h('h2', {}, 'Signing record'), ...[['Document', c.title], ['Signed by', `${c.name}, ${c.email}`], ['Time, UTC', stamp(c.at, true)], ['Document downloaded', c.downloadedAt ? stamp(c.downloadedAt, true) : 'Not recorded'], ['Statement', c.statement], ['Fingerprint', c.sha256], ['Network address (may be unavailable)', c.ip], ['Browser', c.agent]].map(([a, b]) => h('p', {}, h('strong', {}, a + '  '), h('span', { class: 'mono' }, b))), c.wording && h('p', { class: 'mute' }, c.wording), h('p', { class: 'mute' }, 'Keep this record. You can ask us for a copy at any time.'), h('button', { class: 'btn', onclick: () => x.close() }, 'Close')) as HTMLDialogElement; x.addEventListener('close', () => x.remove()); root.append(x); x.showModal() } catch (x) { say(x, where) } }
 const V: Record<string, (id?: string) => Promise<Page>> = {
+  async cli() {
+    const status = h('p', { role:'status', class:'mute' })
+    const value = h('code', {class:'pilot-code', dir:'ltr'})
+    let timer = 0
+    const action = (title:string, path:string) => h('button', { class: path === 'code' ? 'btn' : 'quiet', onclick: async () => {
+      const buttons = panel.querySelectorAll('button')
+      buttons.forEach(b => b.disabled = true)
+      value.textContent = ''
+      clearTimeout(timer)
+      status.textContent = 'Contacting ALX…'
+      try {
+        const response = await api<{code?:string}>('cli/'+path, {})
+        if (path === 'code') {
+          if (!response.code || !/^[A-Za-z0-9_-]{32}$/.test(response.code)) throw new Error('The CLI service is unavailable.')
+          value.textContent = response.code
+          status.textContent = 'Paste this code into your terminal within five minutes. Never share it.'
+          timer = window.setTimeout(() => {
+            value.textContent = ''
+            status.textContent = 'Code expired. Request another if needed.'
+          },300000)
+        } else status.textContent = 'Access from this session has been revoked.'
+      } catch (error) { status.textContent = reason(error) }
+      finally { buttons.forEach(b => b.disabled = false) }
+    } },title)
+    const panel = card('Authorize the pilot',
+      none('Run alx-r5 platform in a terminal. Each approved launch records your account, the release and time. The launcher does not send command arguments or machine inventory.'),
+      none('Access lasts up to one hour and ends on sign out. A new code replaces this session’s previous grant.'),
+      h('div',{class:'row'}, action('Get one-time code','code'),action('Revoke access','revoke')),value,status)
+    return ['ALX CLI',card('Linux R5 preview',none('For Debian-based Linux on x86-64 with glibc 2.39 or later. Protected system commands need a matching local ALX service.'),
+      h('div',{class:'row'},h('a',{class:'btn',href:'/downloads/alx-cli-r5_0.1.0~r5_amd64.deb',download:'alx-cli-r5_0.1.0~r5_amd64.deb'},'Download for Linux'),h('a',{href:'/ai-infrastructure/cli/install/'},'Installation guide'))),panel]
+  },
   async ''() { const o = await api<Overview>('overview'), todo = [...o.documents.filter(d => d.status === 'awaiting').map(docRow), ...o.projects.flatMap(p => p.milestones.filter(m => m.status === 'review').map(m => h('div', { class: 'row' }, h('div', {}, h('strong', {}, m.title), h('p', { class: 'mute' }, p.name)), h('a', { class: 'btn', href: '#/projects/' + p.id }, 'Review'))))]
     const n = (t: string, v: number, l: string) => h('a', { class: 'card', href: l }, h('span', { class: 'mute' }, t), h('div', { class: 'big' }, String(v)))
-    return ['Welcome, ' + me!.user.name, h('div', { class: 'grid' }, n('Projects', o.projects.filter(p => p.stage !== 'closed').length, '#/projects'), n('To sign', o.documents.filter(d => d.status === 'awaiting').length, '#/documents'), n('Invoices due', o.invoices.filter(i => i.status === 'due').length, '#/invoices'), n('Open conversations', o.threads.filter(t => t.status !== 'closed').length, '#/messages')), card('Waiting for you', ...(todo.length ? todo : [none('Nothing is waiting for you.')])), card('Latest progress', ...(o.projects.flatMap(p => p.updates.slice(0, 3).map(u => ({ ...u, p }))).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 6).map(u => h('div', { class: 'row' }, h('div', {}, h('p', {}, u.text), h('p', { class: 'mute' }, `${u.p.name}, ${when(u.at)}`)))))), me!.user.password === false && card('Set a password', h('p', {}, 'Signing a document and accepting a milestone ask for your password.'), h('a', { class: 'btn', href: '#/security' }, 'Set it now')), !me!.user.totpOn && card('Protect your account', h('p', {}, 'Two-step sign-in is off.'), h('a', { class: 'btn', href: '#/security' }, 'Turn it on'))] },
+    return ['Welcome, ' + me!.user.name, h('a',{class:'pilot-access',href:'#/cli'},h('img',{src:'/brand/alx-cli-mark.svg',width:42,height:42,alt:''}),h('strong',{},'ALX CLI'),h('span',{},'Download and sign in ↗')), h('div', { class: 'grid' }, n('Projects', o.projects.filter(p => p.stage !== 'closed').length, '#/projects'), n('To sign', o.documents.filter(d => d.status === 'awaiting').length, '#/documents'), n('Invoices due', o.invoices.filter(i => i.status === 'due').length, '#/invoices'), n('Open conversations', o.threads.filter(t => t.status !== 'closed').length, '#/messages')), card('Waiting for you', ...(todo.length ? todo : [none('Nothing is waiting for you.')])), card('Latest progress', ...(o.projects.flatMap(p => p.updates.slice(0, 3).map(u => ({ ...u, p }))).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 6).map(u => h('div', { class: 'row' }, h('div', {}, h('p', {}, u.text), h('p', { class: 'mute' }, `${u.p.name}, ${when(u.at)}`)))))), me!.user.password === false && card('Set a password', h('p', {}, 'Signing a document and accepting a milestone ask for your password.'), h('a', { class: 'btn', href: '#/security' }, 'Set it now')), !me!.user.totpOn && card('Protect your account', h('p', {}, 'Two-step sign-in is off.'), h('a', { class: 'btn', href: '#/security' }, 'Turn it on'))] },
   async projects(id) { if (id) { const p = await api<Project>('projects/' + id), steps = ['discover', 'architect', 'engineer', 'deploy', 'validate', 'enable']
       return [p.name, card('', h('p', {}, p.summary), h('p', { class: 'mute' }, 'Stage ', h('strong', {}, p.stage), steps.includes(p.stage) ? `, ${steps.indexOf(p.stage) + 1} of ${steps.length}` : ''), h('progress', { max: 100, value: p.progress, 'aria-label': 'Accepted milestones' }), h('p', { class: 'mute' }, `${p.progress}% of milestones accepted`), p.previewUrl && h('a', { class: 'btn', href: p.previewUrl, target: '_blank', rel: 'noopener noreferrer' }, 'Watch the live build')), card('Milestones', ...(p.milestones.length ? p.milestones.map(m => h('div', { class: 'row' }, h('div', {}, h('strong', {}, m.title), h('p', { class: 'mute' }, m.acceptedAt ? `Accepted by ${m.acceptedBy}, ${when(m.acceptedAt)}` : when(m.due))), h('div', { class: 'acts' }, pill(m.status), m.status === 'review' && me!.user.role === 'owner' && h('button', { class: 'btn', onclick: () => modal('Accept ' + m.title, [h('p', {}, me!.accept), ...field('Password', 'password', { type: 'password', autocomplete: 'current-password' })], 'Accept', async v => { await api(`milestones/${m.id}/accept`, { password: v.password }); refresh() }) }, 'Accept')))) : [none('No milestones yet.')])), card('Progress', ...(p.updates.length ? p.updates.map(u => h('div', { class: 'row' }, h('div', {}, h('p', {}, u.text), h('p', { class: 'mute' }, when(u.at))))) : [none('No updates yet.')])), card('Ask about this project', ask(p.id))] }
     const o = await api<Overview>('overview'); return ['Projects', h('div', { class: 'grid' }, ...o.projects.map(p => h('a', { class: 'card', href: '#/projects/' + p.id }, h('h2', {}, p.name), pill(p.stage), h('p', { class: 'mute' }, p.summary), h('progress', { max: 100, value: p.progress, 'aria-label': 'Progress' })))), !o.projects.length && none('No projects yet.')] },
@@ -143,11 +174,11 @@ async function draw(quiet?: boolean): Promise<void> {
   const mine = ++drawn, [, page = '', id] = location.hash.split('/'), view = Object.hasOwn(V, page) ? V[page] : V['']
   let out: Page; try { out = await view(id) } catch (x) { if (!me || quiet) return; out = ['Not available', none(reason(x))] }
   if (mine !== drawn || !me) return
-  const [title, ...kids] = out, items: [string, string][] = [['', 'Overview'], ['projects', 'Projects'], ['documents', 'Documents'], ['invoices', 'Invoices'], ['messages', 'Messages'], ['services', 'Systems'], ['security', 'Security']]
+  const [title, ...kids] = out, items: [string, string][] = [['', 'Overview'], ['cli','ALX CLI'], ['projects', 'Projects'], ['documents', 'Documents'], ['invoices', 'Invoices'], ['messages', 'Messages'], ['services', 'Systems'], ['security', 'Security']]
   const head = h('h1', { tabindex: '-1' }, title)
   root.replaceChildren(h('div', { class: 'bar' }, h('nav', { 'aria-label': 'Client space' }, ...items.map(([k, t]) => h('a', { href: '#/' + k, 'aria-current': page === k ? 'page' : null }, t))), h('button', { class: 'quiet', onclick: async () => { try { await api('logout', {}) } catch (x) { if (!me) return; notice = reason(x); root.querySelector('.view')?.prepend(h('p', { class: 'err', role: 'alert' }, notice)); return } notice = ''; me = null; history.replaceState(null, '', location.pathname); gate() } }, 'Sign out')), h('section', { class: 'view' }, head, notice && h('p', { class: 'err', role: 'alert' }, notice), ...kids.filter((k): k is HTMLElement => Boolean(k))))
   document.title = title + ', ALI LABS X'; if (!quiet) head.focus({ preventScroll: true })
-  clearInterval(poll); poll = setInterval(() => { const a = document.activeElement; if (!document.hidden && !document.querySelector('dialog[open]') && !(a && /INPUT|TEXTAREA/.test(a.tagName)) && ![...root.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input,textarea')].some(x => x.value)) draw(true) }, 20000)
+  clearInterval(poll); if (page === 'cli') return; poll = setInterval(() => { const a = document.activeElement; if (!document.hidden && !document.querySelector('dialog[open]') && !(a && /INPUT|TEXTAREA/.test(a.tagName)) && ![...root.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input,textarea')].some(x => x.value)) draw(true) }, 20000)
 }
 // A hash that is not a join token ends the invitation
 addEventListener('hashchange', () => { const t = tokenOf(location.hash); if (t) { invite = t; me = null; history.replaceState(null, '', location.pathname) } else invite = ''; draw() })

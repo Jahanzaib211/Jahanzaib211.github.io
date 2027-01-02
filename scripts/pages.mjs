@@ -1,3 +1,6 @@
+import {cliPage, cli, deb} from '../content/cli.mjs'
+import {createHash} from 'node:crypto'
+import { copy, pricing, examples } from '../content/astra-v2.mjs'
 import { subjects, reading, demoAction } from '../content/reading.mjs'
 import paths, { tasks, finder } from '../content/paths.mjs'
 // Builds every page in every language from content/*.mjs
@@ -18,7 +21,7 @@ import MX, { MORE, NAMES, FORMS } from '../content/products-more.mjs'
 const THEME = (() => { try { const v = JSON.parse(readFileSync('content/theme.json', 'utf8')).theme; return THEMES.includes(v) ? v : 'classic' } catch { return 'classic' } })()
 const L = ['en', 'ar', 'ur', 'zh'], T = {}
 for (const l of L) { const t = T[l] = (await import(`../content/${l}.mjs`)).default; Object.assign(t.p, MX[l].p); Object.assign(t.st, MX[l].st); t.js = { ...t.js, px: MX[l].px }; t.founder = { ...t.founder, fh: MX[l].fh, f: [...t.founder.f.slice(0, 4), ...MX[l].f] } }
-// The first four keep their place, the six added later follow
+// The first four keep their place, the later products follow
 const P = ['nova-bots', 'nova', 'loco', 'storeloom', ...MORE], N = { 'nova-bots': 'NOVA BOTS', nova: 'NOVA', loco: 'LOCO', storeloom: 'STORELOOM', ...NAMES }
 const FORM = { 'nova-bots': 'bots', nova: 'nova', loco: 'loco', storeloom: 'storeloom', ...FORMS }
 const VISIT = { 'nova-bots': 'https://bots.alilabsx.com/', nova: 'https://nova.alilabsx.com/' }
@@ -28,6 +31,8 @@ const root = l => (l === 'en' ? '/' : `/${l}/`), H = 'https://alilabsx.com', mai
 const API = apiOrigin(process.env.VITE_LEAD_API)
 const esc = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 const ic = (body, c = '') => `<svg class="ic${c ? ' ' + c : ''}" viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`
+const digest = createHash('sha256').update(readFileSync('public/downloads/'+deb)).digest('hex')
+if (readFileSync('public/downloads/'+deb+'.sha256','utf8').trim() !== digest+'  '+deb) throw new Error('CLI checksum mismatch')
 const ORG = { '@type': 'Organization', '@id': H + '/#org', name: 'ALI LABS X', legalName: 'ALI LABS X (PRIVATE) LIMITED', url: H + '/', logo: H + '/brand/alx-mark.svg', email: 'Jahanzaib@alilabsx.com', telephone: '+923066422442', contactPoint: { '@type': 'ContactPoint', contactType: 'sales', telephone: '+923066422442', email: 'Jahanzaib@alilabsx.com', availableLanguage: ['en', 'ar', 'ur', 'zh'] }, sameAs: ['https://github.com/Ali-Labs-X'], foundingDate: '2026-11-18', founder: { '@type': 'Person', name: 'Jahanzaib Ali Ashraf', jobTitle: 'Founder and CEO', sameAs: ['https://www.linkedin.com/in/jahanzaib-ali-labsx', 'https://github.com/Jahanzaib211'] }, address: { '@type': 'PostalAddress', addressLocality: 'Lahore', addressRegion: 'Punjab', addressCountry: 'PK' } }
 const ORGS = { en: 'Home', ar: 'الرئيسية', ur: 'صفحہ اول', zh: '首页' }
 const graph = (l, url, title, desc, crumbs, extra) => JSON.stringify({ '@context': 'https://schema.org', '@graph': [ORG, { '@type': 'WebSite', '@id': H + '/#site', url: H + '/', name: 'ALI LABS X', publisher: { '@id': H + '/#org' }, inLanguage: ['en', 'ar', 'ur', 'zh-Hans'] }, { '@type': 'WebPage', '@id': url, url, name: title, description: desc, inLanguage: l === 'zh' ? 'zh-Hans' : l, isPartOf: { '@id': H + '/#site' }, about: { '@id': H + '/#org' } }, ...extra, ...(crumbs.length > 1 ? [{ '@type': 'BreadcrumbList', itemListElement: crumbs.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) }] : [])] }).replace(/</g, '\\u003c')
@@ -36,16 +41,17 @@ function menu(l, r, here) {
   const t = T[l], n = MENU[l], en = l === 'en' ? '' : ' hreflang="en"', cur = k => (here === k ? ' aria-current="page"' : '')
   const group = (id, label, on, body) => `<div class="dd dd-${id}"><button type="button" class="dd-b" aria-expanded="false" aria-controls="dd-${id}"${on ? ' data-here' : ''}>${label}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button><div class="dd-p" id="dd-${id}">${body}</div></div>`
   const list = items => `<ul class="dd-list">${items.map(([k, label, note]) => `<li><a href="${r}${k}/"${cur(k)}><b>${label}</b><span>${note}</span></a></li>`).join('')}</ul>`
-  const ai = `<div class="mega">${AI_LINKS.map(([h, links]) => `<div class="mega-col"><p class="mega-h">${n[h]}</p><ul>${links.map(([k, href]) => `<li><a href="${href}"${en}>${n[k]}</a></li>`).join('')}</ul></div>`).join('')}<div class="mega-cta"><b>${n.start}</b><p>${n.startP}</p><a class="mega-go" href="/ai-infrastructure-sourcing/#fit"${en}>${n.startB}</a></div></div>`
+  const ai = `<div class="mega">${AI_LINKS.map(([h, links]) => `<div class="mega-col"><p class="mega-h">${n[h]}</p><ul>${links.map(([k, href]) => `<li><a href="${href}"${en}>${n[k]}</a></li>`).join('')}</ul></div>`).join('')}<div class="mega-cta"><a class="cli-entry" href="${r}ai-infrastructure/cli/"><img width="32" height="32" alt="" src="/brand/alx-cli-mark.svg">ALX CLI ↗</a><b>${n.start}</b><p>${n.startP}</p><a class="mega-go" href="/ai-infrastructure-sourcing/#fit"${en}>${n.startB}</a></div></div>`
   const [demo,cost,contact,all] = SHORTCUTS[l]
   const work = `<div class="work-map"><div>
-    ${list([['solutions', t.nav[0], n.sol], ['services', t.nav[1], n.svc], ['products', t.nav[2], n.prod]])}
+    ${list([['solutions', t.nav[0], n.sol], ['products', copy[l][0], n.svc]])}
     <a class="work-cost" href="/open-numbers/#calculator"${en}>${cost}</a>
     </div><div class="work-products"><a href="${r}products/#directory"><b>${demo}</b></a>
     <ul>${P.map(k=>`<li><a href="${r}products/#${k}"><img src="/brand/${k}-mark.svg" alt="" width="28" height="28"><span dir="ltr">${N[k]}</span></a></li>`).join('')}</ul>
     <a class="all-products" href="${r}products/">${all}</a></div></div>`
-  return group('work', n.work, ['solutions', 'services', 'products'].includes(here), work)
-    + group('ai', n.ai, here === 'infra', ai)
+  return group('work', copy[l][0], ['solutions', 'products'].includes(here), work)
+    + `<a href="${r}pricing/"${cur('pricing')}>${copy[l][1]}</a>`
+    + group('ai',  n.ai, here === 'infra', ai)
     + `<a href="/insights/"${en}${cur('insights')}>${UI[l].ins}</a>`
     + group('firm', n.firm, ['approach', 'company'].includes(here), list([['approach', t.nav[3], n.appr], ['company', t.nav[4], n.comp]]).replace('</ul>', `<li><a href="${r}contact/"><b>${t.contact}</b><span>${contact}</span></a></li><li><a class="firm-client" href="/client/"${en}><b>${t.client}</b></a></li><li><a href="/team/"${en}${cur('team')}><b lang="en">Team sign-in</b><span lang="en">Staff tools and resources</span></a></li></ul>`))
 }
@@ -93,10 +99,11 @@ ${d3 && main.includes('class="wrap story-page"') ? '<script src="/story-layout.j
 <nav id="nav" aria-label="${t.menu}">${menu(l, r, here)}<a class="client-in" href="/client/"${l === 'en' ? '' : ' hreflang="en"'}${client && !team ? ' aria-current="page"' : ''}>${t.client}</a><details class="lang"><summary aria-label="${t.lang}">${t.name}</summary><div>${L.map(x => `<a href="${other(x)}" lang="${x}" dir="${T[x].dir}"${x === l ? ' aria-current="true"' : ''}>${T[x].name}</a>`).join('')}</div></details><a class="btn" href="${mail('Project enquiry')}" data-lead="">${t.contact}</a></nav>
 </div></header>
 ${main}
-<footer><div class="wrap f-top"><div class="f-brand"><a class="logo" href="${r}" aria-label="ALI LABS X"><img src="/brand/alx-mark.svg" alt="" width="74" height="34"><span dir="ltr">ALI LABS X<small>(PRIVATE) LIMITED</small></span></a><p>${t.desc}</p><a class="btn" href="${mail('Project enquiry')}" data-lead="">${t.start}</a><a class="f-mail" dir="ltr" href="mailto:Jahanzaib@alilabsx.com">Jahanzaib@alilabsx.com</a></div>
-<nav class="f-sol" aria-label="${t.nav[0]}"><b>${t.nav[0]}</b><div>${t.sol.map((x, i) => `<a href="${r}solutions/${SLUGS[i]}/">${x[1]}</a>`).join('')}</div></nav>
+<footer><div class="wrap f-brand"><a class="logo" href="${r}" aria-label="ALI LABS X"><img src="/brand/alx-mark.svg" alt="" width="74" height="34"><span dir="ltr">ALI LABS X<small>(PRIVATE) LIMITED</small></span></a><p>${t.desc}</p><a class="btn" href="${mail('Project enquiry')}" data-lead="">${t.start}</a><a class="f-mail" dir="ltr" href="mailto:Jahanzaib@alilabsx.com">Jahanzaib@alilabsx.com</a></div>
+<div class="wrap f-top"><nav class="f-sol" aria-label="${t.nav[0]}"><b>${t.nav[0]}</b><div>${t.sol.map((x, i) => `<a href="${r}solutions/${SLUGS[i]}/">${x[1]}</a>`).join('')}</div></nav>
 <nav aria-label="${t.nav[2]}"><b>${t.nav[2]}</b><div>${P.map(k => `<a dir="ltr"${home ? ` data-task="${tasks[k][l]}"` : ''} href="${r}products/${k}.html">${N[k]}</a>`).join('')}</div></nav>
-<nav aria-label="${t.nav[4]}"><b>${t.nav[4]}</b><div><a href="${r}company/">${t.nav[4]}</a><a href="${r}services/">${t.nav[1]}</a><a href="${r}approach/">${t.nav[3]}</a><a href="/insights/"${en}>${UI[l].ins}</a><a href="/ai-infrastructure-intelligence/"${en}>${UI[l].ai}</a><a href="/investors/"${en}>${UI[l].inv}</a>${['enterprise', 'careers', 'contact'].map((k, i) => `<a href="${r}${k}/">${t.foot[i]}</a>`).join('')}<a href="/client/"${en}>${t.client}</a><a href="/team/" lang="en">Team sign-in</a><a href="/open-numbers/" lang="en">Open numbers</a></div></nav>
+<nav class="f-company" aria-label="${t.nav[4]}"><b>${t.nav[4]}</b><div><a href="${r}company/">${t.nav[4]}</a><a href="${r}products/#services">${t.nav[1]}</a><a href="${r}pricing/">${copy[l][1]}</a><a href="${r}approach/">${t.nav[3]}</a><a href="/insights/"${en}>${UI[l].ins}</a><a href="/ai-infrastructure-intelligence/"${en}>${UI[l].ai}</a><a href="/investors/"${en}>${UI[l].inv}</a>${['enterprise', 'careers', 'contact'].map((k, i) => `<a href="${r}${k}/">${t.foot[i]}</a>`).join('')}</div></nav>
+<nav class="f-access" aria-label="ALX"><b>ALX</b><div><a href="${r}ai-infrastructure/cli/">ALX CLI</a><a href="${r}ai-infrastructure/cli/install/">${cli[l][0]}</a><a href="/client/"${en}>${t.client}</a><a href="/team/" lang="en">Team sign-in</a><a href="/open-numbers/" lang="en">Open numbers</a></div></nav>
 <nav aria-label="${t.foot[5]}"><b>${t.foot[5]}</b><div><a href="${r}privacy.html">${t.priv}</a><a href="${r}terms.html">${t.terms}</a><a href="${r}cookies/">${t.foot[4]}</a><a href="${r}security/">${t.foot[3]}</a>${client ? '' : `<button type="button" data-consent>${CO[l].open}</button>`}</div></nav></div>
 <div class="wrap f-base"><p><span dir="ltr">&copy; 2026 ALI LABS X (PRIVATE) LIMITED</span><span>${t.ft}</span></p><nav aria-label="${t.lang}">${L.map(x => `<a href="${other(x)}" lang="${x}"${x === l ? ' aria-current="true"' : ''}>${T[x].name}</a>`).join('')}</nav><nav aria-label="GitHub, LinkedIn"><a href="https://github.com/Ali-Labs-X">GitHub</a><a href="https://www.linkedin.com/in/jahanzaib-ali-labsx">LinkedIn</a></nav></div></footer>
 ${noindex ? '' : `<aside aria-label="WhatsApp"><a class="wa" href="${WA(t)}" target="_blank" rel="noopener" aria-label="${t.wa}">${WI}</a></aside>`}
@@ -122,26 +129,38 @@ const WI = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4a12 12 0 0
 const ICON = [
   '<path d="M4 6h14v9H10l-4 4v-4H4zM14 18v3h8l4 4v-4h2v-9h-6"/>', '<path d="M5 7h22v20H5zM5 13h22M11 4v6M21 4v6M12 20l3 3 6-6"/>', '<path d="M16 8c-3-2-7-2-11-1v18c4-1 8-1 11 1 3-2 7-2 11-1V7c-4-1-8-1-11 1zM16 8v18"/>', '<path d="M4 8h9l3 4h12v14H4zM13 19h6M16 16v6"/>', '<circle cx="12" cy="11" r="5"/><path d="M3 27c0-6 4-9 9-9s9 3 9 9M21 7a5 5 0 0 1 0 8M24 19c3 1 5 4 5 8"/>', '<path d="M5 18v-3a11 11 0 0 1 22 0v3M5 17h5v8H5zM22 17h5v8h-5zM24 25c0 3-3 4-7 4"/>', '<path d="M4 5h7v22H4zM13 5h7v14h-7zM22 5h7v9h-7z"/>', '<path d="M4 27h24M7 27V17M14 27V10M21 27v-7M27 27V5"/>', '<path d="M26 12A11 11 0 0 0 6 11M6 20a11 11 0 0 0 20 1M26 5v7h-7M6 27v-7h7"/>', '<path d="M3 9h17v14H3zM20 14l9-5v14l-9-5"/>', '<circle cx="11" cy="16" r="6"/><path d="M17 16h12v5M24 16v4"/>', '<path d="M16 3l11 4v8c0 7-5 12-11 14C10 27 5 22 5 15V7zM16 10l1.500 4.500L22 16l-4.500 1.500L16 22l-1.500-4.500L10 16l4.500-1.500z"/>', '<path d="M4 12l3-8h18l3 8M4 12c0 4 6 4 6 0 0 4 6 4 6 0 0 4 6 4 6 0 0 4 6 4 6 0M6 16v12h20V16M13 28v-8h6v8"/>', '<path d="M3 17h6l3-9 6 17 4-12 2 4h5"/>']
 for (const l of L) {
-  const t = T[l], r = root(l), dir = '.' + r; mkdirSync(dir + 'products', { recursive: true })
+  const c = copy[l], t = T[l], r = root(l), dir = '.' + r; mkdirSync(dir + 'products', { recursive: true })
   const scene = (id, form, side, inner, cls = '') => `<section ${id ? `id="${id}" ` : ''}class="scene ${side < 0 ? 'right ' : ''}${cls}" data-form="${form}" data-side="${side}"><div class="wrap">${inner}</div></section>\n`
   const fo = t.founder, ORDER = P
   const open = '<canvas id="world" aria-hidden="true"></canvas>\n<main id="main">\n'
   const close = scene('contact', 'logo', 0, `<h2>${t.enH}</h2><p class="lead">${t.enP}</p><div class="row mid"><a class="btn" href="${mail('Project enquiry')}" data-lead="">${t.lead.open}</a><a class="link" dir="ltr" href="mailto:Jahanzaib@alilabsx.com">Jahanzaib@alilabsx.com</a></div><a class="wa-line" href="${WA(t)}" target="_blank" rel="noopener">${WI}<span>${t.wa}</span><b dir="ltr">+92 306 6422442</b></a>`, 'end') + '</main>'
-  const at5 = ['solutions', 'services', 'products', 'approach', 'company']
-  const put = (k, title, desc, m, extra = []) => { mkdirSync(`${dir}${k}`, { recursive: true }); writeFileSync(`${dir}${k}/index.html`, page(l, `${k}/`, t.seo.ti[at5.indexOf(k) + 1], desc, open + m + close, { d3: true, here: k, img: `${l}-${k}.jpg`, extra })) }
+  const at5 = ['solutions', 'pricing', 'products', 'approach', 'company']
+  const put = (k, title, desc, m, extra = []) => { mkdirSync(`${dir}${k}`, { recursive: true }); writeFileSync(`${dir}${k}/index.html`, page(l, `${k}/`, ['products','pricing'].includes(k) ? title + ' · ALI LABS X' : t.seo.ti[at5.indexOf(k) + 1], desc, open + m + close, { d3: true, here: k, img: `${l}-${k}.jpg`, extra })) }
   const two = `<section class="light solid"><div class="wrap two">${t.two.map(x => `<div><h2>${x[0]}</h2><p>${x[1]}</p></div>`).join('')}</div></section>\n`
-  const hero = (form, h, d, go, label) => `<section class="hero" data-form="${form}" data-side="1"><div class="wrap"><div class="h-text"><img class="flat" src="/brand/alx-mark.svg" alt="" width="1452" height="665"><h1>${h}</h1><p>${d}</p><div class="row"><a class="btn" href="${mail('Project enquiry')}" data-lead="">${t.start}</a><a class="link" href="${go}">${label}</a></div></div></div></section>\n`
+  const hero = (form, h, d, go, label, extraLink = '') => `<section class="hero" data-form="${form}" data-side="1"><div class="wrap"><div class="h-text"><img class="flat" src="/brand/alx-mark.svg" alt="" width="1452" height="665"><h1>${h}</h1><p>${d}</p><div class="row"><a class="btn" href="${mail('Project enquiry')}" data-lead="">${t.start}</a><a class="link" href="${go}">${label}</a>${extraLink}</div></div></div></section>\n`
   // Home
   let m = `<section class="hero" data-demo-label="${demoAction[l]}" data-story-label="${t.tale}" data-form="logo" data-side="1"><div class="wrap"><img class="flat" src="/brand/alx-mark.svg" alt="" width="1452" height="665"><h1>${t.h1}</h1><p>${t.hero}</p><div class="row"><a class="btn" href="${mail('Project enquiry')}" data-lead="">${t.start}</a><a class="link" href="${r}solutions/">${t.disc}</a></div></div></section>\n`
   const [question, ...intents] = paths[l]
   m += `<section class="client-paths" aria-labelledby="choose-path"><div class="wrap"><h2 id="choose-path">${question}</h2><ul>${[r+'solutions/#solutions', r+'products/#directory', '/open-numbers/#on-calc'].map((url,i) => `<li><a href="${url}"${i===2 && l!=='en' ? ' hreflang="en"' : ''}><span>${intents[i]}${i===2 && l!=='en' ? ' <small lang="en">English</small>' : ''}</span>${ic(IC.arrow[0], 'go')}</a></li>`).join('')}</ul></div></section>\n`
   t.story.forEach((s, i) => { m += scene('', ['build', 'own', 'innovate'][i], i === 1 ? -1 : 1, `<div class="say-big"><h2>${s[0]}</h2><p>${s[1]}</p></div>`) })
-  m += `<section class="dark solid ways"><div class="wrap"><ul>${[['solutions', t.solP], ['services', t.two[1][1]], ['products', t.prP], ['approach', t.apH], ['company', fo.ch]].map(([k, d], i) => `<li><a href="${r}${k}/">${ic(IC.nav[i])}<b>${t.nav[['solutions', 'services', 'products', 'approach', 'company'].indexOf(k)]}</b><span>${d}</span>${ic(IC.arrow[0], 'go')}</a></li>`).join('')}</ul></div></section>\n`
+  m += `<section class="dark solid ways"><div class="wrap"><ul>${[['solutions', t.solP], ['pricing', c[3]], ['products', t.prP], ['approach', t.apH], ['company', fo.ch]].map(([k, d], i) => `<li><a href="${r}${k}/">${ic(IC.nav[i])}<b>${k === 'pricing' ? c[1] : k === 'products' ? c[0] : t.nav[i]}</b><span>${d}</span>${ic(IC.arrow[0], 'go')}</a></li>`).join('')}</ul></div></section>\n`
   writeFileSync(dir + 'index.html', page(l, '', t.seo.ti[0], t.desc, open + m + close, { home: true, d3: true, img: `${l}-home.jpg` }))
   // Solutions
   put('solutions', t.nav[0], t.seo.de[0], hero('onprem', t.solH, t.two[0][1], '#solutions', t.more) + scene('solutions', 'desk', 1.3, `<div class="panel wide"><h2>${t.solP}</h2><select class="solution-select" aria-label="${t.nav[0]}">${t.sol.map(([name],i) => `<option value="${i}">${name}</option>`).join('')}</select><fieldset class="sols"><legend class="vh">${t.nav[0]}</legend>${t.sol.map((s, i) => `<label class="sol"${i ? '' : ' data-pin'}><input type="radio" name="sol" value="${i}" data-m="${mail(T.en.sol[i][1])}" data-u="${r}solutions/${SLUGS[i]}/"${i ? '' : ' checked'}><span><svg viewBox="0 0 32 32" aria-hidden="true">${ICON[i]}</svg><em>${s[0]}</em><b>${s[1]}</b></span></label>`).join('')}</fieldset><div class="sol-go"><a id="sol-read" class="link" href="${r}solutions/${SLUGS[0]}/">${UI[l].read}</a><a id="sol-ask" class="btn" data-lead="sol" href="${mail(T.en.sol[0][1])}">${t.solAsk}</a></div></div>`) + two)
-  // Services
-  put('services', t.nav[1], t.seo.de[1], hero('innovate', t.seo.sv, t.coP, '#services', t.more) + `<section id="services" class="dark solid"><div class="wrap"><h2 class="vh">${t.nav[1]}</h2><div class="services">${t.svc.map((x, i) => `<div>${ic(IC.svc[i])}<h3>${x[0]}</h3><p>${x[1]}</p></div>`).join('')}</div></div></section>\n` + two, t.svc.map(x => ({ '@type': 'Service', name: x[0], description: x[1], provider: { '@id': H + '/#org' } })))
+  for (const setup of [false,true]) {
+    const path = 'ai-infrastructure/cli/' + (setup ? 'install/' : '')
+    mkdirSync(dir+path,{recursive:true})
+    writeFileSync(dir+path+'index.html', page(l,path,(setup ? cli[l][0] : 'ALX CLI')+' · ALI LABS X',setup ? cli[l][2] : t.p['alx-cli'],cliPage(l,r,digest,setup),{here:'infra',img:l+'-alx-cli.jpg'}))
+  }
+  // Static hosting keeps the old address as a direct, script-free redirect.
+  mkdirSync(dir + 'services', {recursive:true})
+  writeFileSync(dir + 'services/index.html', `<!doctype html><html lang="${l}" dir="${t.dir}"><meta charset="utf-8"><meta name="robots" content="noindex"><title>${c[0]}</title><link rel="canonical" href="${H}${r}products/"><meta http-equiv="refresh" content="0;url=${r}products/#services"><a href="${r}products/#services">${c[29]}</a></html>`)
+  const capabilities = `<section id="services" class="solid dark capabilities"><div class="wrap"><h2>${c[29]}</h2>
+    ${t.svc.map(([title,desc],i)=>`<details id="service-${i}"><summary>${ic(IC.svc[i])}${title}</summary><p>${desc}</p>
+    <div class="row">${examples[i].map(k=>`<a href="#${k}" dir="ltr"><img src="/brand/${k}-mark.svg" width="32" height="32" alt="">${N[k]}</a>`).join('')}
+    <a href="${r}pricing/#plan">${c[30]}</a></div></details>`).join('')}</div></section>`
+  const related = k => `<div class="work-context">${k === 'alx-cli' ? `<a href="${r}ai-infrastructure/cli/">ALX CLI ↗</a><a href="${r}ai-infrastructure/cli/install/">${cli[l][0]}</a>` : ''}${examples.map((keys,i)=>keys.includes(k) ? `<a href="${r}products/#service-${i}">${t.svc[i][0]}</a>` : '').join('')}<a href="${r}pricing/?product=${k}#plan">${c[1]}</a></div>`
+  put('pricing', c[1], c[3], hero('investment', c[2], c[3], '#plan', c[4]) + pricing(c, Object.fromEntries(P.map(k=>[k,N[k]])), mail('Pricing')))
   // Products
   const [search, clear, empty] = finder[l]
   const directory = `<nav id="directory" class="product-index" aria-label="${t.nav[2]}">
@@ -158,7 +177,7 @@ for (const l of L) {
       <ul id="product-list">${P.map(k => `<li><a href="#${k}"><img src="/brand/${k}-mark.svg" width="36" height="36" alt=""><b dir="ltr">${N[k]}</b><span>${tasks[k][l]}</span>${ic(IC.arrow[0], 'go')}</a></li>`).join('')}</ul>
     </div>
   </nav>`
-  put('products', t.nav[2], t.prP, hero('marks', t.prH, t.prP, '#directory', SHORTCUTS[l][3]) + directory + P.map((k, i) => scene(k, FORM[k], i % 2 ? 1 : -1, `<div class="panel"><a class="demo-return" href="#directory">${ic(IC.arrow[0])}${SHORTCUTS[l][0]}</a><h2 class="p-name"><img src="/brand/${k}-mark.svg" alt="" width="54" height="54"><span dir="ltr">${N[k]}</span></h2><p>${t.p[k]}</p>${demo(k, t)}<div class="row"><a class="btn" href="${mail(N[k] + ' private demo request')}" data-demo-name="${N[k]}" data-lead="${N[k]} private demo">${t.demo}</a><a class="link" href="${r}products/${k}.html">${t.tale}</a>${VISIT[k] ? `<a class="link" href="${VISIT[k]}" target="_blank" rel="noopener">${t.visit}</a>` : ''}</div></div>`)).join(''))
+  put('products', c[0], t.prP, hero('marks', c[0], t.prP, '#directory', c[28], `<a class="link" href="#services">${c[29]}</a>`) + directory + capabilities + P.map((k, i) => scene(k, FORM[k], i % 2 ? 1 : -1, `<div class="panel"><a class="demo-return" href="#directory">${ic(IC.arrow[0])}${SHORTCUTS[l][0]}</a><h2 class="p-name"><img src="/brand/${k}-mark.svg" alt="" width="54" height="54"><span dir="ltr">${N[k]}</span></h2><p>${t.p[k]}</p>${demo(k, t)}${related(k)}<div class="row"><a class="btn" href="${mail(N[k] + ' private demo request')}" data-demo-name="${N[k]}" data-lead="${N[k]} private demo">${t.demo}</a><a class="link" href="${r}products/${k}.html">${t.tale}</a>${VISIT[k] ? `<a class="link" href="${VISIT[k]}" target="_blank" rel="noopener">${t.visit}</a>` : ''}</div></div>`)).join('') + two, t.svc.map(x => ({ '@type':'Service', name:x[0], description:x[1], provider:{'@id':H+'/#org'} })))
   // Approach
   put('approach', t.nav[3], `${t.story[0][1]} ${t.infP}`, hero('build', t.apH, t.story[0][1], '#approach', t.more) + `<section id="approach" class="dark solid"><div class="wrap"><ol class="steps">${t.ap.map((x, i) => `<li>${ic(IC.ap[i])}<b>${x[0]}</b>${x[1]}</li>`).join('')}</ol></div></section>\n` + scene('infrastructure', 'onprem', -1, `<div class="panel"><h2>${t.infH}</h2><p>${t.infP}</p><fieldset class="seg"><legend class="vh">${t.infP}</legend>${['cloud', 'onprem', 'airgap'].map(k => `<label><input type="radio" name="deploy" value="${k}"${k === 'onprem' ? ' checked' : ''}><span>${t.inf[k][0]}</span></label>`).join('')}</fieldset><p id="deploy-out" class="out" aria-live="polite">${t.inf.onprem[1]}</p></div>`))
   // Company
@@ -167,10 +186,10 @@ for (const l of L) {
     const s = t.st[k], nx = P[(i + 1) % P.length], title = t.pt.replace('{n}', N[k])
     writeFileSync(`${dir}products/${k}.html`, page(l, `products/${k}.html`, title, `${s[0]} ${t.p[k]}`, `<canvas id="world" aria-hidden="true"></canvas>
 <main id="main"><article class="wrap story-page" data-product="${FORM[k]}"><div class="story-col">
-<section class="story-top" data-form="${FORM[k]}" data-side="1"><img src="/brand/${k}-mark.svg" alt="" width="256" height="256"><h1 dir="ltr">${N[k]}</h1><p>${s[0]}</p><a class="link try-product" href="${r}products/#${k}">${demoAction[l]} · <b dir="ltr">${N[k]}</b></a></section>
+<section class="story-top" data-form="${FORM[k]}" data-side="1"><img src="/brand/${k}-mark.svg" alt="" width="256" height="256"><h1 dir="ltr">${N[k]}</h1><p>${s[0]}</p>${k === 'alx-cli' ? `<a class="btn" href="${r}ai-infrastructure/cli/install/">${cli[l][0]}</a>` : ''}<a class="link try-product" href="${r}products/#${k}">${demoAction[l]} · <b dir="ltr">${N[k]}</b></a></section>
 ${[0, 1, 2].map(n => `<section class="chapter" data-ch="${n}"><h2>${t.ch[n]}</h2><p>${s[n + 1]}</p></section>`).join('\n')}
 <section class="chapter" data-ch="3"><h2>${t.ch[3]}</h2><ul>${s[4].map(x => `<li>${x}</li>`).join('')}</ul>${CODE[k] ? `<p><a class="link" href="${CODE[k]}">${t.src}</a></p>` : ''}</section>
-<div class="next"><a class="btn" href="${mail(N[k] + ' private demo request')}" data-demo-name="${N[k]}" data-lead="${N[k]} private demo">${t.demo}</a>${VISIT[k] ? `<a class="link" href="${VISIT[k]}" target="_blank" rel="noopener">${t.visit}</a>` : ''}<a class="link" href="${r}products/${nx}.html">${t.next.replace('{n}', N[nx])}</a></div></div></article></main>`, { d3: true, here: 'products', img: `${l}-${k}.jpg`, extra: CODE[k] ? [{ '@type': 'SoftwareSourceCode', name: N[k], description: t.p[k], codeRepository: CODE[k], author: { '@id': H + '/#org' } }] : [] }))
+${related(k)}<div class="next"><a class="btn" href="${mail(N[k] + ' private demo request')}" data-demo-name="${N[k]}" data-lead="${N[k]} private demo">${t.demo}</a>${VISIT[k] ? `<a class="link" href="${VISIT[k]}" target="_blank" rel="noopener">${t.visit}</a>` : ''}<a class="link" href="${r}products/${nx}.html">${t.next.replace('{n}', N[nx])}</a></div></div></article></main>`, { d3: true, here: 'products', img: `${l}-${k}.jpg`, extra: CODE[k] ? [{ '@type': 'SoftwareSourceCode', name: N[k], description: t.p[k], codeRepository: CODE[k], author: { '@id': H + '/#org' } }] : [] }))
   })
   // One page for each problem
   SLUGS.forEach((k, i) => {
@@ -235,12 +254,12 @@ mkdirSync('open-numbers', { recursive: true }); writeFileSync('open-numbers/inde
 writeFileSync('public/feed.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>ALI LABS X Insights</title><link>${H}/insights/</link><description>Guides on owning software and private AI</description><language>en</language>${INS.map(a => `<item><title>${esc(a.title)}</title><link>${H}/insights/${a.slug}/</link><guid>${H}/insights/${a.slug}/</guid><pubDate>${new Date(a.date).toUTCString()}</pubDate><description>${esc(a.desc)}</description></item>`).join('')}</channel></rss>\n`)
 for (const [f, title] of [['privacy', 'Privacy policy'], ['terms', 'Terms of use'], ['404', 'Page not found']])
   writeFileSync(f + '.html', page('en', f + '.html', `${title}, ALI LABS X`, `${title} of ALI LABS X.`, `<main id="main">${readFileSync(`content/${f}.part.html`, 'utf8')}</main>`, { alt: f !== '404', noindex: f === '404' }))
-const KEYS = ['', 'solutions/', 'services/', 'products/', 'approach/', 'company/', ...P.map(k => `products/${k}.html`), ...SLUGS.map(k => `solutions/${k}/`), ...Object.keys(INFO).map(k => `${k}/`), 'privacy.html', 'terms.html'], DAY = new Date().toISOString().slice(0, 10)
+const KEYS = ['', 'solutions/', 'pricing/', 'ai-infrastructure/cli/', 'ai-infrastructure/cli/install/', 'products/', 'approach/', 'company/', ...P.map(k => `products/${k}.html`), ...SLUGS.map(k => `solutions/${k}/`), ...Object.keys(INFO).map(k => `${k}/`), 'privacy.html', 'terms.html'], DAY = new Date().toISOString().slice(0, 10)
 const last = f => { try { return execSync(`git log -1 --format=%cs -- "${f}"`, { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim() || DAY } catch { return DAY } }, fileOf = u => (u.replace(/^\//, '') + (u.endsWith('/') ? 'index.html' : ''))
 const alts = p => L.map(x => `<xhtml:link rel="alternate" hreflang="${x === 'zh' ? 'zh-Hans' : x}" href="${H}${root(x)}${p}"/>`).join('') + `<xhtml:link rel="alternate" hreflang="x-default" href="${H}/${p}"/>`
 writeFileSync('public/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${L.flatMap(l => KEYS.filter(p => l === 'en' || p !== 'investors/').map(p => `  <url><loc>${H}${root(l)}${p}</loc><lastmod>${last(fileOf(root(l) + p))}</lastmod>${p === 'investors/' ? '' : alts(p)}</url>`)).concat(['insights/', ...INS.map(a => `insights/${a.slug}/`), ...INFRA.map(([p]) => p)].map(p => `  <url><loc>${H}/${p}</loc><lastmod>${last(fileOf('/' + p))}</lastmod></url>`)).join('\n')}\n</urlset>\n`)
 // For AI assistants and other automated readers
-const E = T.en, NAV = ['solutions', 'services', 'products', 'approach', 'company']
+const E = T.en, NAV = ['solutions', 'pricing', 'products', 'approach', 'company']
 const agents = `# ALI LABS X
 
 > ${E.desc}
@@ -249,9 +268,11 @@ ALI LABS X (PRIVATE) LIMITED is registered with the Securities and Exchange Comm
 
 ## Pages
 
-${NAV.map((k, i) => `- [${E.nav[i]}](${H}/${k}/): ${[E.solP, E.two[1][1], E.prP, E.apH, E.founder.ch][i]}`).join('\n')}
+${NAV.map((k, i) => `- [${i === 1 ? copy.en[1] : i === 2 ? copy.en[0] : E.nav[i]}](${H}/${k}/): ${[E.solP, copy.en[3], E.prP, E.apH, E.founder.ch][i]}`).join('\n')}
 
 ## AI infrastructure
+
+- [ALX CLI](https://alilabsx.com/ai-infrastructure/cli/) and [Linux installation](https://alilabsx.com/ai-infrastructure/cli/install/)
 
 - [AI infrastructure, explained](${H}/ai-infrastructure-intelligence/): plain answers on chips, memory, open models and running costs, every figure with its source and date
 - [AI infrastructure, delivered working](${H}/ai-infrastructure-sourcing/): tell us the problem, we design, source, install and hand over private AI infrastructure

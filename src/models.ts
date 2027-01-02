@@ -6,7 +6,7 @@ export interface Model { root: Group; parts: Object3D[]; tick?(t: number): void;
 const std = (c: number | string, o = {}) => new MeshStandardMaterial({ color: c, metalness: 0.45, roughness: 0.42, ...o })
 const glow = (c: number | string) => new MeshBasicMaterial({ color: c })
 const M = {
-  steel: std(0x4a6398, { metalness: 0.4, roughness: 0.4 }), dark: std(0x1a2c57, { metalness: 0.35, roughness: 0.5 }), blue: std(0x0268f4, { emissive: 0x0130a0, emissiveIntensity: 0.4 }),
+  steel: std(0x4a6398, { metalness: 0.64, roughness: 0.28 }), dark: std(0x1a2c57, { metalness: 0.35, roughness: 0.5 }), blue: std(0x0268f4, { emissive: 0x0130a0, emissiveIntensity: 0.4 }),
   white: std(0xe9f1ff, { metalness: 0.05, roughness: 0.4 }), pale: std(0x9cc0f5, { metalness: 0.15 }), floor: std(0x16284f, { metalness: 0.1, roughness: 0.8 }), gold: std(0xe0b04f, { metalness: 0.45, roughness: 0.35 }),
   glass: new MeshPhysicalMaterial({ color: 0x6fc4ff, metalness: 0, roughness: 0.06, transparent: true, opacity: 0.16, clearcoat: 1, side: DoubleSide, depthWrite: false }),
   window: std(0x1b4fa8, { metalness: 0.9, roughness: 0.14, emissive: 0x06306f, emissiveIntensity: 0.7 }), cyan: glow(0x04d8fa), ok: glow(0x2be6a0), bad: glow(0xff4d5e), amber: glow(0xffc857),
@@ -321,6 +321,58 @@ function console_(): Model {
   m.act = v => { on = Number(v) }; return m
 }
 // The four product marks around the company mark
+// A stack of source records and an inspection lens.
+function exora(): Model {
+  const records = [0,1,2,3].map(i => at(grp(
+    rb(2.5, .59, .16, M.window, .07),
+    at(rb(.3,.3,.08,M.cyan),-.91,0,.1),
+    at(bx(1.35,.07,.04,M.pale),.13,0,.1)
+  ),-.25,1.08-i*.72,0))
+  const handle = at(rb(.14,.84,.14,M.steel),.61,-.62,0)
+  handle.rotation.z = Math.PI/4
+  const lens = at(grp(new Mesh(new TorusGeometry(.51,.075,16,64),M.cyan),handle),.62,.3,.48)
+  const m = model([...records,lens],.08,-.32,1)
+  let active = -1
+  m.act = v => { active = Number(v) }
+  m.tick = t => { lens.position.y += ((active < 0 ? Math.sin(t)*.86 : 1.08-active*.72)-lens.position.y)*.1 }
+  return m
+}
+
+// Four readouts behind a machined terminal face.
+function cli(): Model {
+  const rack = rb(3.8,2.8,.7,M.dark,.18)
+  const rows = [0,1,2,3].map(i => at(grp(
+    rb(3.4,.5,.14,M.window,.07),
+    at(bx(.18,.18,.05,M.cyan),-1.42,0,.08),
+    at(bx(1.3+i*.25,.055,.06,M.white),-.45+i*.125,0,.08)
+  ),0,.93-i*.62,.38))
+  const m = model([rack,...rows],.16,-.35,.96)
+  let active = -1
+  m.act = v => { active = Number(v) }
+  m.tick = t => rows.forEach((row,i) => {
+    const on = (active < 0 ? Math.floor(t*.75)%4 : active) === i
+    row.position.z += ((on ? .76 : .38)-row.position.z)*.1
+  })
+  return m
+}
+
+// Frosted plates over a polished base. The three layers settle independently.
+function investment(): Model {
+  const frost = new MeshPhysicalMaterial({color:0x408cff,transparent:true,opacity:.57,roughness:.16,metalness:.28,clearcoat:1})
+  const layers = [0,1,2].map(i => {
+    const tray = grp(rb(3.18,.19,2.48,i===0 ? M.steel : frost,.09),
+      at(rb(2.9,.028,2.22,i===2 ? M.window : M.blue),0,.113,0),
+      at(rb(2.68,.025,.025,M.cyan),0,0,1.24))
+    tray.add(inst(unit, M.cyan, [-1.16,-.94,-.72].map(x => [x,.145,.8,.13,.03,.13])))
+    return at(tray,0,-1+i*.87,0)
+  })
+  const bars = [.36,.62,1.02,1.46].map((height,i)=>at(rb(.34,height,.45,i===3?M.cyan:M.pale,.06),-.88+i*.58,height*.5+.16,-.12))
+  layers[2].add(...bars)
+  const m = model(layers,.37,-.52,.92)
+  m.tick = t => layers.forEach((layer,i) => { if(layer.userData.in) layer.position.y=-1+i*.87+.055*Math.sin(t*1.2+i) })
+  return m
+}
+
 function marks(): Model {
   const fine = (c: number) => std(c, { metalness: 0.2, roughness: 0.35, emissive: c, emissiveIntensity: 0.18 }), ex = (s: Shape, m: Material, d = 0.16) => { const g = new ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelSize: 0.015, bevelThickness: 0.02, bevelSegments: 2, curveSegments: 24 }); g.translate(0, 0, -d / 2); return new Mesh(g, m) }
   const star = (r: number) => { const s = new Shape(), k = 0.3, j = 0.16; s.moveTo(0, r); s.bezierCurveTo(j * r, k * r, k * r, j * r, r, 0); s.bezierCurveTo(k * r, -j * r, j * r, -k * r, 0, -r); s.bezierCurveTo(-j * r, -k * r, -k * r, -j * r, -r, 0); s.bezierCurveTo(-k * r, j * r, -j * r, k * r, 0, r); return s }
@@ -341,8 +393,8 @@ function marks(): Model {
   const play = grp(ring(.66),ex(path([[-.2,.35],[.38,0],[-.2,-.35]]),blue))
   const terminal = grp(rb(1.55,1.1,.2,blue),at(bx(.5,.1,.12,cyan),.27,-.23,.12))
   for (const i of [-1,1]) { const bar = at(bx(.42,.1,.12,M.white),-.32,i*.14,.12); bar.rotation.z = -i*.75; terminal.add(bar) }
-  const icons = [bots,novaM,loco,store,pipeline,database,safe,letter,play,terminal]
-  const P = icons.map((_,i) => [1.68*Math.sin(i*Math.PI/5),1.68*Math.cos(i*Math.PI/5)])
+  const icons = [bots,novaM,loco,store,pipeline,database,safe,letter,play,terminal,grp(ring(.52),at(bx(.26,.26,.18,M.white),0,0,0)),grp(...[-1,0,1].map(i=>at(rb(1.35,.28,.3,i?blue:cyan),0,i*.4,0)))]
+  const P = icons.map((_,i) => [1.68*Math.sin(i*2*Math.PI/icons.length),1.68*Math.cos(i*2*Math.PI/icons.length)])
   const ax = new Group(), tone = [blue, fine(0x0252d8), fine(0x0266e8), fine(0x0298ff), cyan]
   POLYS.forEach((p, i) => ax.add(ex(path(p.map(([x, y]) => [(x - 726) / 700, (332 - y) / 700])), tone[i], 0.14))); ax.scale.setScalar(0.001)
   let on = -1, spread = 1, mid = 0
@@ -351,6 +403,6 @@ function marks(): Model {
   m.tick = t => { const all = on === icons.length; spread += ((all ? 1.22 : 1) - spread) * 0.05; mid += ((all ? 1 : 0) - mid) * 0.06; ax.scale.setScalar(Math.max(0.001, mid * 0.95)); icons.forEach((g, i) => { if (!g.userData.in) return; const hit = on === i, q = g.userData.k ?? 1, k = q + ((hit ? 1.28 : all || on < 0 ? 1 : 0.74) - q) * 0.08; g.userData.k = k; g.scale.setScalar(k * (hit ? .68 : .52)); g.position.set(P[i][0] * spread, P[i][1] * spread + Math.sin(t * 1.1 + i * 1.5) * 0.04, hit ? 0.35 : 0); g.rotation.y = Math.sin(t * 0.8 + i) * 0.18 }) }
   m.act = v => { on = Number(v) }; return m
 }
-export const makers: Record<string, () => Model> = { build, own, innovate: chip, onprem, cloud, airgap, bots, nova, loco: gpu, storeloom: shop, crm, dbstudio, vault, alpha, adstudio, console: console_, desk, marks }
+export const makers: Record<string, () => Model> = { build, own, innovate: chip, onprem, cloud, airgap, bots, nova, loco: gpu, storeloom: shop, crm, dbstudio, vault, alpha, adstudio, console: console_, exora, cli, investment, desk, marks }
 // Warm light spill under a model
 export function halo() { const c = canvas(256, 256, x => { const g = x.createRadialGradient(128, 128, 0, 128, 128, 128); g.addColorStop(0, 'rgba(2,104,244,.5)'); g.addColorStop(1, 'rgba(2,104,244,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 256) }); const m = new Mesh(new PlaneGeometry(6.4, 6.4), new MeshBasicMaterial({ map: c.t, transparent: true, depthWrite: false, blending: AdditiveBlending })); m.rotation.x = -Math.PI / 2; return m }
