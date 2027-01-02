@@ -39,7 +39,7 @@ function reveal(node:HTMLElement) {
   if(!motion.matches) gsap.fromTo(node,{y:12,opacity:.3},{y:0,opacity:1,duration:.36,ease:'power2.out',overwrite:true,clearProps:'transform,opacity'})
 }
 function guide() {
-  const urls = [home+'solutions/#solutions', home+'products/#directory', '/open-numbers/?example=renewal#calculator']
+  const urls = [home+'products/#solutions', home+'products/#directory', '/open-numbers/?example=renewal#calculator']
   const allLabels = [
     document.querySelector('footer .f-sol b')?.textContent ?? '',
     document.querySelector('header .all-products')?.textContent ?? ''
@@ -180,9 +180,6 @@ function showcase(anchor:HTMLElement) {
   anchor.after(band)
 }
 export function startAstra(){
-  const expand = () => { const target = document.getElementById(location.hash.slice(1)); if (target instanceof HTMLDetailsElement && target.closest(".capabilities")) target.open = true }
-  expand()
-  addEventListener("hashchange", expand)
   if(!document.querySelector('main'))return
   const open=guide()
   tools(open)

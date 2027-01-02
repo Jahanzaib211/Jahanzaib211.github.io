@@ -7,13 +7,13 @@ The website of ALI LABS X (PRIVATE) LIMITED, in English, Arabic, Urdu and Chines
 
 ## Run it
 
-Needs Node 24.
+Needs Node 24. Release checks also use Python 3 with the standard library.
 
 ```bash
 npm ci
 npm run dev       # generates the pages, then starts the dev server
 npm run build     # generates the pages, checks types, builds dist
-CHROME=/path/to/chrome npm test   # browser checks on dist, nothing is sent
+CHROME=/path/to/chrome npm test   # release and browser checks on dist, nothing is sent
 ```
 
 Without `CHROME`, the tests use an installed Google Chrome. `npm run ci` runs what GitHub runs, and `npm run ci:all` adds Firefox and WebKit.
