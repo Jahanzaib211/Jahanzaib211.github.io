@@ -86,3 +86,10 @@ export function rates(l, sheet) {
     </div>
   </div></section>`
 }
+
+export const problemHeading = {
+  en: 'What’s slowing your team down?',
+  ar: 'ما الذي يبطئ عمل فريقك؟',
+  ur: 'آپ کی ٹیم کو کس مسئلے کا سامنا ہے؟',
+  zh: '您的团队想解决什么问题？'
+}

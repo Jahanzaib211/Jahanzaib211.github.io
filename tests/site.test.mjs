@@ -739,3 +739,19 @@ test('the client CLI page requests a code explicitly and clears it on revoke', a
   assert.deepEqual(calls,[['/api/public/client/cli/code','fixture'],['/api/public/client/cli/revoke','fixture']])
   await p.close()
 })
+
+test('Solutions links problems directly to localized product demos and keeps custom work separate', async () => {
+  for (const l of LANGS) {
+    const p = await open(l+'solutions/', {w:390, reducedMotion:'reduce'})
+    const paths = ['crm','alx-console','nova-bots','alpha','storeloom'].map(k => '/'+l+'products/#'+k)
+    assert.deepEqual(await p.locator('.problem-matches a').evaluateAll(links => links.map(a => a.getAttribute('href'))), paths)
+    await p.selectOption('.solution-select','12')
+    assert.equal(await p.getAttribute('#sol-match','href'),paths[4])
+    await p.selectOption('.solution-select','13')
+    assert.equal(await p.getAttribute('#sol-match','href'),'/'+l+'services/#service-3')
+    await p.locator('.problem-matches a').last().click()
+    await p.waitForURL(base+l+'products/#storeloom')
+    await p.locator('#storeloom').waitFor()
+    await p.context().close()
+  }
+})

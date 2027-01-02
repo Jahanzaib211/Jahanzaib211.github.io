@@ -91,7 +91,21 @@ function solutions() {
     radio.dispatchEvent(new Event('change', { bubbles: true }))
   })
   let cur = 0, hold = 0, wait = false
-  const show = (n: number) => { chooser.selectedIndex = n; if (n === cur) return; cur = n; all[n].checked = true; rows.forEach((r, i) => r.toggleAttribute('data-pin', i === n)); ask.href = all[n].dataset.m!; const rd = $<HTMLAnchorElement>('#sol-read'); if (rd) rd.href = all[n].dataset.u!; act('desk', n) }
+  const match = $<HTMLAnchorElement>('#sol-match')!
+  const read = $<HTMLAnchorElement>('#sol-read')!
+  const show = (n: number) => {
+    chooser.selectedIndex = n
+    if (n === cur) return
+    cur = n
+    all[n].checked = true
+    rows.forEach((row, i) => row.toggleAttribute('data-pin', i === n))
+    const data = all[n].dataset
+    ask.href = data.m!
+    read.href = data.u!
+    match.href = data.match!
+    match.querySelector('b')!.textContent = data.name!
+    act('desk', n)
+  }
   const still = matchMedia('(prefers-reduced-motion:reduce)').matches
   all.forEach((i, n) => i.addEventListener('change', () => { hold = performance.now() + 1100; show(n); world?.pulse(); rows[n].scrollIntoView({ block: innerWidth > 900 ? 'center' : 'nearest', inline: 'center', behavior: still ? 'auto' : 'smooth' }) }))
   const pick = () => { wait = false; if (performance.now() < hold) return; const side = innerWidth <= 900, mid = (side ? innerWidth : innerHeight) * 0.5; let n = 0, d = 1e9; rows.forEach((r, i) => { const b = r.getBoundingClientRect(), k = Math.abs((side ? b.left + b.right : b.top + b.bottom) / 2 - mid); if (k < d) { d = k; n = i } })
