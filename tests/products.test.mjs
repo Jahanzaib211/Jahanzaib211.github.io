@@ -58,3 +58,59 @@ test('render requests coalesce, settle, and recover after a pause', async () => 
     delete globalThis.cancelAnimationFrame
   }
 })
+
+// Reconciled public product claims. The catalog describes illustrative demos,
+// not customer deployments. Keep the factual limits aligned in every locale.
+const claimCopy = {
+  '': {
+    nav: 'Explore ten products through private demos',
+    illustrative: 'The examples illustrate workflows, not live product runs.',
+    nova: ['DeerFlow', 'MIT', 'commercial licence'],
+    bots: ['DS Bot', 'Apache 2.0', 'permissions'],
+    loco: ['By default', 'lab override', 'explicitly requested model'],
+    db: ['The demonstration illustrates', 'read-only'],
+    forbidden: ['six views', 'Work is reviewed before it is delivered', 'Access is denied when a check cannot be completed', 'without risk', 'every write is refused'],
+  },
+  'ar/': {
+    nav: 'استكشف عشرة منتجات عبر عروض خاصة',
+    illustrative: 'توضح الأمثلة سير العمل ولا تشغل المنتجات فعليا.',
+    nova: ['DeerFlow', 'MIT', 'ترخيص تجاري'],
+    bots: ['DS Bot', 'Apache 2.0', 'الصلاحيات'],
+    loco: ['افتراضيا', 'تجاوز اختباري', 'النموذج المطلوب صراحة'],
+    db: ['يوضح العرض', 'للقراءة فقط'],
+    forbidden: ['ست واجهات', 'يراجع العمل قبل تسليمه', 'يرفض الوصول عندما يتعذر التحقق', 'دون مخاطرة', 'كل كتابة مرفوضة'],
+  },
+  'ur/': {
+    nav: 'نجی ڈیمو کے ذریعے دس مصنوعات دیکھیں',
+    illustrative: 'یہ مثالیں کام کا طریقہ دکھاتی ہیں، مصنوعات کو براہ راست نہیں چلاتیں۔',
+    nova: ['DeerFlow', 'MIT', 'تجارتی لائسنس'],
+    bots: ['DS Bot', 'Apache 2.0', 'اجازتیں'],
+    loco: ['بطور طے شدہ', 'آزمائشی استثنا', 'واضح طور پر منتخب ماڈل'],
+    db: ['ڈیمو میں', 'صرف پڑھنے'],
+    forbidden: ['چھ منظروں', 'حوالے سے پہلے کام کا جائزہ', 'جانچ مکمل نہ ہو تو رسائی نہیں', 'بغیر خطرے', 'ہر لکھائی رد ہوتی ہے'],
+  },
+  'zh/': {
+    nav: '通过专属演示了解十款产品',
+    illustrative: '示例用于说明工作流程，并非产品的实时运行。',
+    nova: ['DeerFlow', 'MIT', '商业许可'],
+    bots: ['DS Bot', 'Apache 2.0', '权限'],
+    loco: ['默认', '实验模式例外', '明确指定的模型'],
+    db: ['演示说明', '只读'],
+    forbidden: ['六个视图', '工作在交付前经过审核', '检查无法完成时拒绝访问', '安全地查询', '所有写入都会被拒绝'],
+  },
+}
+for (const [locale, claims] of Object.entries(claimCopy)) test('Product claim scope ' + (locale || 'en'), () => {
+  const read = path => readFileSync(locale + path, 'utf8')
+  const list = read('products/index.html'), company = read('company/index.html')
+  assert.ok(list.includes(claims.nav), 'navigation says private demos')
+  assert.ok(list.includes(claims.illustrative), 'scripted examples are labeled')
+  for (const [page, phrases] of [['nova', claims.nova], ['nova-bots', claims.bots], ['loco', claims.loco], ['db-studio', claims.db]]) {
+    const story = read('products/' + page + '.html')
+    for (const phrase of phrases) assert.ok(story.includes(phrase), page + ' missing ' + phrase)
+    for (const stale of claims.forbidden) assert.ok(!story.includes(stale), page + ' stale claim ' + stale)
+  }
+  for (const stale of claims.forbidden) {
+    assert.ok(!list.includes(stale), 'catalog stale claim ' + stale)
+    assert.ok(!company.includes(stale), 'company stale claim ' + stale)
+  }
+})
