@@ -1,6 +1,6 @@
 import {volume} from './volume'
 import { frameLoop } from './frame-loop'
-import { WebGLRenderer, Scene, PerspectiveCamera, Group, MeshPhysicalMaterial, Mesh, Shape, ExtrudeGeometry, Color, HemisphereLight, DirectionalLight, PointLight, Object3D, NoToneMapping, PMREMGenerator, Float32BufferAttribute, Fog, SRGBColorSpace, MathUtils, Vector3 } from 'three'
+import { WebGLRenderer, Scene, PerspectiveCamera, Group, MeshPhysicalMaterial, Mesh, Shape, ExtrudeGeometry, Color, HemisphereLight, DirectionalLight, PointLight, Object3D, NeutralToneMapping, NoToneMapping, PMREMGenerator, Float32BufferAttribute, Fog, SRGBColorSpace, MathUtils, Vector3 } from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { gsap } from 'gsap'
 import { POLYS, toWorld } from './formations'
@@ -13,7 +13,7 @@ export function createWorld(canvas: HTMLCanvasElement, reduced: boolean): World 
   const small = innerWidth < 900
   const r = new WebGLRenderer({ canvas, antialias: !small, alpha: true, powerPreference: 'high-performance' })
 
-  r.toneMapping = NoToneMapping; r.outputColorSpace = SRGBColorSpace
+  r.toneMapping = document.documentElement.dataset.theme === "astra" ? NeutralToneMapping : NoToneMapping; r.outputColorSpace = SRGBColorSpace
   const scene = new Scene(); const lightLook = document.documentElement.dataset.theme === 'light'; scene.fog = new Fog(new Color(getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#050a16'), lightLook ? 12 : 8, lightLook ? 26 : 16)
   const astra = document.documentElement.dataset.theme === 'astra'
   let disposeEnvironment: (()=>void) | undefined
@@ -84,13 +84,14 @@ export function createWorld(canvas: HTMLCanvasElement, reduced: boolean): World 
   addEventListener('resize', size); addEventListener('scroll', locate, { passive: true })
   if (!reduced && matchMedia('(pointer:fine)').matches) addEventListener('pointermove', e => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5 }, { passive: true })
 
-  let last = performance.now(), until = 0, lost = false, visible = true
+  let time = 0, last = performance.now(), until = 0, lost = false, visible = true
   const loop = frameLoop(frame, () => visible && (!reduced || performance.now() < until))
   function frame(now: number) {
-    const dt = Math.min((now - last) / 1000, 0.05); last = now
+    const dt = MathUtils.clamp((now - last) / 1000, 0, 0.05); last = now
+    if (!reduced) time += dt
     const k1 = reduced ? 1 : 1 - Math.exp(-dt * 4), vh = innerHeight, unit = (2 * Math.tan((cam.fov * Math.PI) / 360) * cam.position.z) / vh
-    const wide = innerWidth >= 900 || (vh < 520 && innerWidth > vh), fit = innerWidth >= 900 && cam.aspect < 1.5 ? 0.8 : 1, short = !wide && vh < 700, time = reduced ? 0 : now / 1000
-    px += (mx - px) * Math.min(1, dt * 4); py += (my - py) * Math.min(1, dt * 4)
+    const wide = innerWidth >= 900 || (vh < 520 && innerWidth > vh), fit = innerWidth >= 900 && cam.aspect < 1.5 ? 0.8 : 1, short = !wide && vh < 700
+    px += (mx - px) * k1; py += (my - py) * k1
     // Where each section's writing is now. Its model is pinned to that place, so both move as one.
     const placed = new Map<string, { y: number; side: number; on: boolean }>(); let logo: { y: number; x: number; s: number; on: boolean } | null = null
     for (const s of sections) {
@@ -120,12 +121,12 @@ export function createWorld(canvas: HTMLCanvasElement, reduced: boolean): World 
       m.position.set(s[0] * away, s[1] * away, s[2] * away); m.rotation.set(s[3] * away, s[3] * away * 1.4, 0)
       ;(m.material as MeshPhysicalMaterial).opacity = MathUtils.clamp(logoW * 1.6 - 0.5, 0, 1) * Math.min(1, it * 2.5); m.visible = logoW > 0.02
     })
-    boost += (0 - boost) * Math.min(1, dt * 2.2)
+    boost = MathUtils.damp(boost, 0, 2.2, dt)
     made.forEach((e, n) => {
       const at = placed.get(n), on = !!at?.on; e.w += ((on ? 1 : 0) - e.w) * (reduced ? 1 : 1 - Math.exp(-dt * (on ? 2.8 : 5)))
       e.pod.visible = e.w > 0.015; if (!e.pod.visible) return
       if (at) { e.pod.position.set(wide ? at.side * 2.25 * Math.min(cam.aspect / 1.7, 1.1) : 0, at.y, 0); e.pod.scale.setScalar((wide ? 0.82 * fit : short ? 0.46 : 0.6) * (e.m.s ?? 1)); e.pod.userData.side = at.side }
-      e.pod.rotation.set(e.m.tilt + py * 0.28, e.m.turn * ((e.pod.userData.side ?? 1) < 0 ? -1 : 1) + (reduced ? 0 : Math.sin(now / 2600) * 0.16) + px * 0.5, 0)
+      e.pod.rotation.set(e.m.tilt + py * 0.28, e.m.turn * ((e.pod.userData.side ?? 1) < 0 ? -1 : 1) + (reduced ? 0 : Math.sin(time / 2.6) * 0.16) + px * 0.5, 0)
       if (e.mist) {
         e.mist.material.uniforms.phase.value = reduced ? 0 : time * .45
         e.mist.material.uniforms.intensity.value = e.w * (small ? .32 : .56)

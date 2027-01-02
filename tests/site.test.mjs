@@ -47,9 +47,9 @@ const ready = p => p.waitForFunction(() => document.documentElement.classList.co
 const fontHolds = async (file) => { const f = Buffer.from(await decompress(readFileSync('public/assets/fonts/' + file))), out = new Set(); let off = 0
   for (let i = 0; i < f.readUInt16BE(4); i++) { const p = 12 + i * 16; if (f.toString('ascii', p, p + 4) === 'cmap') off = f.readUInt32BE(p + 8) }
   for (let i = 0; i < f.readUInt16BE(off + 2); i++) { const p = off + 4 + i * 8, o = off + f.readUInt32BE(p + 4), format = f.readUInt16BE(o)
-    if (format === 4) { const seg = f.readUInt16BE(o + 6) / 2, end = o + 14, start = end + 2 * seg + 2, delta = start + 2 * seg, range = delta + 2 * seg, glyphs = range + 2 * seg
+    if (format === 4) { const seg = f.readUInt16BE(o + 6) / 2, end = o + 14, start = end + 2 * seg + 2, delta = start + 2 * seg, range = delta + 2 * seg
       for (let s = 0; s < seg; s++) { const e = f.readUInt16BE(end + 2 * s), b = f.readUInt16BE(start + 2 * s), d = f.readInt16BE(delta + 2 * s), r = f.readUInt16BE(range + 2 * s); if (b > e) continue
-        for (let c = b; c <= e; c++) { const v = r === 0 ? c : f.readUInt16BE(glyphs + 2 * ((r >> 1) + (c - b))), g = r !== 0 && v === 0 ? 0 : (v + d) & 0xffff; if (g !== 0) out.add(c) } } }
+        for (let c = b; c <= e; c++) { const v = r === 0 ? c : f.readUInt16BE(range + 2 * s + r + 2 * (c - b)), g = r !== 0 && v === 0 ? 0 : (v + d) & 0xffff; if (g !== 0) out.add(c) } } }
     else if (format === 12) { const groups = f.readUInt32BE(o + 12); for (let g = 0; g < groups; g++) { const q = o + 16 + 12 * g, b = f.readUInt32BE(q), e = f.readUInt32BE(q + 4), gid = f.readUInt32BE(q + 8); for (let c = b; c <= e; c++) if (gid + (c - b) !== 0) out.add(c) } } }
   return out }
 // The characters a font is allowed to serve, as src/style.css declares them

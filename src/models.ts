@@ -363,7 +363,7 @@ function investment(): Model {
     const tray = grp(rb(3.18,.19,2.48,i===0 ? M.steel : frost,.09),
       at(rb(2.9,.028,2.22,i===2 ? M.window : M.blue),0,.113,0),
       at(rb(2.68,.025,.025,M.cyan),0,0,1.24))
-    for (let j=0;j<3;j++) tray.add(at(rb(.13,.03,.13,M.cyan),-1.16+j*.22,.145,.8))
+    tray.add(inst(unit, M.cyan, [-1.16,-.94,-.72].map(x => [x,.145,.8,.13,.03,.13])))
     return at(tray,0,-1+i*.87,0)
   })
   const bars = [.36,.62,1.02,1.46].map((height,i)=>at(rb(.34,height,.45,i===3?M.cyan:M.pale,.06),-.88+i*.58,height*.5+.16,-.12))
