@@ -1,6 +1,6 @@
 import {cliPage, cli, deb} from '../content/cli.mjs'
 import {createHash} from 'node:crypto'
-import { copy, pricing, examples, solutionWork, rates, discovery, rateSheet, rateSchema, rateSummary } from '../content/astra-v2.mjs'
+import { copy, pricing, examples, solutionWork, problemHeading, rates, discovery, rateSheet, rateSchema, rateSummary } from '../content/astra-v2.mjs'
 import { subjects, reading, demoAction } from '../content/reading.mjs'
 import paths, { tasks, finder } from '../content/paths.mjs'
 // Builds every page in every language from content/*.mjs
@@ -146,8 +146,24 @@ for (const l of L) {
   m += `<section class="dark solid ways"><div class="wrap"><ul>${[['solutions', t.solP], ['pricing', c[3]], ['products', t.prP], ['approach', t.apH], ['company', fo.ch]].map(([k, d], i) => `<li><a href="${r}${k}/">${ic(IC.nav[i])}<b>${k === 'pricing' ? c[1] : k === 'products' ? c[0] : t.nav[i]}</b><span>${d}</span>${ic(IC.arrow[0], 'go')}</a></li>`).join('')}</ul></div></section>\n`
   writeFileSync(dir + 'index.html', page(l, '', t.seo.ti[0], t.desc, open + m + close, { home: true, d3: true, img: `${l}-home.jpg` }))
   // Solutions
-  const problems = scene('solutions', 'desk', 1.3, `<div class="panel wide"><h2>${t.solP}</h2><select class="solution-select" aria-label="${t.nav[0]}">${t.sol.map(([name],i) => `<option value="${i}">${name}</option>`).join('')}</select><fieldset class="sols"><legend class="vh">${t.nav[0]}</legend>${t.sol.map((s, i) => `<label class="sol"${i ? '' : ' data-pin'}><input type="radio" name="sol" value="${i}" data-m="${mail(T.en.sol[i][1])}" data-u="${r}solutions/${SLUGS[i]}/"${i ? '' : ' checked'}><span><svg viewBox="0 0 32 32" aria-hidden="true">${ICON[i]}</svg><em>${s[0]}</em><b>${s[1]}</b></span></label>`).join('')}</fieldset><div class="sol-go"><a id="sol-read" class="link" href="${r}solutions/${SLUGS[0]}/">${UI[l].read}</a><a id="sol-ask" class="btn" data-lead="sol" href="${mail(T.en.sol[0][1])}">${t.solAsk}</a></div></div>`)
-  put('solutions', t.nav[0], t.seo.de[0], hero('onprem', t.solH, t.two[0][1], '#solutions', t.more) + problems + two)
+  const destinations = SLUGS.map((slug,i) => {
+    const work = solutionWork[slug]
+    if (typeof work === 'string') return {
+      href: `${r}products/#${work}`, name: N[work],
+      mark: `<img width="36" height="36" src="/brand/${work}-mark.svg" alt="">`, problem: t.sol[i][0]
+    }
+    return {href: `${r}services/#service-${work}`, name: t.svc[work][0]}
+  })
+  const matches = destinations.filter(d => d.mark).map(d => `
+    <li><a href="${d.href}">${d.mark}<span>${d.problem}</span><b dir="ltr">${d.name}</b>${ic(IC.arrow[0], 'go')}</a></li>`).join('')
+  const solutionIntro = `<section class="hero solution-intro" data-form="marks" data-side="1">
+    <div class="wrap"><div class="h-text"><h1>${problemHeading[l]}</h1>
+    <ul class="problem-matches">${matches}</ul>
+    <div class="row"><a class="btn" href="#solutions">${t.nav[0]}</a>
+    <a class="link" href="${r}products/#directory">${SHORTCUTS[l][3]}</a></div>
+    </div></div></section>`
+  const problems = scene('solutions', 'desk', 1.3, `<div class="panel wide"><h2>${t.solP}</h2><select class="solution-select" aria-label="${t.nav[0]}">${t.sol.map(([name],i) => `<option value="${i}">${name}</option>`).join('')}</select><fieldset class="sols"><legend class="vh">${t.nav[0]}</legend>${t.sol.map((s, i) => `<label class="sol"${i ? '' : ' data-pin'}><input type="radio" name="sol" value="${i}" data-match="${destinations[i].href}" data-name="${esc(destinations[i].name)}" data-m="${mail(T.en.sol[i][1])}" data-u="${r}solutions/${SLUGS[i]}/"${i ? '' : ' checked'}><span><svg viewBox="0 0 32 32" aria-hidden="true">${ICON[i]}</svg><em>${s[0]}</em><b>${s[1]}</b></span></label>`).join('')}</fieldset><div class="sol-go"><a id="sol-match" href="${destinations[0].href}"><b dir="auto">${destinations[0].name}</b>${ic(IC.arrow[0], 'go')}</a><a id="sol-read" class="link" href="${r}solutions/${SLUGS[0]}/">${UI[l].read}</a><a id="sol-ask" class="btn" data-lead="sol" href="${mail(T.en.sol[0][1])}">${t.solAsk}</a></div></div>`)
+  put('solutions', t.nav[0], t.seo.de[0], solutionIntro + problems + two)
   for (const setup of [false,true]) {
     const path = 'ai-infrastructure/cli/' + (setup ? 'install/' : '')
     mkdirSync(dir+path,{recursive:true})
@@ -199,7 +215,7 @@ ${related(k)}<div class="next"><a class="btn" href="${mail(N[k] + ' private demo
     mkdirSync(dir + path, { recursive: true })
     writeFileSync(`${dir}${path}index.html`, page(l, path, `${s[0]}${l === 'zh' ? '，' : l === 'en' ? ', ' : '، '}ALI LABS X`, `${s[0]}${t.dir === 'rtl' && l === 'ur' ? '۔' : l === 'zh' ? '。' : '.'} ${s[3]}`, `<canvas id="world" aria-hidden="true"></canvas>
 <main id="main"><article class="wrap story-page" data-product="${model}" data-screen="${i}"><div class="story-col">
-<section class="story-top sol-top" data-form="${model}" data-side="1"><p class="back"><a href="${r}solutions/">${t.nav[0]}</a></p><h1>${s[0]}</h1><p>${t.sol[i][0]}${l === 'zh' || l === 'ur' ? '。'.replace('。', l === 'ur' ? '۔' : '。') : '.'}</p><div class="row"><a class="btn" href="${mail(T.en.sol[i][1])}" data-lead="sol" data-sol="${i}">${t.solAsk}</a></div></section>
+<section class="story-top sol-top" data-form="${model}" data-side="1"><p class="back"><a href="${r}solutions/">${t.nav[0]}</a></p><h1>${s[0]}</h1><p>${t.sol[i][0]}${l === 'zh' || l === 'ur' ? '。'.replace('。', l === 'ur' ? '۔' : '。') : '.'}</p><div class="row"><a class="btn" href="${mail(T.en.sol[i][1])}" data-lead="sol" data-sol="${i}">${t.solAsk}</a><a class="link" href="${destinations[i].href}" dir="auto">${destinations[i].name}</a></div></section>
 <section class="chapter" data-ch="0"><h2>${u.h[0]}</h2><p>${s[1]}</p></section>
 <section class="chapter" data-ch="1"><h2>${u.h[1]}</h2><ul>${s[2].map(x => `<li>${x}</li>`).join('')}</ul></section>
 <section class="chapter" data-ch="2"><h2>${u.h[2]}</h2><p>${s[3]}</p>
