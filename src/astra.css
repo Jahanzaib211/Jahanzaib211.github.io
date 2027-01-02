@@ -175,3 +175,71 @@ html[data-theme=astra]{
  .rail-links{margin:0;gap:0 14px}
  .rail-links a{font-size:14px}
 }
+
+/* Astra II. Ink, optical blue and a pale silver reading surface. */
+html[data-theme=astra]{
+ --ink:#050915;--head:#080e20;--foot:#030711;--panel:#101b32;--well:#080f20;
+ --edge:#526587;--line:#293855;--a-paper:#eef3fc;--cyan:#92eaff;--blue:#1258de;
+ --a-spectrum:linear-gradient(98deg,#234cd7,#88ebff 49%,#716bff)
+}
+[data-theme=astra] header{background:rgba(5,9,21,.86);border-color:#a8dfff24;backdrop-filter:blur(26px) saturate(145%)}
+[data-theme=astra] .a-progress{height:2px;bottom:-1px}
+[data-theme=astra] .hero.a-intro{isolation:isolate;background:radial-gradient(ellipse at 72% 50%,#14317a77,transparent 52%),var(--ink)}
+[data-theme=astra] .hero.a-intro:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(114deg,transparent 48%,#b2dfff0b 56%,transparent 61%),radial-gradient(ellipse at bottom,#215ade22,transparent 67%)}
+[data-theme=astra] .a-head span+span{color:#bdeaff}
+[data-theme=astra] .a-orb .a-sign{filter:drop-shadow(0 0 22px #4cafffa6) brightness(1.55)}
+[data-theme=astra] .a-band{background:linear-gradient(110deg,#0a1123,#101e3b 65%,#0c142a);border-color:#ffffff21}
+[data-theme=astra] .a-band:before{height:1px;opacity:.7}
+[data-theme=astra] main :is(.btn,.a-destination){box-shadow:inset 0 1px 1px #ffffff61,0 6px 23px #073fba38;background:linear-gradient(170deg,#226df5,#104ac8)}
+[data-theme=astra] main :is(.btn,.a-destination):hover{background:#134dcc}
+[data-theme=astra] :is(.scene,.chapter):nth-of-type(n) :is(h2,.p-name){color:var(--soft)}
+[data-theme=astra] .chapter{border-top:1px solid var(--line);padding-top:clamp(30px,5vw,70px)}
+[data-theme=astra] .chapter:nth-of-type(n) h2{color:var(--cyan)}
+[data-theme=astra] .scene .demo,[data-theme=astra] :is(.ix-tool,.on-receipt,.worked){border:1px solid #96bcff42;background:linear-gradient(132deg,#172951ee,#0c1429f7 78%);box-shadow:inset 0 1px #ffffff12,0 26px 68px #0003;border-radius:24px}
+[data-theme=astra] .ix-hero{background:radial-gradient(ellipse at 82% 126%,#244da6,transparent 56%),var(--ink)}
+[data-theme=astra] #services.capabilities{background:#e5ecf8;color:#081b42}
+[data-theme=astra] #services.capabilities :is(h2,p,summary,.ic){color:inherit}
+[data-theme=astra] #services.capabilities a{color:#1247aa}
+[data-theme=astra] #services.capabilities summary:hover{color:#1247aa}
+[data-theme=astra] .cost{background:radial-gradient(ellipse at 87% 10%,#162c57,transparent 60%),var(--ink)}
+[data-theme=astra] .cost-compare{align-self:start;padding:clamp(20px,3vw,46px);background:linear-gradient(155deg,#172b4f,#0a1225);border:1px solid #9ec3ff52;border-radius:28px;box-shadow:inset 0 1px #ffffff20,0 24px 68px #0003}
+[data-theme=astra] footer{border-top:1px solid #88beff4a;background:linear-gradient(170deg,#0a152f,var(--foot) 65%)}
+[data-theme=astra] :focus-visible{outline:3px solid #3b99ff;outline-offset:4px}
+@media(prefers-reduced-motion:no-preference){
+ [data-theme=astra] :is(.dd-p,.lang[open]>div,dialog[open]){animation:astraIn .26s ease-out}
+ @keyframes astraIn{from{opacity:.15;translate:0 -6px}}
+ [data-theme=astra] :is(.product-index img,.capabilities img,.p-name img){transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+ [data-theme=astra] :is(.product-index a,.capabilities a,.p-name):hover img{transform:translateY(-3px) scale(1.09)}
+ [data-theme=astra] .a-silk{animation:astralFocus 1.25s cubic-bezier(.16,.8,.25,1)}
+ @keyframes astralFocus{from{opacity:0;transform:scale(.78) rotate(-24deg)}}
+ [data-theme=astra] .hero:not(.a-intro) .h-text > :not(.flat){animation:unfold .6s ease-out}
+ [data-theme=astra] .btn:active{transform:scale(.97)}
+}
+@media(prefers-reduced-motion:no-preference){
+ [data-theme=astra] .hero.a-paused .a-silk{animation:none}
+}
+
+/* Content should set the height of a chapter. Reserve the viewport for the model only where needed. */
+[data-theme=astra] .story-col .chapter{min-height:0;padding-block:clamp(40px,6vw,88px)}
+[data-theme=astra] .story-page{padding-bottom:clamp(44px,6vw,96px)}
+[data-theme=astra] .story-top .btn{margin-bottom:16px}
+[data-theme=astra] .solid:not(.cost,.capabilities,.a-band){padding-block:clamp(48px,6.5vw,102px)}
+[data-theme=astra] .product-index + .capabilities{padding-block:clamp(42px,5vw,76px)}
+[data-theme=astra] .product-index + .capabilities h2{font-size:clamp(32px,3.4vw,50px)}
+@media(min-width:901px){
+ [data-theme=astra]:not(.asking) :is(.hero:has(.h-text),.story-top){min-height:clamp(470px,70svh,780px);padding-block:clamp(56px,7vw,110px)}
+ [data-theme=astra]:not(.no3d) .scene:not(.end){min-height:min(76svh,830px);padding-block:clamp(58px,7vw,102px)}
+ [data-theme=astra].no3d .scene:not(.end){min-height:0;padding-block:58px}
+ [data-theme=astra] .scene.end{min-height:min(76svh,740px);padding-bottom:72px}
+ [data-theme=astra].no3d .scene.end{min-height:0;padding-block:70px}
+}
+@media(max-width:900px){
+ [data-theme=astra] .story-col .chapter{padding-block:36px}
+ [data-theme=astra] .story-col .next{margin-top:28px}
+ [data-theme=astra] .cost{padding-block:38px}
+ [data-theme=astra] .capabilities summary{padding-block:18px}
+}
+[data-theme=astra] footer{padding-top:12px}
+[data-theme=astra] footer .a-bar{margin-bottom:30px}
+[data-theme=astra] footer .f-base{margin-top:32px!important}
+[data-theme=astra] :is(#plan,#services){scroll-margin-top:0}

@@ -11,7 +11,7 @@ export const NAV = {
     chips: 'Chips explained', memory: 'Memory and speed', check: 'Will a model run', cost: 'Running costs', models: 'Open models', machines: 'Machines', measured: 'Measured by us',
     fit: 'Find your setup', deliver: 'What we deliver', steps: 'How it works', ways: 'Ways to buy',
     start: 'Not sure where to start', startP: 'Answer six plain questions and get a first recommendation for your organisation.', startB: 'Find your setup',
-    sol: 'Ready answers to common business problems', svc: 'What we design, build and run for you', prod: 'Explore ten products through private demos', appr: 'How we work, step by step', comp: 'Who we are and our team' },
+    sol: 'Ready answers to common business problems', svc: 'What we design, build and run for you', prod: 'Explore products through private demos', appr: 'How we work, step by step', comp: 'Who we are and our team' },
   ar: { ai: 'البنية التحتية للذكاء الاصطناعي', work: 'ما نقدمه', firm: 'الشركة', learn: 'افهم التقنية', build: 'نبنيها ونسلمها لك',
     chips: 'شرح الرقائق', memory: 'الذاكرة والسرعة', check: 'هل سيعمل النموذج', cost: 'تكاليف التشغيل', models: 'النماذج المفتوحة', machines: 'الأجهزة', measured: 'قياساتنا',
     fit: 'اعثر على الإعداد المناسب', deliver: 'ما نسلمه', steps: 'كيف نعمل', ways: 'طرق الشراء',
@@ -30,8 +30,8 @@ export const NAV = {
 }
 
 export const SHORTCUTS = {
-  en:['Product demos','Compare software costs','Help with a project','Explore all ten products'],
-  ar:['عروض المنتجات','قارن تكاليف البرمجيات','مساعدة في مشروع','استكشف المنتجات العشرة'],
-  ur:['مصنوعات کے ڈیمو','سافٹ ویئر کے اخراجات کا موازنہ کریں','پروجیکٹ کے لیے مدد','تمام دس مصنوعات دیکھیں'],
-  zh:['产品演示','比较软件成本','项目咨询','查看全部十款产品']
+  en:['Product demos','Compare software costs','Help with a project','Explore all products'],
+  ar:['عروض المنتجات','قارن تكاليف البرمجيات','مساعدة في مشروع','استكشف كل المنتجات'],
+  ur:['مصنوعات کے ڈیمو','سافٹ ویئر کے اخراجات کا موازنہ کریں','پروجیکٹ کے لیے مدد','تمام مصنوعات دیکھیں'],
+  zh:['产品演示','比较软件成本','项目咨询','查看全部产品']
 }

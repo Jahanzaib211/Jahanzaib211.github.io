@@ -556,3 +556,35 @@ header .dd-p a:focus-visible{outline-offset:-3px}
  html .product-index li a{gap:3px 12px;padding-block:16px;font-size:16px}
  .product-index li img{width:30px;height:30px}
 }
+
+/* One compact brand row and a balanced site directory, also available without JS. */
+footer .wrap.f-brand{display:grid;grid-template-columns:auto minmax(240px,1fr) auto;align-items:center;gap:8px clamp(20px,4vw,64px);padding-block:12px 32px;border-block-end:1px solid var(--line);margin-bottom:32px}
+footer .f-brand .logo{grid-row:1 / span 2}
+footer .f-brand p{grid-row:1 / span 2;max-width:58ch;margin:0}
+footer .f-brand .btn,footer .f-brand .f-mail{justify-self:end}
+footer .f-brand .btn{margin:0}
+footer .wrap.f-top{grid-template-columns:minmax(0,2.2fr) minmax(0,1.65fr) minmax(0,1fr) minmax(0,1fr);gap:22px clamp(18px,3vw,50px);align-items:start}
+footer .f-top nav{min-width:0;grid-row:auto;grid-column:auto;padding:0}
+footer .f-top .f-sol{grid-row:1 / span 2}
+footer .f-sol+nav{grid-row:1 / span 2}
+footer .f-sol+nav>div{grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 16px}
+footer .f-top .f-company{grid-row:1 / span 2}
+footer .f-top nav>b{margin-bottom:8px}
+footer .f-top nav :is(a,button){overflow-wrap:anywhere;line-height:1.45;padding-block:7px}
+footer .f-top nav :is(a,button):hover{color:var(--link);text-decoration:underline;text-underline-offset:4px}
+@media(max-width:1080px){
+ footer .wrap.f-top{grid-template-columns:repeat(3,minmax(0,1fr))}
+ footer .f-top .f-sol{grid-column:1/-1;grid-row:auto}
+ footer .f-top .f-sol>div{columns:3}
+ footer .f-sol+nav>div{grid-template-columns:1fr}
+ footer .f-brand p{font-size:14px}
+}
+@media(max-width:760px){
+ footer .wrap.f-brand{grid-template-columns:minmax(0,1fr);gap:16px}
+ footer .f-brand :is(.logo,p){grid-row:auto}
+ footer .f-brand .btn,footer .f-brand .f-mail{justify-self:start}
+ footer .wrap.f-top{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}
+ footer .f-top .f-sol>div{columns:2;column-gap:16px}
+ footer .f-top .f-sol+nav,footer .f-top .f-company{grid-row:auto}
+ footer .f-top nav :is(a,button){font-size:14px;padding-block:10px}
+}

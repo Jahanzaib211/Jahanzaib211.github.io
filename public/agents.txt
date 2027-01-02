@@ -7,12 +7,14 @@ ALI LABS X (PRIVATE) LIMITED is registered with the Securities and Exchange Comm
 ## Pages
 
 - [Solutions](https://alilabsx.com/solutions/): Choose one. We build the solution as infrastructure that belongs to you.
-- [Services](https://alilabsx.com/services/): When nothing fits, we design and engineer a custom system around the way you work.
-- [Products](https://alilabsx.com/products/): Each began with a problem we wanted to understand properly. Explore the idea, then read the story of the solution we designed.
+- [Pricing](https://alilabsx.com/pricing/): Compare your costs, choose the work you need and request a written estimate.
+- [Our work](https://alilabsx.com/products/): Each began with a problem we wanted to understand properly. Explore the idea, then read the story of the solution we designed.
 - [Approach](https://alilabsx.com/approach/): A disciplined path from problem to deployment
 - [Company](https://alilabsx.com/company/): A company built on established work.
 
 ## AI infrastructure
+
+- [ALX CLI](https://alilabsx.com/ai-infrastructure/cli/) and [Linux installation](https://alilabsx.com/ai-infrastructure/cli/install/)
 
 - [AI infrastructure, explained](https://alilabsx.com/ai-infrastructure-intelligence/): plain answers on chips, memory, open models and running costs, every figure with its source and date
 - [AI infrastructure, delivered working](https://alilabsx.com/ai-infrastructure-sourcing/): tell us the problem, we design, source, install and hand over private AI infrastructure
@@ -35,6 +37,8 @@ Demonstrations are private and by request.
 - [ALPHA](https://alilabsx.com/products/alpha.html): An AI assistant built and branded as your own, running on your server, with shared chats, files and connected apps.
 - [AD STUDIO](https://alilabsx.com/products/ad-studio.html): Video and still ads made on your own machine, from a brief to a storyboard to a finished film, with a person approving each step.
 - [ALX CONSOLE](https://alilabsx.com/products/alx-console.html): One console for the work behind a company, from website enquiries to client projects, documents and milestones.
+- [Exora](https://alilabsx.com/products/exora.html): Exora brings company research and its public sources into a self-hosted CRM.
+- [ALX CLI](https://alilabsx.com/products/alx-cli.html): ALX CLI R5 inspects Linux infrastructure, checks tools and reviews native packages.
 
 ## Services
 

@@ -1,3 +1,4 @@
+import {previews} from './previews.mjs'
 // Shortcuts use existing destination titles and never send a visitor into a private app.
 export default {
   en: ['What would you like to do?', 'Find a solution for my team', 'Explore the product demos', 'Compare software costs'],
@@ -25,4 +26,8 @@ export const tasks = {
   alpha: { en: 'Create a branded AI assistant', ar: 'أنشئ مساعداً ذكياً باسم علامتك', ur: 'اپنے برانڈ کا اے آئی معاون بنائیں', zh: '创建品牌专属 AI 助手' },
   'ad-studio': { en: 'Make video and image ads', ar: 'صمّم إعلانات بالصور والفيديو', ur: 'ویڈیو اور تصویری اشتہارات بنائیں', zh: '制作视频和图片广告' },
   'alx-console': { en: 'Track client projects and milestones', ar: 'تابع مشاريع العملاء ومراحلها', ur: 'گاہکوں کے منصوبوں اور مراحل پر نظر رکھیں', zh: '跟踪客户项目和里程碑' }
+}
+
+for (const [key, translations] of Object.entries(previews)) {
+  tasks[key] = Object.fromEntries(Object.entries(translations).map(([locale, [task]]) => [locale,task]))
 }

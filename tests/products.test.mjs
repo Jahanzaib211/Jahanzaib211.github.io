@@ -20,7 +20,7 @@ for (const locale of ['', 'ar/', 'ur/', 'zh/']) test('Product scenes and stories
     }
     return form
   })
-  assert.equal(new Set(forms).size, 10)
+  assert.equal(new Set(forms).size, keys.length)
 })
 
 test('render requests coalesce, settle, and recover after a pause', async () => {
