@@ -644,13 +644,37 @@ test('homepage product controls keep focus, localized destinations and the artwo
   }
 })
 
-test('legacy services addresses lead to the matching localized work section', async () => {
+test('Services retains seven capabilities and Our Work pairs problems with products', async () => {
   for (const l of LANGS) {
     const p = await open(l+'services/')
-    await p.waitForURL(base+l+'products/#services')
-    assert.equal(await p.locator('#services details').count(),7)
+    assert.equal(await p.locator('#services .services h3').count(), 7)
+    await p.goto(base+l+'products/')
+    assert.equal(await p.locator('#solutions input[name=sol]').count(), 14)
+    assert.equal(await p.locator('#product-list li').count(), 12)
+    await p.goto(base+l+'solutions/online-store/')
+    assert.equal(await p.locator('.solution-work').getAttribute('href'), '/'+l+'products/storeloom.html')
+    await p.goto(base+l+'pricing/')
+    const prices = [45, 65, 85]
+    assert.deepEqual(await p.locator('#rates strong').allTextContents(), prices.map(x => '$' + x))
+    const graph = JSON.parse(await p.locator('script[type="application/ld+json"]').textContent())['@graph']
+    const units = graph.filter(x => x['@type'] === 'Service').map(x => x.offers.priceSpecification)
+    assert.deepEqual(units.map(x => x.price), prices)
+    assert.ok(units.every(x => x.priceCurrency === 'USD' && x.referenceQuantity.unitCode === 'HUR'))
+    for (const file of ['agents.txt', 'llms.txt']) {
+      const copy = readFileSync(join(DIST, file), 'utf8')
+      for (const price of prices) assert.ok(copy.includes('USD ' + price + ' per hour'))
+      assert.doesNotMatch(copy, /prices are not published/i)
+    }
     await p.context().close()
   }
+})
+test('free discovery opens an enquiry without a paid scope', async () => {
+  const p = await open('pricing/')
+  const ask = p.locator('.hero [data-lead="Free discovery call"]')
+  assert.match(await ask.getAttribute('href'), /Free%20discovery%20call/)
+  await ask.click()
+  await p.locator('.lead-box[open]').waitFor()
+  await p.context().close()
 })
 test('pricing links carry product scope, comparison numbers stay local', async () => {
   const p = await open('pricing/?product=nova#plan')
@@ -668,8 +692,9 @@ test('pricing links carry product scope, comparison numbers stay local', async (
 })
 
 test('new work connects capability, preview, story and pricing', async () => {
-  const p = await open('products/#service-3')
-  await p.locator('#service-3[open] a[href="#alx-cli"]').click()
+  const p = await open('products/#directory')
+  await p.locator('#product-list a[href="#alx-cli"]').click()
+  assert.ok(await p.locator('#alx-cli a[href="/services/#service-3"]').count())
   for (const key of ['alx-cli', 'exora']) {
     await p.locator('#'+key+' [data-job]').first().click()
     await p.locator('#'+key+' ol li').first().waitFor()

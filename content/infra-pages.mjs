@@ -30,7 +30,7 @@ export const INTEL = {
   },
   costs: {
     h: 'What it costs to run',
-    p: 'Enter your own electricity price and, if you like, what the machine cost you. We publish no prices, so the numbers are yours. Low, normal and high use are shown side by side.',
+    p: 'Enter your own electricity price and, if you like, what the machine cost you. Low, normal and high use are shown side by side.',
   },
   models: {
     h: 'The open models businesses run today',

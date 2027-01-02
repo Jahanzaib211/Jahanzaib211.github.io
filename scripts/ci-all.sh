@@ -3,6 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 npm run build
+npm run test:release
 V=$(node -p "require('playwright-core/package.json').version"); IMG="mcr.microsoft.com/playwright:v$V-noble"; ROOT=$(pwd -P); MOD=$(cd node_modules && pwd -P); fail=0
 for b in chromium firefox webkit; do
   if [ "$b" != webkit ] || [ "${WEBKIT_HOST:-}" = 1 ]; then BROWSER=$b node scripts/test.mjs || fail=1

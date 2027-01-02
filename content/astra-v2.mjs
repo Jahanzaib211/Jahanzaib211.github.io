@@ -27,3 +27,62 @@ export function pricing(c, products, email) {
  <a href="/open-numbers/#on-calc" hreflang="en" lang="en">Open Numbers ↗</a></div>
  </div></section>`
 }
+
+// A product story only where the task matches. Otherwise link the build capability.
+export const solutionWork = {
+  'team-chat': 1, 'calendar-booking': 0, 'knowledge-base': 1, 'file-storage': 3,
+  'customer-platform': 'crm', 'help-desk': 0, 'project-workspace': 'alx-console',
+  'business-dashboards': 1, 'workflow-automation': 'nova-bots', 'video-meetings': 3,
+  'single-sign-in': 5, 'private-ai-assistant': 'alpha', 'online-store': 'storeloom',
+  'system-monitoring': 3
+}
+
+export const discovery = {
+ en: ['Start with a free call','Tell us what you want to solve. We’ll work out the scope together and send a written estimate. Hourly billing starts only after you approve both.','Request a free call','See hourly rates','Hourly rates in USD','Your first call is free. The examples below show how hours add up once work begins.','hours','Consultancy after discovery'],
+ ar: ['ابدأ بمكالمة مجانية','أخبرنا بالمشكلة التي تريد حلها. نحدد نطاق العمل معاً ونرسل تقديراً مكتوباً. لا نبدأ احتساب الساعات إلا بعد موافقتك على النطاق والتقدير.','اطلب مكالمة مجانية','اعرض أسعار الساعة','أسعار الساعة بالدولار الأمريكي','هذه أمثلة لتكلفة العمل بالساعة. المكالمة الأولى مجانية.','ساعة','الاستشارات بعد المكالمة الأولى'],
+ ur: ['پہلی کال مفت ہے','ہمیں بتائیں کہ آپ کیا حل کرنا چاہتے ہیں۔ ہم مل کر کام کا دائرہ طے کریں گے اور تحریری تخمینہ بھیجیں گے۔ فی گھنٹہ فیس دونوں کی منظوری کے بعد ہی شروع ہوگی۔','مفت کال کی درخواست کریں','فی گھنٹہ نرخ دیکھیں','فی گھنٹہ امریکی ڈالر میں','یہ کام کی لاگت کی مثالیں ہیں۔ پہلی کال مفت ہے۔','گھنٹے','پہلی کال کے بعد مشاورت'],
+ zh: ['首次咨询不收费','告诉我们您要解决的问题。我们一起确定工作范围并提供书面报价。您确认两项内容后，才开始按小时收费。','申请首次咨询','查看小时费用','每小时费用（美元）','以下是按小时收费的示例。首次咨询不收费。','小时','首次咨询后的技术咨询']
+}
+
+const hourly = [
+  { service: 0, price: 45, hours: 8 },
+  { service: 2, price: 65, hours: 10 },
+  { service: 6, price: 85, hours: 2 }
+]
+
+export function rateSheet(l, t) {
+  return hourly.map(({service, price, hours}) => ({
+    name: service === 6 ? discovery[l][7] : t.svc[service][0],
+    description: t.svc[service][1], price, hours
+  }))
+}
+
+export function rateSchema(sheet, origin, url) {
+  return sheet.map(({name, description, price}) => ({
+    '@type': 'Service', name, description,
+    provider: { '@id': origin + '/#org' },
+    offers: {
+      '@type': 'Offer', url: url + '#rates',
+      priceSpecification: {
+        '@type': 'UnitPriceSpecification', price, priceCurrency: 'USD',
+        referenceQuantity: { '@type': 'QuantitativeValue', value: 1, unitCode: 'HUR' }
+      }
+    }
+  }))
+}
+
+export function rateSummary(sheet) {
+  return sheet.map(({name,price}) => `${name} $${price}`).join(' · ')
+}
+
+export function rates(l, sheet) {
+  const [heading, note, unit] = discovery[l].slice(4)
+  return `<section class="solid dark" id="rates"><div class="wrap">
+    <h2>${heading}</h2><p>${note}</p>
+    <div class="rate-grid">${sheet.map(({name, price, hours, description}) => `
+      <article><h3>${name}</h3><strong dir="ltr">$${price}</strong>
+      <p>${description}</p>
+      <a href="#plan"><span>${hours} ${unit}</span> <b dir="ltr">$${price * hours}</b> →</a></article>`).join('')}
+    </div>
+  </div></section>`
+}
